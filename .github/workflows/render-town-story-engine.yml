@@ -67,7 +67,7 @@ jobs:
                      and .path == ".github/workflows/render-town-story-engine.yml") | .head_sha')
             git merge-base --is-ancestor "$prior" "$GITHUB_SHA"
             git show "$prior:$approval" | jq -e --arg sha "$sha" --argjson run "$run" '
-              .preview_sha == $sha and .preview_run == $run'
+              .preview_sha == $sha and .preview_run == $run and .resume_run == null'
             [[ $(git show "$prior:projects/town-story-engine/render.sh" | grep -E '^(source_commit|blender_version)=') == \
                $(grep -E '^(source_commit|blender_version)=' projects/town-story-engine/render.sh) ]]
             echo "resume-run=$resume" >> "$GITHUB_OUTPUT"

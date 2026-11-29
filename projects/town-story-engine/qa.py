@@ -22,7 +22,7 @@ def frame_count(story, index):
     return end - first
 
 
-def render_plan(story, stage, existing_parts):
+def render_plan(story, stage, existing_parts, resuming):
     jobs = []
     for index in range(len(story.SEGMENTS)):
         count = frame_count(story, index)
@@ -30,8 +30,12 @@ def render_plan(story, stage, existing_parts):
             raise SystemExit(f"Segment {index} has no frames")
         size = count if stage == "preview" else 16
         for first in range(1, count + 1, size):
-            if f"town-story-engine-beat-{index}-{first}" not in existing_parts:
-                jobs.append(dict(segment=index, first=first, last=min(first + size - 1, count)))
+            if f"town-story-engine-beat-{index}-{first}" in existing_parts:
+                continue
+            last = min(first + size - 1, count)
+            batch = 4 if resuming else size
+            for start in range(first, last + 1, batch):
+                jobs.append(dict(segment=index, first=start, last=min(start + batch - 1, last)))
     return dict(include=jobs)
 
 
@@ -78,7 +82,7 @@ story = load_story(clip)
 indices = list(range(len(story.SEGMENTS)))
 if command == "plan":
     existing = set(json.loads(os.environ.get("TOWN_EXISTING_PARTS", "[]")))
-    plan = render_plan(story, args[0], existing)
+    plan = render_plan(story, args[0], existing, bool(os.environ.get("RESUME_RUN")))
     print(f"matrix={json.dumps(plan, separators=(',', ':'))}")
     print(f"has-parts={'true' if plan['include'] else 'false'}")
 elif command == "indices":
