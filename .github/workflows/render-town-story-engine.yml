@@ -1,0 +1,158 @@
+name: Town Story Engine Blender render
+
+on:
+  push:
+    branches: [main, town-story-engine-final]
+    paths:
+      - 'projects/town-story-engine/**'
+      - '.github/workflows/render-town-story-engine.yml'
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: town-story-engine-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: Prepare original demo and word timings
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      stage: ${{ steps.gate.outputs.stage }}
+      segments: ${{ steps.plan.outputs.segments || steps.final-plan.outputs.segments }}
+      input-run: ${{ steps.gate.outputs.input-run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gate final render on the inspected preview revision
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ $GITHUB_REF_NAME == main ]]; then
+            echo 'stage=preview' >> "$GITHUB_OUTPUT"
+            echo "input-run=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          approval=projects/town-story-engine/final-approval.json
+          sha=$(jq -er '.preview_sha | strings | select(test("^[0-9a-f]{40}$"))' "$approval")
+          run=$(jq -er '.preview_run | numbers | select(. > 0 and . == floor)' "$approval")
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+          [[ $(git diff --name-only "$sha" "$GITHUB_SHA") == "$approval" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
+            .head_sha == $sha and .head_branch == "main" and .conclusion == "success"
+            and .path == ".github/workflows/render-town-story-engine.yml"'
+          echo 'stage=final' >> "$GITHUB_OUTPUT"
+          echo "input-run=$run" >> "$GITHUB_OUTPUT"
+      - name: Generate original demo narration and inspect staging
+        id: plan
+        if: steps.gate.outputs.stage == 'preview'
+        run: bash projects/town-story-engine/render.sh prepare
+      - name: Upload the script, staged beats and timed narration
+        if: steps.gate.outputs.stage == 'preview'
+        uses: actions/upload-artifact@v6
+        with:
+          name: town-story-engine-input
+          path: |
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/audio/vo.wav
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/story.py
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/timings.json
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/plan.json
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/script.txt
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/staging-check.txt
+          if-no-files-found: error
+          retention-days: 7
+      - name: Download and inspect the approved preview inputs
+        if: steps.gate.outputs.stage == 'final'
+        uses: actions/download-artifact@v7
+        with:
+          name: town-story-engine-input
+          path: ${{ runner.temp }}/approved-input
+          run-id: ${{ steps.gate.outputs.input-run }}
+          github-token: ${{ github.token }}
+      - name: Recover the segment matrix for final quality
+        id: final-plan
+        if: steps.gate.outputs.stage == 'final'
+        run: |
+          segments=$(jq -ce '[.beats | keys[]] | select(length > 0)' "$RUNNER_TEMP/approved-input/plan.json")
+          echo "segments=$segments" >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Blender ${{ needs.prepare.outputs.stage }} beat ${{ matrix.segment }}
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        segment: ${{ fromJSON(needs.prepare.outputs.segments) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: town-story-engine-input
+          path: ${{ runner.temp }}/town-story-engine/bounce/clips/demo
+          run-id: ${{ needs.prepare.outputs.input-run }}
+          github-token: ${{ github.token }}
+      - name: Render one original beat with EEVEE
+        run: bash projects/town-story-engine/render.sh segment '${{ needs.prepare.outputs.stage }}' '${{ matrix.segment }}'
+      - name: Save verified beat frames and animation bake for original post-production
+        uses: actions/upload-artifact@v6
+        with:
+          name: town-story-engine-beat-${{ matrix.segment }}
+          path: ${{ runner.temp }}/town-story-engine/bounce/clips/demo/segs/${{ matrix.segment }}/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+      - name: Save full-resolution preview smoke frame
+        if: needs.prepare.outputs.stage == 'preview' && matrix.segment == 0
+        uses: actions/upload-artifact@v6
+        with:
+          name: town-story-engine-fullres-smoke
+          path: ${{ runner.temp }}/town-story-engine/bounce/clips/demo/fullres-smoke/frames/0001.png
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Apply original grade, captions, foley and audio mix
+    needs: [prepare, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: town-story-engine-input
+          path: ${{ runner.temp }}/town-story-engine/bounce/clips/demo
+          run-id: ${{ needs.prepare.outputs.input-run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: town-story-engine-beat-*
+          path: ${{ runner.temp }}/town-beats
+      - name: Restore beat ordering and run native post-production
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/town-story-engine/bounce/clips/demo/segs"
+          for artifact in "$RUNNER_TEMP"/town-beats/town-story-engine-beat-*; do
+            index=${artifact##*-}
+            mv "$artifact" "$RUNNER_TEMP/town-story-engine/bounce/clips/demo/segs/$index"
+          done
+          bash projects/town-story-engine/render.sh assemble '${{ needs.prepare.outputs.stage }}'
+      - uses: actions/upload-artifact@v6
+        with:
+          name: town-story-engine-demo-${{ needs.prepare.outputs.stage }}
+          path: ${{ runner.temp }}/town-deliverables/
+          if-no-files-found: error
+          retention-days: 7

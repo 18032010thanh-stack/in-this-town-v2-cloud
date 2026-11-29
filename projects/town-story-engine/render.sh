@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+runtime="$RUNNER_TEMP/town-story-engine"
+source_commit=709befbdfc002d8065014fffa1e86fe174f5b930
+blender_version=5.0.1
+mode=$1
+
+setup() {
+    curl --fail --silent --show-error --location --retry 3 \
+        "https://codeload.github.com/CocajolaOffical/town-story-engine/tar.gz/$source_commit" \
+        --output "$RUNNER_TEMP/town-source.tar.gz"
+    mkdir -p "$runtime"
+    tar -xzf "$RUNNER_TEMP/town-source.tar.gz" --strip-components=1 -C "$runtime"
+    python3 -m venv "$RUNNER_TEMP/town-python"
+    python -m pip install --disable-pip-version-check -r "$runtime/requirements.txt"
+    sudo apt-get update -qq
+    sudo apt-get install -y ffmpeg libsndfile1
+}
+
+install_blender() {
+    local archive="blender-$blender_version-linux-x64.tar.xz"
+    sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 xvfb xauth
+    curl --fail --silent --show-error --location --retry 3 \
+        "https://download.blender.org/release/Blender5.0/$archive" --output "$RUNNER_TEMP/$archive"
+    (cd "$RUNNER_TEMP" && sha256sum --check <<<"8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09  $archive")
+    mkdir -p "$RUNNER_TEMP/town-blender"
+    tar -xJf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$RUNNER_TEMP/town-blender"
+    export BLENDER="$RUNNER_TEMP/town-blender/blender"
+    "$BLENDER" --version
+}
+
+export PATH="$RUNNER_TEMP/town-python/bin:$PATH"
+export LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
+export PYTHONUNBUFFERED=1
+clip=bounce/clips/demo
+
+case "$mode" in
+    prepare)
+        setup
+        cd "$runtime"
+        python make_video.py new demo
+        cp examples/demo/{script.txt,plan.json} "$clip/"
+        python -m pip install --disable-pip-version-check kokoro-onnx
+        python make_video.py voice demo --target 15
+        python make_video.py check demo | tee "$clip/staging-check.txt"
+        python "$project_dir/qa.py" plan "$clip" >> "$GITHUB_OUTPUT"
+        ;;
+    segment)
+        stage=$2
+        export SEG=$3
+        setup
+        install_blender
+        cd "$runtime"
+        out="$clip/segs/$SEG"
+        if [[ $stage == preview ]]; then
+            res=540x960 samples=8
+            if [[ $SEG == 0 ]]; then
+                xvfb-run -a python bounce/run.py "$clip/story.py" --fps 24 --res 1080x1920 \
+                    --samples 24 --quality final --frames 1-1 --sheet-only --out "$clip/fullres-smoke"
+            fi
+        else
+            res=1080x1920 samples=24
+        fi
+        time xvfb-run -a python bounce/run.py "$clip/story.py" --fps 24 --res "$res" \
+            --samples "$samples" --quality "$stage" --sheet-only --out "$out"
+        python "$project_dir/qa.py" segment "$clip" "$SEG"
+        ;;
+    assemble)
+        setup
+        cd "$runtime"
+        for index in $(python "$project_dir/qa.py" indices "$clip"); do
+            python "$project_dir/qa.py" segment "$clip" "$index"
+        done
+        python make_video.py post demo
+        python "$project_dir/qa.py" video "$clip" "$2" "$RUNNER_TEMP/town-deliverables"
+        ;;
+    *) exit 2 ;;
+esac
