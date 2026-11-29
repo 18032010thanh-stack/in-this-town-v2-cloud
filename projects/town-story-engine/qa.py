@@ -131,13 +131,14 @@ def restore(clip, chunks):
             first = int(part.name.rsplit("-", 1)[1])
             subprocess.run([
                 "ffmpeg", "-v", "error", "-nostdin", "-n", "-i", str(part / "frames.mkv"),
-                "-pix_fmt", "rgb24", "-fps_mode", "passthrough",
+                "-pix_fmt", "rgb24", "-fps_mode", "passthrough", "-compression_level", "1",
                 "-start_number", str(first), str(folder / "%04d.png"),
             ], check=True)
         validate_frames(folder, 1, beat["frames"])
         bake_path = clip / "bakes" / f"{index}.json"
         shutil.copyfile(bake_path, segment / "bake.json")
         captions(str(folder), json.loads(bake_path.read_text(encoding="utf-8")))
+        print(f"Restored beat {index + 1}/{len(manifest['beats'])}: {beat['frames']} frames", flush=True)
 
 
 def preview_sheets(clip, beats, destination):
