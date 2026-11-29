@@ -45,7 +45,12 @@ case "$mode" in
         python -m pip install --disable-pip-version-check kokoro-onnx
         python make_video.py voice demo --target 15
         python make_video.py check demo | tee "$clip/staging-check.txt"
-        python "$project_dir/qa.py" plan "$clip" >> "$GITHUB_OUTPUT"
+        python "$project_dir/qa.py" plan "$clip" preview >> "$GITHUB_OUTPUT"
+        ;;
+    final-plan)
+        setup
+        cd "$runtime"
+        python "$project_dir/qa.py" plan "$clip" final >> "$GITHUB_OUTPUT"
         ;;
     segment)
         stage=$2
@@ -54,6 +59,7 @@ case "$mode" in
         install_blender
         cd "$runtime"
         out="$clip/segs/$SEG"
+        frames=()
         if [[ $stage == preview ]]; then
             res=540x960 samples=8
             if [[ $SEG == 0 ]]; then
@@ -62,10 +68,18 @@ case "$mode" in
             fi
         else
             res=1080x1920 samples=24
+            frames=(--frames "$4-$5")
         fi
         time xvfb-run -a python bounce/run.py "$clip/story.py" --fps 24 --res "$res" \
-            --samples "$samples" --quality "$stage" --sheet-only --out "$out"
-        python "$project_dir/qa.py" segment "$clip" "$SEG"
+            --samples "$samples" --quality "$stage" --sheet-only --out "$out" "${frames[@]}"
+        if [[ $stage == preview ]]; then
+            python "$project_dir/qa.py" segment "$clip" "$SEG"
+        else
+            python "$project_dir/qa.py" segment "$clip" "$SEG" "$4" "$5"
+            # Transfer the original RGB pixels between runners with lossless temporal compression.
+            ffmpeg -v error -framerate 24 -start_number "$4" -i "$out/frames/%04d.png" \
+                -c:v libx264rgb -pix_fmt rgb24 -crf 0 -preset veryfast "$out/frames.mkv"
+        fi
         ;;
     assemble)
         setup

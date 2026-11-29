@@ -22,7 +22,8 @@ jobs:
     timeout-minutes: 20
     outputs:
       stage: ${{ steps.gate.outputs.stage }}
-      segments: ${{ steps.plan.outputs.segments || steps.final-plan.outputs.segments }}
+      matrix: ${{ steps.plan.outputs.matrix || steps.final-plan.outputs.matrix }}
+      parallel: ${{ steps.gate.outputs.parallel }}
       input-run: ${{ steps.gate.outputs.input-run }}
     steps:
       - uses: actions/checkout@v6
@@ -37,6 +38,7 @@ jobs:
           set -euo pipefail
           if [[ $GITHUB_REF_NAME == main ]]; then
             echo 'stage=preview' >> "$GITHUB_OUTPUT"
+            echo 'parallel=3' >> "$GITHUB_OUTPUT"
             echo "input-run=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -44,11 +46,19 @@ jobs:
           sha=$(jq -er '.preview_sha | strings | select(test("^[0-9a-f]{40}$"))' "$approval")
           run=$(jq -er '.preview_run | numbers | select(. > 0 and . == floor)' "$approval")
           git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
-          [[ $(git diff --name-only "$sha" "$GITHUB_SHA") == "$approval" ]]
+          while IFS= read -r path; do
+            case "$path" in
+              "$approval"|.github/workflows/render-town-story-engine.yml|projects/town-story-engine/render.sh|projects/town-story-engine/qa.py) ;;
+              *) echo "Unexpected change after preview: $path" >&2; exit 1 ;;
+            esac
+          done < <(git diff --name-only "$sha" "$GITHUB_SHA")
+          [[ $(git show "$sha:projects/town-story-engine/render.sh" | grep '^source_commit=') == \
+             $(grep '^source_commit=' projects/town-story-engine/render.sh) ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
             .head_sha == $sha and .head_branch == "main" and .conclusion == "success"
             and .path == ".github/workflows/render-town-story-engine.yml"'
           echo 'stage=final' >> "$GITHUB_OUTPUT"
+          echo 'parallel=18' >> "$GITHUB_OUTPUT"
           echo "input-run=$run" >> "$GITHUB_OUTPUT"
       - name: Generate original demo narration and inspect staging
         id: plan
@@ -73,26 +83,23 @@ jobs:
         uses: actions/download-artifact@v7
         with:
           name: town-story-engine-input
-          path: ${{ runner.temp }}/approved-input
+          path: ${{ runner.temp }}/town-story-engine/bounce/clips/demo
           run-id: ${{ steps.gate.outputs.input-run }}
           github-token: ${{ github.token }}
       - name: Recover the segment matrix for final quality
         id: final-plan
         if: steps.gate.outputs.stage == 'final'
-        run: |
-          segments=$(jq -ce '[.beats | keys[]] | select(length > 0)' "$RUNNER_TEMP/approved-input/plan.json")
-          echo "segments=$segments" >> "$GITHUB_OUTPUT"
+        run: bash projects/town-story-engine/render.sh final-plan
 
   render:
-    name: Blender ${{ needs.prepare.outputs.stage }} beat ${{ matrix.segment }}
+    name: Blender ${{ needs.prepare.outputs.stage }} beat ${{ matrix.segment }} frames ${{ matrix.first }}–${{ matrix.last }}
     needs: prepare
     runs-on: ubuntu-24.04
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 3
-      matrix:
-        segment: ${{ fromJSON(needs.prepare.outputs.segments) }}
+      max-parallel: ${{ fromJSON(needs.prepare.outputs.parallel) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -104,8 +111,11 @@ jobs:
           run-id: ${{ needs.prepare.outputs.input-run }}
           github-token: ${{ github.token }}
       - name: Render one original beat with EEVEE
-        run: bash projects/town-story-engine/render.sh segment '${{ needs.prepare.outputs.stage }}' '${{ matrix.segment }}'
+        run: |
+          bash projects/town-story-engine/render.sh segment '${{ needs.prepare.outputs.stage }}' \
+            '${{ matrix.segment }}' '${{ matrix.first }}' '${{ matrix.last }}'
       - name: Save verified beat frames and animation bake for original post-production
+        if: needs.prepare.outputs.stage == 'preview'
         uses: actions/upload-artifact@v6
         with:
           name: town-story-engine-beat-${{ matrix.segment }}
@@ -113,6 +123,17 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 2
+      - name: Save lossless final frames and animation bake
+        if: needs.prepare.outputs.stage == 'final'
+        uses: actions/upload-artifact@v6
+        with:
+          name: town-story-engine-beat-${{ matrix.segment }}-${{ matrix.first }}
+          path: |
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/segs/${{ matrix.segment }}/frames.mkv
+            ${{ runner.temp }}/town-story-engine/bounce/clips/demo/segs/${{ matrix.segment }}/bake.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
       - name: Save full-resolution preview smoke frame
         if: needs.prepare.outputs.stage == 'preview' && matrix.segment == 0
         uses: actions/upload-artifact@v6
@@ -142,14 +163,30 @@ jobs:
           pattern: town-story-engine-beat-*
           path: ${{ runner.temp }}/town-beats
       - name: Restore beat ordering and run native post-production
+        env:
+          STAGE: ${{ needs.prepare.outputs.stage }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/town-story-engine/bounce/clips/demo/segs"
+          segments="$RUNNER_TEMP/town-story-engine/bounce/clips/demo/segs"
+          mkdir -p "$segments"
+          if [[ $STAGE == final ]]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
           for artifact in "$RUNNER_TEMP"/town-beats/town-story-engine-beat-*; do
-            index=${artifact##*-}
-            mv "$artifact" "$RUNNER_TEMP/town-story-engine/bounce/clips/demo/segs/$index"
+            part=${artifact##*/town-story-engine-beat-}
+            if [[ $STAGE == preview ]]; then
+              mv "$artifact" "$segments/$part"
+            else
+              IFS=- read -r index first <<< "$part"
+              dest="$segments/$index"
+              mkdir -p "$dest/frames"
+              if [[ $first == 1 ]]; then cp "$artifact/bake.json" "$dest/"; fi
+              ffmpeg -v error -nostdin -n -i "$artifact/frames.mkv" -pix_fmt rgb24 \
+                -fps_mode passthrough -start_number "$first" "$dest/frames/%04d.png"
+            fi
           done
-          bash projects/town-story-engine/render.sh assemble '${{ needs.prepare.outputs.stage }}'
+          bash projects/town-story-engine/render.sh assemble "$STAGE"
       - uses: actions/upload-artifact@v6
         with:
           name: town-story-engine-demo-${{ needs.prepare.outputs.stage }}

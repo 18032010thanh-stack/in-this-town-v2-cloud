@@ -15,14 +15,31 @@ def load_story(clip):
     return story
 
 
-def segment_frames(clip, story, index):
+def frame_count(story, index):
     _, start, stop, _, _ = story.SEGMENTS[index]
     first, end = story.frames_of(start, stop)
+    return end - first
+
+
+def render_plan(story, stage):
+    jobs = []
+    for index in range(len(story.SEGMENTS)):
+        count = frame_count(story, index)
+        if count < 1:
+            raise SystemExit(f"Segment {index} has no frames")
+        size = count if stage == "preview" else 16
+        for first in range(1, count + 1, size):
+            jobs.append(dict(segment=index, first=first, last=min(first + size - 1, count)))
+    return dict(include=jobs)
+
+
+def segment_frames(clip, story, index, frame_range):
+    first, last = map(int, frame_range) if frame_range else (1, frame_count(story, index))
     segment = clip / "segs" / str(index)
     if not (segment / "bake.json").is_file():
         raise SystemExit(f"Segment {index} is missing the animation bake")
     files = sorted(p.name for p in (segment / "frames").glob("*.png"))
-    expected = [f"{i:04d}.png" for i in range(1, end - first + 1)]
+    expected = [f"{i:04d}.png" for i in range(first, last + 1)]
     if files != expected:
         raise SystemExit(f"Segment {index} has missing or unexpected frames: {len(files)}/{len(expected)}")
     print(f"Verified segment {index}: {len(files)} frames")
@@ -58,11 +75,11 @@ clip = Path(folder).resolve()
 story = load_story(clip)
 indices = list(range(len(story.SEGMENTS)))
 if command == "plan":
-    print(f"segments={json.dumps(indices)}")
+    print(f"matrix={json.dumps(render_plan(story, args[0]), separators=(',', ':'))}")
 elif command == "indices":
     print(*indices)
 elif command == "segment":
-    segment_frames(clip, story, int(args[0]))
+    segment_frames(clip, story, int(args[0]), args[1:])
 elif command == "video":
     verify_video(clip, story, args[0], Path(args[1]))
 else:
