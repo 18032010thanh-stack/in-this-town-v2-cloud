@@ -69,6 +69,9 @@ def build(rng, look):
     b.box((26, -34, -1.6), (28, 24, 0.9), ground)
     for y in range(-3, 7):
         b.box((0, y + 0.45, -0.18), (53, 0.87, 0.36), wood)
+    paint = mat("jump line paint", "#e4d5a8", 0.94)
+    for x in range(-12, 13):
+        b.box((x, -1.75, .007), (.82, .12, .02), paint)
     b.box((0, -16, -0.22), (86, 2.0, 0.44), wood)
     for x in range(-40, 41, 4):
         b.box((x, -16, -1.0), (.4, .4, 2.1), wood)

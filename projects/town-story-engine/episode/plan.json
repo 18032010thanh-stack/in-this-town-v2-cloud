@@ -5,7 +5,7 @@
     {
       "text": "Ở thị trấn này, ai nhảy sai sẽ hóa đá. Một cậu bé vừa đáp ngoài vạch đã cứng đờ. Chiếc kem tuột tay, nằm gọn trên mũi giày đá. Bà bán cá nhảy qua, hai tay vẫn xách xô. Con cá trong xô còn tiếp đất đẹp hơn tôi. Linh nhìn đôi ủng của tôi rồi đưa tay ra.",
       "set": "town_harbor",
-      "place": {"be":[2,-1,0],"bo":[-4,1,10],"linh":[-8,0,-10],"ba":[7,-1,0]},
+      "place": {"be":[2,-1,0],"bo":[-4,1,10],"linh":[-8,0,-10],"ba":[11,-0.9,0]},
       "life": [2,3],
       "do": [
         {"who":"be","do":"jump","at":0,"dx":0.8,"dy":0,"height":0.4},
@@ -19,8 +19,8 @@
         {"prop":"lake_house","pos":[-5,-10,0]},
         {"prop":"lake_bridge","pos":[3,-5,0],"yaw":5},
         {"prop":"lake_icecream","pos":[2.9,-0.2,2.9],"path":[[0,2.9,-0.2,0,2.9],[0.56,2.9,-0.2,0,2.8],[1,2.9,-0.2,55,0.12]]},
-        {"prop":"lake_bucket","pos":[4.3,-0.25,0.1]},
-        {"prop":"lake_fish","pos":[4.3,-0.25,0.3],"path":[["w40",4.3,-0.25,0,0.4],["w44",4.3,-0.25,50,1.3],["w47",4.3,-0.25,0,0.4]],"show":"w40"},
+        {"prop":"lake_bucket","pos":[8.3,-0.25,0.1]},
+        {"prop":"lake_fish","pos":[8.3,-0.25,0.3],"path":[["w40",8.3,-0.25,0,0.4],["w44",8.3,-0.25,50,1.3],["w47",8.3,-0.25,0,0.4]],"show":"w40"},
         {"prop":"lake_boat","pos":[11,-12,-1.6],"yaw":-13}
       ],
       "shots": [
@@ -122,7 +122,7 @@
     {
       "text": "Tôi chạy đến đầu cầu và giật sợi dây cứu hộ. Đầu dây quấn quanh một thùng phao rỗng. Tôi kéo mạnh, chiếc thùng chạy thẳng vào bụng mình. Bà bán cá dùng vợt để móc áo Linh. Cán vợt chạm được vai, rồi gãy làm đôi. Trên tháp bến, kim đỏ nhích thêm một vạch.",
       "set": "town_harbor",
-      "place": {"bo":[-4,0,15],"ba":[-6,1,5],"linh":[4,-4,5]},
+      "place": {"bo":[-4,0,15],"ba":[-10,-1,5],"linh":[4,-4,5]},
       "life": [2,3],
       "do": [
         {"who":"bo","do":"run","at":"w1","to":[-2,2.5]},
@@ -250,7 +250,7 @@
         {"at":"w5","on":["bo","truong","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w10","on":["bo","truong","linh"],"size":"wide","height":"high","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w15","on":"linh","size":"medium","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w20","on":["bo","truong","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w20","on":"truong","size":"medium","height":"chest","az":-15,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w25","on":"bo","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w30","on":["bo","truong","linh"],"size":"wide","height":"high","az":12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w35","on":["bo","truong","linh"],"size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
@@ -335,7 +335,7 @@
     {
       "text": "Chiếc mái trôi ngang bến, đưa chúng tôi về bờ. Cậu bé hóa đá vẫn đứng cạnh vạch lúc nãy. Cây kem của cậu vẫn nằm trên mũi giày. Linh chìa tay, tưởng tôi định kéo cậu bé lên. Tôi nhấc cây kem và đặt vào tay cậu. Linh trượt chân. Tôi chụp được cây kem.",
       "set": "town_harbor",
-      "place": {"bo":[-2,-1,10],"linh":[2,0,-8],"be":[5,-1,0]},
+      "place": {"bo":[-2,-1,10],"linh":[2,0,-8],"be":[8,-1,0]},
       "life": [2,3],
       "do": [
         {"who":"linh","do":"point","at":"w30","xy":[5,-1]},
@@ -348,8 +348,8 @@
         {"prop":"lake_clock","pos":[7,-4,0]},
         {"prop":"lake_house","pos":[0,-7,0]},
         {"prop":"lake_bridge","pos":[3,-5,-0.3],"yaw":26},
-        {"prop":"lake_icecream","pos":[5,-0.4,0.1],"hide":"w39"},
-        {"prop":"lake_icecream","pos":[2,0.7,2.1],"path":[["w39",5,-0.4,0,0.12],["w44",2,0.7,0,2.1],["w49",2,0.7,0,2.1],["w52",0.2,0.3,0,2.2]],"show":"w39"},
+        {"prop":"lake_icecream","pos":[8,-0.4,0.1],"hide":"w39"},
+        {"prop":"lake_icecream","pos":[2,0.7,2.1],"path":[["w39",8,-0.4,0,0.12],["w44",2,0.7,0,2.1],["w49",2,0.7,0,2.1],["w52",0.2,0.3,0,2.2]],"show":"w39"},
         {"prop":"lake_boat","pos":[11,-12,-1.6],"yaw":-13}
       ],
       "shots": [
