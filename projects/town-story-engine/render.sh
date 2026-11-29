@@ -124,14 +124,23 @@ case "$1" in
         fi
         frames="$RUNNER_TEMP/town-frames"
         log="$RUNNER_TEMP/town-blender.log"
+        export TOWN_PREVIEW_STRIDE="${STRIDE:-1}"
+        dof=0
+        if [[ $TOWN_PREVIEW_STRIDE != 1 ]]; then dof=-1; fi
+        status=0
         time xvfb-run -a "$blender_dir/blender" -b --python-exit-code 1 \
             --python "$runtime/bounce/render/blender_render.py" -- \
             "$clip/bakes/$beat.json" "$frames" --res "${WIDTH}x${HEIGHT}" --samples "$SAMPLES" \
-            --blur 0 --dof 0 --quality "$stage" --frames "$first-$last" > "$log" 2>&1 || {
+            --blur 0 --dof "$dof" --quality "$stage" --frames "$first-$last" > "$log" 2>&1 || status=$?
+        if [[ $status != 0 ]]; then
+            if [[ $status == 139 ]] && grep -Fxq "RENDERED $first $last -> $frames" "$log"; then
+                echo "Blender finished rendering before its shutdown crash. Validating the frames."
+            else
                 tail -n 60 "$log" >&2
-                exit 1
-            }
-        python3 "$project_dir/qa.py" frames "$frames" "$first" "$last"
+                exit "$status"
+            fi
+        fi
+        python3 "$project_dir/qa.py" frames "$frames" "$first" "$last" "$TOWN_PREVIEW_STRIDE"
         ffmpeg -v error -framerate "$FPS" -start_number "$first" -i "$frames/%04d.png" \
             -c:v libx264rgb -pix_fmt rgb24 -crf 0 -preset veryfast "$RUNNER_TEMP/town-part/frames.mkv"
         ;;

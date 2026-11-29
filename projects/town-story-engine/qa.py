@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 
-PROFILES = {"preview": (540, 960, 8), "final": (1080, 1920, 24)}
+PROFILES = {"preview": (540, 960, 8), "silent-preview": (360, 640, 4), "final": (1080, 1920, 24)}
 
 
 def output(**values):
@@ -73,7 +73,7 @@ def bake(clip):
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "cuts": cuts,
         })
     (clip / "manifest.json").write_text(
-        json.dumps({"fps": story.FPS, "beats": beats}), encoding="utf-8"
+        json.dumps({"fps": story.FPS, "beats": beats, "silent": timings.get("silent", False)}), encoding="utf-8"
     )
 
 
@@ -88,7 +88,8 @@ def matrix(clip, stage, renderer_key):
         size += 1
     if stage == "final" and size > 64:
         raise SystemExit("Episode exceeds the workflow's final frame budget. Render it in production sections.")
-    width, height, samples = PROFILES[stage]
+    profile = "silent-preview" if stage == "preview" and manifest.get("silent") else stage
+    width, height, samples = PROFILES[profile]
     parts = []
     for beat in beats:
         for first in range(1, beat["frames"] + 1, size):
@@ -100,15 +101,20 @@ def matrix(clip, stage, renderer_key):
                 "key": "town-frames-" + hashlib.sha256(repr(identity).encode()).hexdigest(),
             })
     output(matrix=json.dumps({"include": parts}, separators=(",", ":")),
-           fps=manifest["fps"], width=width, height=height, samples=samples)
+           fps=manifest["fps"], width=width, height=height, samples=samples,
+           stride=4 if profile == "silent-preview" else 1)
     print(f"{stage}: {len(beats)} beats, {total} frames, {len(parts)} parts")
 
 
-def validate_frames(folder, first, last):
+def validate_frames(folder, first, last, stride=1):
     names = sorted(path.name for path in folder.glob("*.png"))
-    expected = [f"{number:04d}.png" for number in range(first, last + 1)]
+    expected = [f"{number:04d}.png" for number in range(first, last + 1, stride)]
     if names != expected:
         raise SystemExit(f"{folder}: expected frames {first}–{last}, got {len(names)} files")
+    for number in range(first, last + 1):
+        source = first + ((number - first) // stride) * stride
+        if source != number:
+            (folder / f"{number:04d}.png").hardlink_to(folder / f"{source:04d}.png")
 
 
 def restore(clip, chunks):
@@ -160,7 +166,8 @@ def preview_sheets(clip, beats, destination):
 def verify_video(clip, stage, destination):
     manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
     fps, beats = manifest["fps"], manifest["beats"]
-    width, height, _ = PROFILES[stage]
+    profile = "silent-preview" if stage == "preview" and manifest.get("silent") else stage
+    width, height, _ = PROFILES[profile]
     expected = sum(beat["frames"] for beat in beats)
     video = clip / "out.mp4"
     info = json.loads(subprocess.check_output([

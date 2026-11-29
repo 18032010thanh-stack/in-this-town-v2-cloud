@@ -30,6 +30,15 @@ def natural_assets():
         meshes = [obj for obj in imported if obj.type == "MESH"]
         if not meshes:
             raise ValueError(f"{asset} contains no meshes")
+        # Keep texture detail and the silhouette while removing thin interior geometry.
+        ratio = 0.09 if asset == "pine_sapling_small" else 0.18
+        for obj in meshes:
+            if len(obj.data.polygons) < 1500:
+                continue
+            bpy.context.view_layer.objects.active = obj
+            modifier = obj.modifiers.new("Harbor background LOD", "DECIMATE")
+            modifier.ratio = ratio
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
         bpy.context.view_layer.update()
         coords = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
         low = Vector(tuple(min(v[i] for v in coords) for i in range(3)))

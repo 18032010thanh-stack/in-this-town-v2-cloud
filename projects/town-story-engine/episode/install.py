@@ -133,6 +133,10 @@ def install():
          'if ob.type == "MESH" for slot in ob.material_slots] for name, rig in rigs.items() '
          'if any(fr["actors"].get(name, {}).get("stone") for fr in frames)}\n\n'
          "def _apply_frame(scn, *_):")
+    edit("bounce/render/blender_render.py", "ee = scene.eevee",
+         'if SET_NAME == "town_harbor" and QUALITY == "preview":\n'
+         '    scene.frame_step = int(os.environ.get("TOWN_PREVIEW_STRIDE", "1"))\n'
+         'ee = scene.eevee')
     edit("bounce/render/blender_render.py", '        fn = st.get("face")',
          '        for slot, original in stone_slots.get(name, []):\n'
          '            slot.link = "OBJECT"\n'

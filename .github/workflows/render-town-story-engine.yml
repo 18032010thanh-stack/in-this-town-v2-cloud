@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: town-story-engine-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   BLENDER_CACHE: town-blender-ubuntu-x64-5.0.1-8019580e
@@ -31,6 +31,7 @@ jobs:
       width: ${{ steps.plan.outputs.width }}
       height: ${{ steps.plan.outputs.height }}
       samples: ${{ steps.plan.outputs.samples }}
+      stride: ${{ steps.plan.outputs.stride }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -154,6 +155,7 @@ jobs:
           WIDTH: ${{ needs.prepare.outputs.width }}
           HEIGHT: ${{ needs.prepare.outputs.height }}
           SAMPLES: ${{ needs.prepare.outputs.samples }}
+          STRIDE: ${{ needs.prepare.outputs.stride }}
         run: bash projects/town-story-engine/render.sh segment "$STAGE" "$BEAT" "$FIRST" "$LAST"
       - uses: actions/cache/save@v4
         if: steps.frames.outputs.cache-hit != 'true'
