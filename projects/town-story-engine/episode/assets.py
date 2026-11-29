@@ -64,6 +64,7 @@ def clothing():
         cloth = (~skin) & (hsv[..., 2] > 14)
         shift = {"jax": 33, "nora": 90}.get(name, 46 + sum(name.encode()) % 102)
         hsv[..., 0][cloth] = (hsv[..., 0][cloth].astype(np.int16) + shift) % 256
+        hsv[..., 1][cloth] = (hsv[..., 1][cloth] * 0.72).astype(np.uint8)
         neutral = cloth & (hsv[..., 1] < 28)
         hsv[..., 0][neutral] = shift
         hsv[..., 1][neutral] = 29

@@ -103,7 +103,7 @@
         {"prop":"lake_signal","pos":[-6,-3,0]},
         {"prop":"lake_clock","pos":[7,-4,0]},
         {"prop":"lake_house","pos":[-5,-10,0]},
-        {"prop":"lake_bridge","pos":[3,-5,0],"yaw":5},
+        {"prop":"lake_bridge","pos":[3,-5,0],"yaw":5,"path":[[0,3,-5,5,0,0],["w60",3,-5,5,0,0],["w66",3,-5,16,-0.3,8]]},
         {"prop":"lake_plank","pos":[3,-4,0],"path":[[0,3,-4,0,0],["w40",3,-4,0,0],["w49",5,-5,36,-0.45]]},
         {"prop":"lake_boat","pos":[11,-12,-1.6],"yaw":-13}
       ],
@@ -112,19 +112,23 @@
         {"at":"w5","on":["truong","bo","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w10","on":"bo","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w15","on":"truong","size":"medium","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w20","on":["truong","bo","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w20","on":"prop:nha_noi","size":"medium","height":"high","az":-6,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w25","on":"bo","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":"truong","size":"medium","height":"high","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w30","on":"linh","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w35","on":["truong","bo","linh"],"size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w40","on":"bo","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w45","on":"truong","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["truong","bo","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w55","on":"bo","size":"close","height":"chest","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w40","on":"prop:van_cau","size":"medium","height":"high","az":-14,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w45","on":"linh","size":"medium","height":"chest","az":-9,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w50","on":"linh","size":"medium","height":"chest","az":8,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w55","on":"prop:van_cau","size":"medium","height":"high","az":13,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w60","on":"truong","size":"medium","height":"chest","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15}
       ],
       "stone": {"linh":["w52",null]},
       "signs": [
         {"text":"CẤM NHẢY","pos":[5,-0.5,6.3],"show":"w6","hide":"w19","size":0.65}
+      ],
+      "frames": [
+        {"name":"van_cau","pos":[3,-4.5,-0.1],"size":[6,4,4]},
+        {"name":"nha_noi","pos":[-5,-9.7,-2.1],"size":[8,5,4]}
       ]
     },
     {
@@ -152,16 +156,21 @@
         {"at":"w0","on":"bo","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w5","on":["bo","ba","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w10","on":"linh","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w15","on":"prop:lake_clock","size":"wide","height":"chest","az":21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w20","on":["bo","ba","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w25","on":"ba","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":"linh","size":"medium","height":"high","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w35","on":"prop:lake_clock","size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w40","on":"bo","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w45","on":"ba","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["bo","ba","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15}
+        {"at":"w15","on":"prop:thung_phao","size":"medium","height":"high","az":0,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w20","on":"prop:thung_phao","size":"medium","height":"high","az":-13,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w25","on":"bo","size":"medium","height":"chest","az":-8,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w30","on":"ba","size":"medium","height":"chest","az":8,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w35","on":"prop:vot_va_cau","size":"medium","height":"high","az":13,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w40","on":"prop:vot_va_cau","size":"medium","height":"high","az":-13,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w45","on":"ba","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w50","on":"prop:kim_do","size":"close","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15}
       ],
-      "stone": {"linh":[0,null]}
+      "stone": {"linh":[0,null]},
+      "frames": [
+        {"name":"thung_phao","pos":[0.6,-2.2,0.05],"size":[3.3,2.2,1.4]},
+        {"name":"vot_va_cau","pos":[3.75,-3.2,0.9],"size":[4,2,3.1]},
+        {"name":"kim_do","pos":[7,-3.76,4.8],"size":[2.1,0.2,1.5]}
+      ]
     },
     {
       "text": "Tôi vẫy chiếc thuyền đang đậu gần bãi đá. Người lái chèo tới, nhưng cầu xoay chặn lối vào. Ông ném cho tôi một chiếc áo phao. Tôi chụp hụt, áo mắc lên mái nhà nổi. Thị trưởng đứng trên tháp, vỗ vào chiếc đồng hồ. Kim đỏ chỉ còn cách vạch cuối hai nấc.",
@@ -184,19 +193,24 @@
         {"prop":"lake_needle","pos":[7,-3.73,5.47],"path":[[0,7,-3.73,0,5.47,-25],["w53",7,-3.73,0,5.47,-5]]}
       ],
       "shots": [
-        {"at":"w0","on":"prop:lake_boat","size":"wide","height":"chest","az":0,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w5","on":["bo","truong","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w10","on":"truong","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w15","on":"prop:lake_clock","size":"wide","height":"chest","az":21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w20","on":"prop:lake_boat","size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w0","on":"bo","size":"medium","height":"chest","az":-14,"world_az":true,"follow":true,"move":"hold","amount":0.15},
+        {"at":"w5","on":"prop:thuyen_va_nguoi_cheo","size":"medium","height":"high","az":-7,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w10","on":"prop:thuyen_va_nguoi_cheo","size":"medium","height":"high","az":11,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w15","on":"prop:thuyen_va_nguoi_cheo","size":"medium","height":"high","az":-14,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w20","on":"prop:thuyen_va_nguoi_cheo","size":"medium","height":"high","az":10,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w25","on":"bo","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":"truong","size":"medium","height":"high","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w35","on":"prop:lake_clock","size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w40","on":"prop:lake_boat","size":"wide","height":"chest","az":21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w45","on":"bo","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["bo","truong","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15}
+        {"at":"w30","on":"prop:ao_phao_tren_mai","size":"medium","height":"high","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w35","on":"truong","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"hold","amount":0.15},
+        {"at":"w40","on":"prop:kim_do","size":"close","height":"chest","az":-5,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w45","on":"prop:kim_do","size":"close","height":"chest","az":8,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w50","on":"prop:kim_do","size":"medium","height":"chest","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15}
       ],
-      "stone": {"linh":[0,null]}
+      "stone": {"linh":[0,null]},
+      "frames": [
+        {"name":"thuyen_va_nguoi_cheo","pos":[-1.7,-7.4,-1.85],"size":[4.2,5.2,5.5]},
+        {"name":"ao_phao_tren_mai","pos":[-4.6,-9,0],"size":[2.6,2.8,1.8]},
+        {"name":"kim_do","pos":[7,-3.76,4.8],"size":[2.1,0.2,1.5]}
+      ]
     },
     {
       "text": "Tôi chạy dọc bờ, tìm chỗ đứng gần hơn. Đá dưới chân trơn đến mức tôi trượt ngồi. Qua hàng cây, tôi thấy mái nhà mình lắc nhẹ. Sợi dây kéo nhà vẫn buộc vào cọc bến. Linh đã kịp móc đầu kia trước khi hóa đá. Tôi kéo thử, cả mái nhà trôi theo.",
@@ -212,7 +226,7 @@
       "props": [
         {"prop":"lake_signal","pos":[-6,-3,0]},
         {"prop":"lake_clock","pos":[7,-4,0]},
-        {"prop":"lake_house","pos":[-1,-10,0]},
+        {"prop":"lake_house","pos":[-1,-10,0],"path":[[0,-1,-10,0,0],["w46",-1,-10,0,0],["w54",-1,-8.7,2,0]]},
         {"prop":"lake_bridge","pos":[3,-5,0],"yaw":26},
         {"prop":"lake_line","pos":[-2,-3,0],"path":[[0,-2,-3,-75,0],["w48",-2,-3,-75,0],["w53",-2,-2,-53,0]]},
         {"prop":"lake_vest","pos":[-1,-9,0],"path":[[0,-1,-9,0,0],["w53",-1,-8,10,0]]},
@@ -222,16 +236,20 @@
         {"at":"w0","on":"bo","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w5","on":["bo","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w10","on":"linh","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w15","on":"bo","size":"medium","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w20","on":["bo","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w25","on":"linh","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":"bo","size":"medium","height":"high","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w15","on":"bo","size":"medium","height":"chest","az":-15,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w20","on":"prop:nha_keo_ve","size":"medium","height":"high","az":9,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w25","on":"prop:nha_keo_ve","size":"medium","height":"high","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w30","on":"prop:day_keo_nha","size":"medium","height":"high","az":-10,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w35","on":["bo","linh"],"size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w40","on":"linh","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w45","on":"bo","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["bo","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"hold","amount":0.15}
+        {"at":"w45","on":"bo","size":"medium","height":"chest","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w50","on":"prop:nha_keo_ve","size":"medium","height":"high","az":-4,"world_az":true,"follow":false,"move":"hold","amount":0.15}
       ],
-      "stone": {"linh":[0,null]}
+      "stone": {"linh":[0,null]},
+      "frames": [
+        {"name":"nha_keo_ve","pos":[-1,-9,-2.7],"size":[9.1,6,4]},
+        {"name":"day_keo_nha","pos":[-2,-2.7,0.03],"size":[3.5,4.8,1.4]}
+      ]
     },
     {
       "text": "Thị trưởng thấy tôi kéo nhà, liền bỏ tháp chạy xuống. Ông giẫm lên dây, kéo ngược về phía mình. Tôi buông tay, ông ngã ngồi vào thùng phao. Chiếc thùng lăn xuống dốc, va thẳng vào cọc. Dây tuột khỏi chân ông, nhưng cầu lại nghiêng thêm. Chỉ một gót giày đá của Linh còn bám ván.",
@@ -259,14 +277,17 @@
         {"at":"w10","on":["bo","truong","linh"],"size":"wide","height":"high","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w15","on":"linh","size":"medium","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w20","on":"truong","size":"medium","height":"chest","az":-15,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w25","on":"bo","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":["bo","truong","linh"],"size":"wide","height":"high","az":12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w35","on":["bo","truong","linh"],"size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w25","on":"truong","size":"medium","height":"chest","az":-13,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w30","on":"prop:thung_lan","size":"medium","height":"high","az":-4,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w35","on":"prop:thung_lan","size":"medium","height":"high","az":8,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w40","on":"truong","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w45","on":"bo","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["bo","truong","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"hold","amount":0.15}
+        {"at":"w50","on":"linh","size":"medium","height":"chest","az":-8,"world_az":true,"follow":true,"move":"hold","amount":0.15}
       ],
-      "stone": {"linh":[0,null]}
+      "stone": {"linh":[0,null]},
+      "frames": [
+        {"name":"thung_lan","pos":[2,-1,0.05],"size":[4.5,3,2]}
+      ]
     },
     {
       "text": "Mái nhà chạm cọc, chiếc áo phao nảy lên. Nó đáp ngay cạnh chỗ con thằn lằn biến mất. Tôi nhìn mái nhà, rồi nhìn đường trượt dưới chân. Hóa ra tôi không cần nhảy tới cây cầu. Tôi có thể đáp lên mái và trượt tới Linh. Đôi ủng trơn cuối cùng cũng có việc để làm.",
@@ -287,19 +308,23 @@
         {"prop":"lake_boat","pos":[11,-12,-1.6],"yaw":-13}
       ],
       "shots": [
-        {"at":"w0","on":["bo","linh"],"size":"wide","height":"chest","az":0,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w5","on":["bo","linh"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w10","on":"linh","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w15","on":["bo","linh"],"size":"wide","height":"chest","az":21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w0","on":"prop:duong_len_mai","size":"medium","height":"high","az":18,"world_az":true,"follow":false,"move":"hold","amount":0.15},
+        {"at":"w5","on":"prop:ao_phao_nay","size":"medium","height":"high","az":-10,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w10","on":"prop:ao_phao_nay","size":"medium","height":"high","az":8,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w15","on":"prop:ao_phao_nay","size":"medium","height":"high","az":11,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w20","on":["bo","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w25","on":"linh","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w30","on":["bo","linh"],"size":"wide","height":"high","az":12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w35","on":["bo","linh"],"size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w40","on":"linh","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w25","on":"bo","size":"medium","height":"chest","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w30","on":"bo","size":"medium","height":"chest","az":-8,"world_az":true,"follow":true,"move":"hold","amount":0.15},
+        {"at":"w35","on":"prop:duong_len_mai","size":"medium","height":"high","az":5,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w40","on":"prop:duong_len_mai","size":"medium","height":"high","az":-7,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w45","on":["bo","linh"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w50","on":["bo","linh"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15}
       ],
-      "stone": {"linh":[0,null]}
+      "stone": {"linh":[0,null]},
+      "frames": [
+        {"name":"ao_phao_nay","pos":[-1,-8.8,0.05],"size":[2.6,2.2,2.2]},
+        {"name":"duong_len_mai","pos":[-0.9,-7.5,-0.3],"size":[8.8,6.8,4.7]}
+      ]
     },
     {
       "text": "Tôi kéo mái nhà vào sát mép bến. Tôi chạy ba bước rồi nhảy bằng cả hai chân. Hai đế ủng đập xuống mái, trượt qua áo phao. Cái bảng bật xanh ngay lúc tôi chộp tay Linh. Cậu đáp lên mái, lớp đá vỡ khỏi hai chân. Tôi kéo cậu ngồi xuống ngay khi cầu sập.",
@@ -313,7 +338,7 @@
         {"who":"bo","do":"turn","at":"w22","yaw":-42},
         {"who":"bo","do":"slide","at":"w24","dist":0.95,"dur":0.56},
         {"who":"bo","do":"pose","at":"w35","pose":"hold_forward","face":"worried","hold":1.2},
-        {"who":"linh","do":"jump","at":"w38","dx":-0.92,"dy":-1.02,"height":0.58},
+        {"who":"linh","do":"jump","at":"w38","dx":-0.92,"dy":-1.75,"height":0.58},
         {"who":"bo","do":"look","at":"w40","turn":-8,"nod":0},
         {"who":"linh","do":"pose","at":"w51","pose":"rest","face":"joy"},
         {"who":"bo","do":"face","at":"w42","face":"joy"},
@@ -361,26 +386,29 @@
       "props": [
         {"prop":"lake_signal","pos":[-6,-3,0]},
         {"prop":"lake_clock","pos":[7,-4,0]},
-        {"prop":"lake_house","pos":[0,-7,0]},
+        {"prop":"lake_house","pos":[0,-7,0],"path":[[0,0,-7.3,0,0],["w8",0,-5.8,-4,0]]},
         {"prop":"lake_bridge","pos":[3,-5,-0.3],"yaw":26},
         {"prop":"lake_icecream","pos":[8,-0.4,0.1],"hide":"w39"},
         {"prop":"lake_icecream","pos":[2,0.7,2.1],"path":[["w39",8,-0.4,0,0.12],["w44",2,0.7,0,2.1],["w49",2,0.7,0,2.1],["w52",0.2,0.3,0,2.2]],"show":"w39"},
         {"prop":"lake_boat","pos":[11,-12,-1.6],"yaw":-13}
       ],
       "shots": [
-        {"at":"w0","on":"be","size":"medium","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w5","on":["bo","linh","be"],"size":"wide","height":"chest","az":12,"world_az":true,"follow":false,"move":"push","amount":0.15},
-        {"at":"w10","on":"linh","size":"close","height":"high","az":-12,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w0","on":"prop:nha_noi_ve_bo","size":"medium","height":"high","az":-8,"world_az":true,"follow":false,"move":"push","amount":0.15},
+        {"at":"w5","on":"bo","size":"medium","height":"chest","az":-10,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w10","on":"be","size":"medium","height":"chest","az":-10,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w15","on":"prop:lake_icecream","size":"wide","height":"chest","az":21,"world_az":true,"follow":false,"move":"hold","amount":0.15},
         {"at":"w20","on":["bo","linh","be"],"size":"wide","height":"chest","az":-21,"world_az":true,"follow":false,"move":"push","amount":0.15},
         {"at":"w25","on":"bo","size":"close","height":"chest","az":0,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w30","on":"linh","size":"medium","height":"high","az":12,"world_az":true,"follow":true,"move":"push","amount":0.15},
         {"at":"w35","on":"prop:lake_icecream","size":"wide","height":"chest","az":-12,"world_az":true,"follow":false,"move":"hold","amount":0.15},
-        {"at":"w40","on":"be","size":"close","height":"chest","az":21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w45","on":"bo","size":"medium","height":"chest","az":-21,"world_az":true,"follow":true,"move":"push","amount":0.15},
-        {"at":"w50","on":["bo","linh","be"],"size":"wide","height":"high","az":0,"world_az":true,"follow":false,"move":"push","amount":0.15}
+        {"at":"w40","on":"bo","size":"medium","height":"chest","az":-4,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w45","on":"linh","size":"medium","height":"chest","az":-10,"world_az":true,"follow":true,"move":"push","amount":0.15},
+        {"at":"w50","on":"bo","size":"medium","height":"chest","az":-10,"world_az":true,"follow":true,"move":"push","amount":0.15}
       ],
-      "stone": {"be":[0,null]}
+      "stone": {"be":[0,null]},
+      "frames": [
+        {"name":"nha_noi_ve_bo","pos":[0,-6,-2.1],"size":[9,4.8,6]}
+      ]
     }
   ]
 }

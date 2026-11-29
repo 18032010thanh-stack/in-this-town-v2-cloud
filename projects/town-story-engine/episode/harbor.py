@@ -20,9 +20,9 @@ def natural_assets():
             break
     for asset, places in (
         ("pine_sapling_small", [(-15, -19, -1, 8), (14, -22, -1, 9), (-23, -18, -1, 10),
-                                (27, -23, -1, 10), (17, 10, 0, 7), (-19, 8, 0, 8)]),
-        ("boulder_01", [(-13, -6, -1.6, 3.4), (16, -8, -1.7, 3.0),
-                        (-11, -5, -1.8, 2.0), (9, -8, -1.9, 2.2)]),
+                                (27, -23, -1, 10), (31, -27, -1, 7), (-29, -25, -1, 8)]),
+        ("boulder_01", [(-15, -13, -1.75, 2.7), (19, -12, -1.75, 3.0),
+                        (-22, -19, -1.7, 2.8), (14, -11, -1.8, 2.1)]),
     ):
         existing = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(folder / asset / "scene.gltf"))
@@ -99,19 +99,19 @@ def build(rng, look):
             b.box((x + rng.uniform(-2, 2), rng.uniform(-9, -7), 0.2),
                   (0.9, 0.7, 0.7), wood, rng.random() * 3)
     for i in range(60):
-        x, y = rng.uniform(-63, 63), rng.uniform(6, 40)
-        if y < 10 and abs(x) < 8:
-            continue
+        side = -1 if i % 2 else 1
+        x, y = side * rng.uniform(14, 35), rng.uniform(-34, -19)
         radius = rng.uniform(0.35, 2.0)
-        b.cone((x, y, 0.05), radius, radius * 0.4, radius * 0.8, stone, sides=9)
+        b.cone((x, y, -1.2), radius, radius * 0.4, radius * 0.8, stone, sides=9)
     bark = mat("shore alder trunks", "#5c5140", 0.97)
     leaves = [mat("shore canopy " + h, h, .92) for h in ("#566843", "#6d8050", "#394f43")]
     for i in range(34):
-        x, y = rng.uniform(-67, 67), rng.uniform(10, 42)
+        side = -1 if i % 2 else 1
+        x, y = side * rng.uniform(17, 36), rng.uniform(-39, -25)
         height = rng.uniform(5, 10)
-        b.cone((x, y, height * 0.44), .34, .12, height * .88, bark, sides=9)
+        b.cone((x, y, height * 0.44 - 1.25), .34, .12, height * .88, bark, sides=9)
         for j in range(4):
-            b.cone((x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), height - j * .72),
+            b.cone((x + rng.uniform(-1, 1), y + rng.uniform(-1, 1), height - j * .72 - 1.25),
                    .65 + j * .48, .3, 2.35, leaves[j % 3], sides=10, rot=i)
     b.build()
     natural_assets()
