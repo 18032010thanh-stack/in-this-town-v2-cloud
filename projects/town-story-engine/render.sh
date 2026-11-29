@@ -21,10 +21,20 @@ setup() {
 
 install_blender() {
     local archive="blender-$blender_version-linux-x64.tar.xz"
+    local checksum="8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09"
+    local mirror downloaded=0
     sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 xvfb xauth
-    curl --fail --silent --show-error --location --retry 3 \
-        "https://download.blender.org/release/Blender5.0/$archive" --output "$RUNNER_TEMP/$archive"
-    (cd "$RUNNER_TEMP" && sha256sum --check <<<"8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09  $archive")
+    for mirror in https://mirror.blender.org https://ftp.halifax.rwth-aachen.de/blender \
+                  https://mirrors.ocf.berkeley.edu/blender https://download.blender.org; do
+        echo "Fetching Blender $blender_version from $mirror"
+        if curl --fail --silent --show-error --location --retry 1 --connect-timeout 20 --max-time 480 \
+            "$mirror/release/Blender5.0/$archive" --output "$RUNNER_TEMP/$archive" &&
+            (cd "$RUNNER_TEMP" && sha256sum --check <<<"$checksum  $archive"); then
+            downloaded=1
+            break
+        fi
+    done
+    [[ $downloaded == 1 ]] || { echo 'No mirror returned the verified Blender archive' >&2; return 1; }
     mkdir -p "$RUNNER_TEMP/town-blender"
     tar -xJf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$RUNNER_TEMP/town-blender"
     export BLENDER="$RUNNER_TEMP/town-blender/blender"

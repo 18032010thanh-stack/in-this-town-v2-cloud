@@ -23,8 +23,10 @@ jobs:
     outputs:
       stage: ${{ steps.gate.outputs.stage }}
       matrix: ${{ steps.plan.outputs.matrix || steps.final-plan.outputs.matrix }}
+      has-parts: ${{ steps.plan.outputs.has-parts || steps.final-plan.outputs.has-parts }}
       parallel: ${{ steps.gate.outputs.parallel }}
       input-run: ${{ steps.gate.outputs.input-run }}
+      reuse-run: ${{ steps.final-plan.outputs.reuse-run }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -57,6 +59,19 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
             .head_sha == $sha and .head_branch == "main" and .conclusion == "success"
             and .path == ".github/workflows/render-town-story-engine.yml"'
+          resume=$(jq -r '.resume_run // empty' "$approval")
+          if [[ -n $resume ]]; then
+            [[ $resume =~ ^[0-9]+$ ]]
+            prior=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$resume" | jq -er '
+              select(.head_branch == "town-story-engine-final" and .conclusion == "failure"
+                     and .path == ".github/workflows/render-town-story-engine.yml") | .head_sha')
+            git merge-base --is-ancestor "$prior" "$GITHUB_SHA"
+            git show "$prior:$approval" | jq -e --arg sha "$sha" --argjson run "$run" '
+              .preview_sha == $sha and .preview_run == $run'
+            [[ $(git show "$prior:projects/town-story-engine/render.sh" | grep -E '^(source_commit|blender_version)=') == \
+               $(grep -E '^(source_commit|blender_version)=' projects/town-story-engine/render.sh) ]]
+            echo "resume-run=$resume" >> "$GITHUB_OUTPUT"
+          fi
           echo 'stage=final' >> "$GITHUB_OUTPUT"
           echo 'parallel=18' >> "$GITHUB_OUTPUT"
           echo "input-run=$run" >> "$GITHUB_OUTPUT"
@@ -89,11 +104,26 @@ jobs:
       - name: Recover the segment matrix for final quality
         id: final-plan
         if: steps.gate.outputs.stage == 'final'
-        run: bash projects/town-story-engine/render.sh final-plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_RUN: ${{ steps.gate.outputs.resume-run }}
+        run: |
+          set -euo pipefail
+          if [[ -n $RESUME_RUN ]]; then
+            TOWN_EXISTING_PARTS=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RESUME_RUN/artifacts?per_page=100" | jq -ce '
+              [.artifacts[] | select(.expired == false and .size_in_bytes > 0
+                                    and (.name | test("^town-story-engine-beat-[0-9]+-[0-9]+$"))) | .name]')
+            export TOWN_EXISTING_PARTS
+            if [[ $TOWN_EXISTING_PARTS != '[]' ]]; then
+              echo "reuse-run=$RESUME_RUN" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          bash projects/town-story-engine/render.sh final-plan
 
   render:
     name: Blender ${{ needs.prepare.outputs.stage }} beat ${{ matrix.segment }} frames ${{ matrix.first }}–${{ matrix.last }}
     needs: prepare
+    if: needs.prepare.outputs.has-parts == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -146,6 +176,7 @@ jobs:
   assemble:
     name: Apply original grade, captions, foley and audio mix
     needs: [prepare, render]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.render.result == 'success' || needs.render.result == 'skipped') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -159,9 +190,17 @@ jobs:
           run-id: ${{ needs.prepare.outputs.input-run }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v7
+        if: needs.render.result == 'success'
         with:
           pattern: town-story-engine-beat-*
           path: ${{ runner.temp }}/town-beats
+      - uses: actions/download-artifact@v7
+        if: needs.prepare.outputs.reuse-run != ''
+        with:
+          pattern: town-story-engine-beat-*
+          path: ${{ runner.temp }}/town-beats
+          run-id: ${{ needs.prepare.outputs.reuse-run }}
+          github-token: ${{ github.token }}
       - name: Restore beat ordering and run native post-production
         env:
           STAGE: ${{ needs.prepare.outputs.stage }}
