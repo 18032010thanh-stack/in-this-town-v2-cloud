@@ -1,0 +1,21 @@
+{
+  "use": "lakeshore, market and floating houses",
+  "look": "day",
+  "surface": "wood",
+  "ambience": null,
+  "stage": [
+    -23,
+    -12,
+    23,
+    15
+  ],
+  "lanes": [
+    [-45, 6, 45, 6],
+    [-41, -16, 41, -16]
+  ],
+  "spots": [
+    [-13, -11, 25],
+    [14, -11, -25],
+    [22, -11, 8]
+  ]
+}

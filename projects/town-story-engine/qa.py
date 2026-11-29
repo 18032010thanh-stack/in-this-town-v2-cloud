@@ -40,11 +40,28 @@ def bake(clip):
     story = load_story(clip)
     from anim import save
 
+    plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
+    timings = json.loads((clip / "timings.json").read_text(encoding="utf-8"))
+    cursor = 0
     beats = []
     for index, (_, start, stop, _, _) in enumerate(story.SEGMENTS):
         first, end = story.frames_of(start, stop)
         scene = story.build(index).bake(story.FPS)
         frames = scene["frames"]
+        beat = plan["beats"][index]
+        for actor, (begin, stop_at) in beat.get("stone", {}).items():
+            def frame_index(mark):
+                if isinstance(mark, str):
+                    word = cursor + int(mark[1:])
+                    return round(timings["times"][word][0] * story.FPS) - first
+                return round(mark * story.FPS)
+
+            a = max(0, frame_index(begin))
+            b = len(frames) if stop_at is None else min(len(frames), frame_index(stop_at))
+            for frame in frames[a:b]:
+                frame["actors"][actor]["stone"] = True
+                frame["actors"][actor]["joints"] = frames[a]["actors"][actor]["joints"]
+        cursor += len(beat["text"].split())
         expected_start = beats[-1]["offset"] + beats[-1]["frames"] if beats else 0
         if first != expected_start or end <= first or len(frames) != end - first:
             raise SystemExit(f"Invalid frame count for beat {index}")
@@ -150,20 +167,24 @@ def verify_video(clip, stage, destination):
         "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(video)
     ]))
     picture = next(stream for stream in info["streams"] if stream["codec_type"] == "video")
-    sound = next(stream for stream in info["streams"] if stream["codec_type"] == "audio")
+    sound = next((stream for stream in info["streams"] if stream["codec_type"] == "audio"), None)
+    silent = json.loads((clip / "timings.json").read_text(encoding="utf-8")).get("silent", False)
+    if silent and (expected != 150 * fps or abs(float(picture["duration"]) - 150) > 0.01):
+        raise SystemExit("Silent episode must contain exactly 150 seconds of picture")
     actual = (picture["width"], picture["height"], picture["avg_frame_rate"], int(picture["nb_frames"]))
     if actual != (width, height, f"{fps}/1", expected):
         raise SystemExit(f"Unexpected video specification: {actual}; expected {expected} frames")
-    if picture["codec_name"] != "h264" or sound["codec_name"] != "aac":
-        raise SystemExit("Expected H.264 video with AAC audio")
-    if abs(float(sound["duration"]) - expected / fps) > 0.1:
+    if picture["codec_name"] != "h264" or (sound is not None) == silent:
+        raise SystemExit("Unexpected video codec or audio stream")
+    if sound and (sound["codec_name"] != "aac" or abs(float(sound["duration"]) - expected / fps) > 0.1):
         raise SystemExit("Audio duration does not match the animation timeline")
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(video, destination / f"town-story-engine-{stage}.mp4")
     (destination / "ffprobe.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     if stage == "preview":
         preview_sheets(clip, beats, destination)
-    print(f"Verified {stage}: {width}x{height}, {fps} fps, {expected} frames, H.264 and AAC")
+    print(f"Verified {stage}: {width}x{height}, {fps} fps, {expected} frames, " +
+          ("H.264 without audio" if silent else "H.264 and AAC"))
 
 
 if __name__ == "__main__":

@@ -22,8 +22,16 @@ setup() {
     tar -xzf "$RUNNER_TEMP/town-source.tar.gz" --strip-components=1 -C "$runtime"
     python3 -m venv "$RUNNER_TEMP/town-python"
     python -m pip -q install --disable-pip-version-check -r "$runtime/requirements.txt"
-    install_packages ffmpeg libsndfile1
+    install_packages ffmpeg libsndfile1 fonts-noto-core
     cd "$runtime"
+    install_episode
+}
+
+install_episode() {
+    local episode="$project_dir/episode"
+    if [[ -f $episode/install.py ]]; then
+        python3 "$episode/install.py" "$runtime"
+    fi
 }
 
 install_packages() {
@@ -69,7 +77,9 @@ case "$1" in
             cp examples/demo/{script.txt,plan.json} "$clip/"
         fi
         python "$project_dir/qa.py" validate "$clip"
-        if [[ -s $checkpoint/vo.wav && -s $checkpoint/timings.json ]]; then
+        if [[ -f $episode/install.py ]]; then
+            python "$episode/install.py" --timings "$clip"
+        elif [[ -s $checkpoint/vo.wav && -s $checkpoint/timings.json ]]; then
             cp "$checkpoint/vo.wav" "$clip/audio/"
             cp "$checkpoint/timings.json" "$clip/"
         else
@@ -88,6 +98,9 @@ case "$1" in
             exit 1
         fi
         python "$project_dir/qa.py" bake "$clip"
+        if [[ "${CHECK_ONLY:-false}" != true && -f $episode/assets.py ]]; then
+            python "$episode/assets.py" "$runtime" "$clip/harbor-assets"
+        fi
         ;;
     blender)
         fetch_blender
@@ -95,13 +108,20 @@ case "$1" in
     segment)
         stage=$2 beat=$3 first=$4 last=$5
         fetch_blender
-        install_packages ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 xvfb xauth
+        install_packages ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libxkbcommon0 xvfb xauth fonts-noto-core
         blender_dir="$RUNNER_TEMP/town-blender"
         mkdir -p "$blender_dir" "$runtime" "$RUNNER_TEMP/town-frames" "$RUNNER_TEMP/town-part"
         tar -xJf "$archive" --strip-components=1 -C "$blender_dir"
         curl --fail --silent --show-error --location --retry 3 \
             "https://codeload.github.com/CocajolaOffical/town-story-engine/tar.gz/$source_commit" |
             tar -xz --strip-components=1 -C "$runtime"
+        install_episode
+        if [[ -d $clip/harbor-assets/clothes ]]; then
+            for texture in "$clip/harbor-assets/clothes/"*.png; do
+                name=$(basename -- "$texture" .png)
+                cp "$texture" "$runtime/assets/avatars_classic/$name/body.png"
+            done
+        fi
         frames="$RUNNER_TEMP/town-frames"
         log="$RUNNER_TEMP/town-blender.log"
         time xvfb-run -a "$blender_dir/blender" -b --python-exit-code 1 \

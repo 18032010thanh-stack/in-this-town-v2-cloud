@@ -70,6 +70,8 @@ jobs:
           key: town-voice-${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/script.txt', 'projects/town-story-engine/episode/voice.wav') }}
       - name: Run the author's Check and bake each beat once
         if: steps.gate.outputs.stage == 'preview'
+        env:
+          CHECK_ONLY: ${{ steps.gate.outputs.check-only }}
         run: bash projects/town-story-engine/render.sh prepare
       - uses: actions/download-artifact@v7
         if: steps.gate.outputs.stage == 'final'
@@ -82,7 +84,7 @@ jobs:
         id: plan
         env:
           STAGE: ${{ steps.gate.outputs.stage }}
-          RENDERER_KEY: ${{ hashFiles('projects/town-story-engine/render.sh') }}
+          RENDERER_KEY: ${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/*.py', 'projects/town-story-engine/episode/town_harbor.json') }}
         run: |
           python3 projects/town-story-engine/qa.py matrix \
             "$RUNNER_TEMP/town-story-engine/bounce/clips/production" "$STAGE" \
@@ -94,6 +96,7 @@ jobs:
           path: |
             ${{ runner.temp }}/town-story-engine/bounce/clips/production/audio/vo.wav
             ${{ runner.temp }}/town-story-engine/bounce/clips/production/bakes/
+            ${{ runner.temp }}/town-story-engine/bounce/clips/production/harbor-assets/
             ${{ runner.temp }}/town-story-engine/bounce/clips/production/*.json
             ${{ runner.temp }}/town-story-engine/bounce/clips/production/story.py
             ${{ runner.temp }}/town-story-engine/bounce/clips/production/script.txt
