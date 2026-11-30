@@ -1,0 +1,101 @@
+name: Cả lớp mất tích — Blender
+on:
+  push:
+    branches: ["ca-lop-mat-tich-check", "ca-lop-mat-tich-540p", "ca-lop-mat-tich-1080p"]
+    paths: ["projects/ca-lop-mat-tich/**"]
+
+permissions:
+  contents: read
+
+env:
+  LIBGL_ALWAYS_SOFTWARE: "1"
+  LP_NUM_THREADS: "4"
+  PYTHONUNBUFFERED: "1"
+  RENDER_PROFILE: ${{ github.ref_name == 'ca-lop-mat-tich-check' && 'kiem-tra' || github.ref_name == 'ca-lop-mat-tich-1080p' && '1080p' || '540p' }}
+
+defaults:
+  run:
+    working-directory: projects/ca-lop-mat-tich
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check số khung và dữ liệu
+        id: plan
+        run: |
+          if ! command -v ffprobe >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          cat scene-data.zbin-* > scene-data.zip
+          unzip -q scene-data.zip
+          python3 cloud.py check "${{ env.RENDER_PROFILE }}"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/town-blender.tar.xz
+          key: town-blender-ubuntu-x64-5.0.1-8019580e
+      - name: Kiểm tra bộ cài Blender
+        run: bash install-blender.sh
+
+  frames:
+    needs: prepare
+    name: Khung ${{ matrix.first }}–${{ matrix.last }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        include: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cài bộ đọc video và driver đồ họa
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libgl1-mesa-dri libxkbcommon0 libxxf86vm1 xvfb fonts-liberation
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/town-blender.tar.xz
+          key: town-blender-ubuntu-x64-5.0.1-8019580e
+      - name: Chuẩn bị cảnh
+        run: |
+          bash install-blender.sh
+          tar -xJf "$RUNNER_TEMP/town-blender.tar.xz" -C "$RUNNER_TEMP"
+          cat scene-data.zbin-* > scene-data.zip
+          unzip -q scene-data.zip
+      - name: Render trong Blender
+        run: |
+          export TOWN_BLENDER="$RUNNER_TEMP/blender-5.0.1-linux-x64/blender"
+          xvfb-run -a python3 cloud.py render "${{ env.RENDER_PROFILE }}" ${{ matrix.first }} ${{ matrix.last }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.RENDER_PROFILE }}-${{ matrix.first }}
+          path: projects/ca-lop-mat-tich/delivery/*
+          if-no-files-found: error
+          retention-days: 3
+
+  assemble:
+    needs: frames
+    if: github.ref_name != 'ca-lop-mat-tich-check'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ${{ env.RENDER_PROFILE }}-*
+          merge-multiple: true
+          path: projects/ca-lop-mat-tich/delivery
+      - name: Ghép video, lời kể và phụ đề
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation
+          cat scene-data.zbin-* > scene-data.zip
+          unzip -q scene-data.zip
+          python3 cloud.py assemble "${{ env.RENDER_PROFILE }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ca-Lop-Mat-Tich-${{ env.RENDER_PROFILE }}
+          path: projects/ca-lop-mat-tich/deliverable/*.mp4
+          if-no-files-found: error
+          retention-days: 14
