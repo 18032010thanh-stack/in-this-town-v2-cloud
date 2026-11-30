@@ -362,7 +362,7 @@ def indoor_light(sets):
         x,y,z = coordinates(*floor[7:10])
         for dy in (-4.2,4.2):
             light = bpy.data.lights.new("Đèn trần lớp","AREA")
-            light.energy = 1800
+            light.energy = 1150
             light.shape = "RECTANGLE"
             light.size = 8
             light.size_y = 5

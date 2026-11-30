@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import staging_fixes
 
 ROOT = Path(__file__).resolve().parent
 PROFILES = {"540p": ("preview", 540, 960), "1080p": ("final", 1080, 1920)}
@@ -166,6 +167,7 @@ def main():
     parser.add_argument("first",type=int,nargs="?",default=1)
     parser.add_argument("last",type=int,nargs="?",default=LENGTH)
     args=parser.parse_args()
+    staging_fixes.apply(ROOT)
     if args.command=="check":
         check(args.profile)
     elif args.command=="render":
