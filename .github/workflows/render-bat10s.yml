@@ -1,0 +1,138 @@
+name: BAT10S - Node render and preview gate
+
+on:
+  push:
+    branches: [bat10s-node-render]
+    paths:
+      - bat10s_cloud_ready.zip
+      - bat10s-preview-approval.json
+      - .github/workflows/render-bat10s.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: bat10s-node-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      REMOTION_CONCURRENCY: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify immutable preview evidence before final
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          test -s bat10s_cloud_ready.zip
+          if [[ "$COMMIT_MESSAGE" != *'[bat10s final]'* ]]; then
+            echo 'stage=preview' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          approval=bat10s-preview-approval.json
+          sha=$(jq -er '.preview_sha | strings | select(test("^[0-9a-f]{40}$"))' "$approval")
+          run=$(jq -er '.preview_run | numbers | select(. > 0 and . == floor)' "$approval")
+          jq -e '.visual_qa == "pass"' "$approval"
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+          git diff --exit-code "$sha" "$GITHUB_SHA" -- bat10s_cloud_ready.zip .github/workflows/render-bat10s.yml
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
+            .head_sha == $sha and .head_branch == "bat10s-node-render" and
+            .conclusion == "success" and .path == ".github/workflows/render-bat10s.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=bat10s-preview" |
+            jq -e 'any(.artifacts[]; .name == "bat10s-preview" and (.expired | not))'
+          echo 'stage=final' >> "$GITHUB_OUTPUT"
+
+      - name: Extract the original handoff
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, stat, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bat10s"
+          root.mkdir()
+          with zipfile.ZipFile("bat10s_cloud_ready.zip") as z:
+              for entry in z.infolist():
+                  name = pathlib.PurePosixPath(entry.filename)
+                  if name.is_absolute() or ".." in name.parts or "\\" in entry.filename or stat.S_ISLNK(entry.external_attr >> 16):
+                      raise SystemExit("Unsafe archive member: " + entry.filename)
+              if z.testzip() is not None:
+                  raise SystemExit("Corrupt archive")
+              z.extractall(root)
+          PY
+          sha256sum bat10s_cloud_ready.zip
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Chrome and media system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2t64 libpango-1.0-0 libcairo2 fonts-dejavu-core ffmpeg
+
+      - name: Install and validate the unchanged Node engine
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bat10s"
+          npm ci
+          npx --no-install tsc --noEmit
+          npx --no-install tsx -e 'import fs from "node:fs"; import { shotsFile } from "./src/schema/shots"; const p=JSON.parse(fs.readFileSync("projects/bat10s/final.json","utf8")); const s=shotsFile.parse(p.shots); if(s.shots.length!==6 || s.shots.reduce((n,x)=>n+x.frames,0)!==300 || s.width!==720 || s.height!==1280 || s.fps!==30 || p.audio!=null || p.captions.length!==0) throw new Error("BAT10S profile mismatch"); console.log("BAT10S schema and profile validated");'
+
+      - name: Render all six shots on GitHub
+        env:
+          STAGE: ${{ steps.gate.outputs.stage }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bat10s"
+          mkdir -p "$RUNNER_TEMP/bat10s-delivery"
+          props=projects/bat10s/final.json
+          if [[ "$STAGE" == preview ]]; then
+            # Use identical timeline, camera, cast, and engine at half resolution.
+            node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); p.shots.width=360; p.shots.height=640; fs.writeFileSync("projects/bat10s/preview.json",JSON.stringify(p));' "$props"
+            props=projects/bat10s/preview.json
+          fi
+          npx --no-install remotion render src/index.ts Final "$RUNNER_TEMP/bat10s-delivery/$STAGE.mp4" \
+            --props="$props" --gl=swangle --concurrency="$REMOTION_CONCURRENCY" --image-format=jpeg
+
+      - name: Verify output and generate visual QA evidence
+        env:
+          STAGE: ${{ steps.gate.outputs.stage }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bat10s-delivery"
+          ffprobe -v error -show_streams -show_format -of json "$STAGE.mp4" > ffprobe.json
+          python3 - <<'PY'
+          import json, os
+          from fractions import Fraction
+          info=json.load(open("ffprobe.json"))
+          v=next(x for x in info["streams"] if x["codec_type"]=="video")
+          dimensions=(360,640) if os.environ["STAGE"]=="preview" else (720,1280)
+          assert (v["width"],v["height"])==dimensions, v
+          assert Fraction(v["avg_frame_rate"])==30 and int(v["nb_frames"])==300, v
+          assert v["codec_name"]=="h264", v
+          assert abs(float(info["format"]["duration"])-10)<0.05, info
+          assert not any(x["codec_type"]=="audio" for x in info["streams"]), info
+          PY
+          ffmpeg -v error -i "$STAGE.mp4" -vf "select='eq(n,0)+eq(n,22)+eq(n,44)+eq(n,45)+eq(n,74)+eq(n,104)+eq(n,105)+eq(n,149)+eq(n,194)+eq(n,195)+eq(n,217)+eq(n,239)+eq(n,240)+eq(n,259)+eq(n,279)+eq(n,280)+eq(n,289)+eq(n,299)',scale=180:320,tile=3x6" -frames:v 1 qa-six-shots.jpg
+          sha256sum "$STAGE.mp4" > video.sha256
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > render-commit.txt
+          sha256sum "$GITHUB_WORKSPACE/bat10s_cloud_ready.zip" > source.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bat10s-${{ steps.gate.outputs.stage }}
+          path: ${{ runner.temp }}/bat10s-delivery/
+          if-no-files-found: error
+          retention-days: 7
