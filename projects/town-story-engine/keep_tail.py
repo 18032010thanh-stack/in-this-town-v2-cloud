@@ -57,15 +57,21 @@ def main():
     if numbers != list(range(numbers[0], numbers[0] + len(numbers))):
         print("frame numbers had gaps, renumbered for the encode", flush=True)
     temp = os.path.join(clip, "out-keep.mp4")
+    # -shortest cuts the picture where the narration stops, so cap the picture by
+    # frame count and let the padded narration run half a frame past it instead.
     subprocess.run([
         "ffmpeg", "-v", "error", "-y", "-framerate", str(fps),
         "-start_number", "1", "-i", os.path.join(room, "%04d.png"),
-        "-i", audio, "-filter_complex", "[1:a]apad", "-map", "0:v", "-map", "1:a",
-        "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17",
+        "-i", audio, "-map", "0:v", "-map", "1:a", "-af", "apad",
+        "-frames:v", str(expected), "-t", "%.4f" % ((expected + 0.5) / fps),
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17",
         "-preset", "medium", "-c:a", "aac", "-b:a", "192k", temp], check=True)
     os.replace(temp, video)
     shutil.rmtree(room, ignore_errors=True)
-    print("re-encoded %d frames with padded narration" % expected, flush=True)
+    kept = frame_count(video)
+    print("re-encoded %d frames with padded narration" % kept, flush=True)
+    if kept != expected:
+        sys.exit("re-encode kept %d of %d frames" % (kept, expected))
 
 
 if __name__ == "__main__":
