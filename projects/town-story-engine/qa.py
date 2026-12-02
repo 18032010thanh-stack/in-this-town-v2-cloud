@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 
-PROFILES = {"preview": (540, 960, 8), "silent-preview": (360, 640, 4), "final": (1080, 1920, 24)}
+PROFILES = {"review": (360, 640, 4), "preview": (540, 960, 8), "final": (1080, 1920, 24)}
 
 
 def output(**values):
@@ -44,6 +44,8 @@ def bake(clip):
     timings = json.loads((clip / "timings.json").read_text(encoding="utf-8"))
     cursor = 0
     beats = []
+    facing = []
+    motion = []
     for index, (_, start, stop, _, _) in enumerate(story.SEGMENTS):
         first, end = story.frames_of(start, stop)
         scene = story.build(index).bake(story.FPS)
@@ -61,6 +63,46 @@ def bake(clip):
             for frame in frames[a:b]:
                 frame["actors"][actor]["stone"] = True
                 frame["actors"][actor]["joints"] = frames[a]["actors"][actor]["joints"]
+        travelers = {action.get("who") for action in beat.get("do", [])
+                     if action.get("do") in {"walk", "run", "scurry", "carry", "slide", "backwards", "ride"}}
+        for name in sorted(travelers.intersection(plan["cast"])):
+            states = [frame["actors"].get(name, {}) for frame in frames]
+            path = [state["loc"] for state in states
+                    if state.get("vis", True) and not state.get("stone") and "loc" in state]
+            if path and max(math.dist(path[0], point) for point in path) < 0.25:
+                motion.append({"beat": index + 1, "actor": name})
+        # Advisory samples: inspect visible story actors, including those outside a shot's subject list.
+        for frame in frames[::story.FPS]:
+            cam = frame["cam"]
+            pos, target = cam["pos"], cam["target"]
+            dx, dy, dz = (target[i] - pos[i] for i in range(3))
+            length = math.sqrt(dx * dx + dy * dy + dz * dz) or 1
+            forward = (dx / length, dy / length, dz / length)
+            horizontal = math.hypot(dx, dy) or 1
+            right = (dy / horizontal, -dx / horizontal, 0)
+            up = (-forward[2] * right[1], forward[2] * right[0],
+                  forward[0] * right[1] - forward[1] * right[0])
+            tangent = math.tan(math.radians(cam["fov"]) / 2)
+            for name, actor in frame["actors"].items():
+                if name not in plan["cast"] or not actor.get("vis", True) or actor.get("stone"):
+                    continue
+                head = (actor["loc"][0], actor["loc"][1], actor["loc"][2] + 4.4)
+                rel = tuple(head[i] - pos[i] for i in range(3))
+                depth = sum(rel[i] * forward[i] for i in range(3))
+                if depth <= 0.1:
+                    continue
+                x = sum(rel[i] * right[i] for i in range(3)) / (depth * tangent * 9 / 16)
+                y = sum(rel[i] * up[i] for i in range(3)) / (depth * tangent)
+                if abs(x) > 1 or abs(y) > 1:
+                    continue
+                vx, vy = pos[0] - head[0], pos[1] - head[1]
+                norm = math.hypot(vx, vy) or 1
+                yaw = actor["yaw"]
+                dot = (-math.sin(yaw) * vx + math.cos(yaw) * vy) / norm
+                angle = math.degrees(math.acos(max(-1, min(1, dot))))
+                if angle > 70:
+                    facing.append({"beat": index, "time": round(start + frame["t"], 2),
+                                   "actor": name, "angle": round(angle)})
         cursor += len(beat["text"].split())
         expected_start = beats[-1]["offset"] + beats[-1]["frames"] if beats else 0
         if first != expected_start or end <= first or len(frames) != end - first:
@@ -75,9 +117,39 @@ def bake(clip):
     (clip / "manifest.json").write_text(
         json.dumps({"fps": story.FPS, "beats": beats, "silent": timings.get("silent", False)}), encoding="utf-8"
     )
+    (clip / "facing-review.json").write_text(json.dumps(facing, indent=2), encoding="utf-8")
+    (clip / "motion-review.json").write_text(json.dumps(motion, indent=2), encoding="utf-8")
+    print(f"Review prompts: {len(facing)} facing samples, {len(motion)} travel checks.")
 
 
-def matrix(clip, stage, renderer_key):
+def review_ranges(manifest, selection):
+    fps = manifest["fps"]
+    beats = manifest["beats"]
+    entries = [entry.strip() for entry in selection.split(",") if entry.strip()]
+    if not 1 <= len(entries) <= 8:
+        raise SystemExit("Choose 1–8 review windows, e.g. 1,5@0.8,12@1.5")
+    ranges = []
+    for entry in entries:
+        index, _, seconds = entry.partition("@")
+        try:
+            number = int(index)
+            start = float(seconds or "0")
+            if not 1 <= number <= len(beats) or not math.isfinite(start) or start < 0:
+                raise ValueError
+        except ValueError:
+            raise SystemExit(f"Invalid review window: {entry}") from None
+        beat = beats[number - 1]
+        if start >= beat["frames"] / fps:
+            raise SystemExit(f"Review window starts after beat {number}")
+        first = math.floor(start * fps) + 1
+        last = min(first + 2 * fps - 1, beat["frames"])
+        ranges.append((beat, first, last))
+    if len({(beat["index"], first) for beat, first, _ in ranges}) != len(ranges):
+        raise SystemExit("Review windows must start at different frames")
+    return ranges
+
+
+def matrix(clip, stage, renderer_key, selection=""):
     manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
     beats = manifest["beats"]
     total = sum(beat["frames"] for beat in beats)
@@ -88,22 +160,24 @@ def matrix(clip, stage, renderer_key):
         size += 1
     if stage == "final" and size > 64:
         raise SystemExit("Episode exceeds the workflow's final frame budget. Render it in production sections.")
-    profile = "silent-preview" if stage == "preview" and manifest.get("silent") else stage
-    width, height, samples = PROFILES[profile]
+    width, height, samples = PROFILES[stage]
+    ranges = review_ranges(manifest, selection) if stage == "review" else [
+        (beat, first, min(first + size - 1, beat["frames"]))
+        for beat in beats for first in range(1, beat["frames"] + 1, size)
+    ]
     parts = []
-    for beat in beats:
-        for first in range(1, beat["frames"] + 1, size):
-            last = min(first + size - 1, beat["frames"])
-            identity = (renderer_key, beat["sha256"], stage, width, height, samples,
-                        manifest["fps"], first, last)
-            parts.append({
-                "beat": beat["index"], "first": first, "last": last,
-                "key": "town-frames-" + hashlib.sha256(repr(identity).encode()).hexdigest(),
-            })
+    for beat, first, last in ranges:
+        identity = (renderer_key, beat["sha256"], stage, width, height, samples,
+                    manifest["fps"], first, last)
+        parts.append({
+            "beat": beat["index"], "first": first, "last": last,
+            "key": "town-frames-" + hashlib.sha256(repr(identity).encode()).hexdigest(),
+        })
     output(matrix=json.dumps({"include": parts}, separators=(",", ":")),
            fps=manifest["fps"], width=width, height=height, samples=samples,
-           stride=4 if profile == "silent-preview" else 1)
-    print(f"{stage}: {len(beats)} beats, {total} frames, {len(parts)} parts")
+           stride=1)
+    rendered = sum(part["last"] - part["first"] + 1 for part in parts)
+    print(f"{stage}: {rendered}/{total} frames, {len(parts)} parts")
 
 
 def validate_frames(folder, first, last, stride=1):
@@ -141,6 +215,85 @@ def restore(clip, chunks):
         print(f"Restored beat {index + 1}/{len(manifest['beats'])}: {beat['frames']} frames", flush=True)
 
 
+def review_notes(clip, destination, windows=()):
+    plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
+    motion = json.loads((clip / "motion-review.json").read_text(encoding="utf-8"))
+    facing = json.loads((clip / "facing-review.json").read_text(encoding="utf-8"))
+    destination.mkdir(parents=True, exist_ok=True)
+    lines = ["# Kiểm tra dàn cảnh", ""]
+    if windows:
+        lines += ["## Thứ tự đoạn trong clip", "", *windows, ""]
+    lines += ["## Các beat", "", "| Beat | Lời thoại | Bối cảnh · nhân vật · đạo cụ | Hành động · chủ thể góc máy |",
+              "| --- | --- | --- | --- |"]
+    for index, beat in enumerate(plan["beats"], 1):
+        props = ", ".join(str(p.get("prop", p.get("name", "box"))) for p in beat.get("props", []))
+        action = ", ".join(f"{a.get('who', '–')} {a['do']} @{a.get('at', 0)}" for a in beat.get("do", []))
+        subjects = dict.fromkeys(str(s.get("on", "–")) for s in beat.get("shots", []))
+        stage = " · ".join((beat.get("set", "baseplate"), ", ".join(beat.get("place", {})), props))
+        row = [str(index), beat["text"], stage, f"{action} · {', '.join(subjects) or 'auto'}"]
+        lines.append("| " + " | ".join(cell.replace("|", r"\|").replace("\n", " ") for cell in row) + " |")
+    lines += ["", "## Chỗ cần xem trực tiếp", ""]
+    lines += [f"- Beat {item['beat']}: {item['actor']} dịch chuyển dưới 0,25 stud trong beat có lệnh di chuyển."
+              for item in motion]
+    for (beat, actor) in sorted({(item["beat"], item["actor"]) for item in facing}):
+        times = [str(item["time"]) for item in facing if item["beat"] == beat and item["actor"] == actor]
+        lines.append(f"- Beat {beat + 1}: xem hướng mặt {actor} ở {' / '.join(times)} giây trên timeline.")
+    (destination / "review.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def srt_time(seconds):
+    whole, millis = divmod(round(seconds * 1000), 1000)
+    hours, rest = divmod(whole, 3600)
+    minutes, seconds = divmod(rest, 60)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d},{millis:03d}"
+
+
+def review_video(clip, chunks, destination, selection):
+    manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
+    timings = json.loads((clip / "timings.json").read_text(encoding="utf-8"))
+    fps = manifest["fps"]
+    names, cues, sound, windows = [], [], [], []
+    cursor = 0
+    for beat, first, last in review_ranges(manifest, selection):
+        index = beat["index"]
+        names.append(f"file town-frames-{index}-{first}/frames.mkv")
+        start, end = (beat["offset"] + first - 1) / fps, (beat["offset"] + last) / fps
+        windows.append(f"- {srt_time(cursor / fps)} — Beat {index + 1}, timeline {start:.2f}–{end:.2f}s")
+        sound.append(f"[1:a]apad,atrim=start={start:.8f}:end={end:.8f},asetpts=PTS-STARTPTS[a{len(sound)}]")
+        for word_index, (word, timing) in enumerate(zip(timings["words"], timings["times"])):
+            word_end = (timings["times"][word_index + 1][0]
+                        if word_index + 1 < len(timings["times"]) else timings["duration"])
+            lo, hi = max(timing[0], start), min(word_end, end)
+            if hi - lo >= 0.001:
+                a, b = (srt_time(cursor / fps + t - start) for t in (lo, hi))
+                cues.append(f"{len(cues) + 1}\n{a} --> {b}\n{word}\n")
+        cursor += last - first + 1
+    review_notes(clip, destination, windows)
+    playlist = chunks / "review.ffconcat"
+    playlist.write_text("\n".join(names) + "\n", encoding="ascii")
+    command = ["ffmpeg", "-v", "error", "-f", "concat", "-safe", "1", "-i", str(playlist)]
+    has_audio = not manifest.get("silent", False)
+    if has_audio:
+        command += ["-i", str(clip / "audio" / "vo.wav")]
+    if cues:
+        subtitles = destination / "review.srt"
+        subtitles.write_text("\n".join(cues), encoding="utf-8")
+        command += ["-i", str(subtitles)]
+    command += ["-map", "0:v", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "veryfast"]
+    if has_audio:
+        inputs = "".join(f"[a{i}]" for i in range(len(sound)))
+        filters = ";".join(sound + [f"{inputs}concat=n={len(sound)}:v=0:a=1[voice]"])
+        command += ["-filter_complex", filters, "-map", "[voice]", "-c:a", "aac"]
+    if cues:
+        command += ["-map", f"{2 if has_audio else 1}:s", "-c:s", "mov_text"]
+    movie = destination / "town-story-engine-review.mp4"
+    subprocess.run(command + ["-t", f"{cursor / fps:.8f}", str(movie)], check=True)
+    info = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                    "stream=nb_frames", "-of", "csv=p=0", str(movie)], text=True)
+    if int(info.strip()) != cursor:
+        raise SystemExit(f"Review clip expected {cursor} frames; got {info.strip()}")
+
+
 def preview_sheets(clip, beats, destination):
     from PIL import Image, ImageDraw
 
@@ -167,8 +320,7 @@ def preview_sheets(clip, beats, destination):
 def verify_video(clip, stage, destination):
     manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
     fps, beats = manifest["fps"], manifest["beats"]
-    profile = "silent-preview" if stage == "preview" and manifest.get("silent") else stage
-    width, height, _ = PROFILES[profile]
+    width, height, _ = PROFILES[stage]
     expected = sum(beat["frames"] for beat in beats)
     video = clip / "out.mp4"
     info = json.loads(subprocess.check_output([
@@ -177,8 +329,8 @@ def verify_video(clip, stage, destination):
     picture = next(stream for stream in info["streams"] if stream["codec_type"] == "video")
     sound = next((stream for stream in info["streams"] if stream["codec_type"] == "audio"), None)
     silent = json.loads((clip / "timings.json").read_text(encoding="utf-8")).get("silent", False)
-    if silent and (expected != 150 * fps or abs(float(picture["duration"]) - 150) > 0.01):
-        raise SystemExit("Silent episode must contain exactly 150 seconds of picture")
+    if silent and abs(float(picture["duration"]) - expected / fps) > 0.01:
+        raise SystemExit("Silent episode duration does not match the baked timeline")
     actual = (picture["width"], picture["height"], picture["avg_frame_rate"], int(picture["nb_frames"]))
     if actual != (width, height, f"{fps}/1", expected):
         raise SystemExit(f"Unexpected video specification: {actual}; expected {expected} frames")
@@ -208,6 +360,10 @@ if __name__ == "__main__":
         validate_frames(clip, *map(int, args))
     elif command == "restore":
         restore(clip, Path(args[0]))
+    elif command == "notes":
+        review_notes(clip, Path(args[0]))
+    elif command == "review":
+        review_video(clip, Path(args[0]), Path(args[1]), args[2])
     elif command == "video":
         verify_video(clip, args[0], Path(args[1]))
     else:
