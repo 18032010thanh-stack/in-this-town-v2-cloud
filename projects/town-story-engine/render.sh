@@ -148,6 +148,7 @@ case "$1" in
         setup
         python "$project_dir/qa.py" restore "$clip" "$RUNNER_TEMP/town-parts"
         python make_video.py post production
+ python "$project_dir/keep_tail.py" "$clip"
         python "$project_dir/qa.py" video "$clip" "$2" "$RUNNER_TEMP/town-deliverables"
         ;;
     *) exit 2 ;;
