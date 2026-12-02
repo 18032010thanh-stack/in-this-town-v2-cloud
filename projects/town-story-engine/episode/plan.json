@@ -9,7 +9,7 @@
  "belly": false,
  "beats": [
   {
-   "text": "Ở thị trấn này, đến giờ chuông, mỗi người phải gọi tên một người mình sẽ cứu. Ai không được ai gọi tên sẽ hóa đá tại chỗ. Cả hành lang đứng im như tượng. Chỉ một cậu bé vẫn cứ chạy.",
+   "text": "In this town, when the bell rings, everyone must call out the name of one person they will save. Anyone nobody calls turns to stone, right where they stand.",
    "set": "school_hall",
    "place": {
     "bo": [
@@ -41,19 +41,18 @@
      "height": 8
     },
     {
-     "who": "phu",
-     "do": "wave",
-     "at": "w17"
-    },
-    {
      "who": "bo",
-     "do": "shock",
-     "at": "w33"
+     "do": "run",
+     "at": "w8",
+     "to": [
+      -9,
+      3
+     ]
     }
    ],
    "stone": {
     "mao": [
-     "w6",
+     "w16",
      null
     ],
     "phu": [
@@ -65,11 +64,15 @@
      null
     ]
    },
+   "life": [
+    0,
+    0
+   ],
    "shots": [
     {
      "at": "w0",
      "on": "bo",
-     "size": "medium",
+     "size": "wide",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -90,8 +93,8 @@
     },
     {
      "at": "w12",
-     "on": "bo",
-     "size": "medium",
+     "on": "phu",
+     "size": "wide",
      "height": "chest",
      "az": -7,
      "world_az": true,
@@ -100,135 +103,8 @@
      "amount": 0.12
     },
     {
-     "at": "w18",
-     "on": [
-      "bo",
-      "mao"
-     ],
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w24",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w30",
-     "on": "mao",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w36",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ],
-   "life": [
-    0,
-    0
-   ]
-  },
-  {
-   "text": "Tôi là Bo. Không ai gọi tên tôi. Thầy giáo gọi Mai, gọi Huy, gọi cả thị trưởng. Đến lúc chỉ còn tôi đứng giữa hành lang, chân tôi đã cứng lại. Tôi trượt một bước, và không bước thêm được.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     0,
-     0
-    ],
-    "truong": [
-     -3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "truong",
-     "do": "point",
-     "at": "w14",
-     "xy": [
-      -2,
-      0
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w27"
-    }
-   ],
-   "stone": {
-    "bo": [
-     "w27",
-     null
-    ]
-   },
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
+     "at": "w17",
      "on": "truong",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": [
-      "bo",
-      "truong"
-     ],
      "size": "wide",
      "height": "chest",
      "az": 10,
@@ -240,474 +116,169 @@
     {
      "at": "w23",
      "on": "bo",
-     "size": "medium",
+     "size": "wide",
      "height": "chest",
      "az": -10,
      "world_az": true,
      "follow": true,
      "move": "push",
      "amount": 0.12
-    },
-    {
-     "at": "w29",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w35",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
     }
-   ],
-   "life": [
-    0,
-    0
    ]
   },
   {
-   "text": "Mai nhìn tôi rồi chạy đến. Cô ấy hét tên tôi thật to. Nhưng lớp đá không vỡ. Nó chỉ lan lên thêm một chút. Mai gọi lần nữa, lớp đá lại lan thêm. Gọi nhiều thì đá lan nhanh hơn.",
+   "text": "I am Bo. The bell rang. Huy called Mia. Mia called Ben. The mayor called the mayor. Nobody called me. I took a step forward, and my foot would not lift.",
    "set": "school_hall",
    "place": {
     "bo": [
      -9,
-     0,
+     3,
      0
     ],
-    "linh": [
-     -3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "shock",
-     "at": "w0"
-    },
-    {
-     "who": "linh",
-     "do": "point",
-     "at": "w8",
-     "xy": [
-      -2,
-      0
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "fall_back",
-     "at": "w37"
-    }
-   ],
-   "stone": {
-    "bo": [
-     0,
-     null
-    ]
-   },
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w23",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w29",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w35",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ],
-   "life": [
-    0,
-    0
-   ]
-  },
-  {
-   "text": "Thị trưởng giơ bảng cấm gọi tên. Ông muốn chuông đừng reo lần nữa. Ông nói gọi tên chỉ làm đá lan thêm. Cả trường cúi đầu. Không ai dám mở miệng. Mai cũng bị giữ tay lại.",
-   "set": "school_hall",
-   "place": {
-    "truong": [
-     -9,
-     0,
-     0
-    ],
-    "linh": [
-     -3,
-     0,
-     0
-    ],
-    "bo": [
+    "phu": [
      3,
      0,
      0
+    ],
+    "truong": [
+     9,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "phu",
+     "do": "walk",
+     "at": "w6",
+     "to": [
+      3,
+      3
+     ]
+    },
+    {
+     "who": "truong",
+     "do": "point",
+     "at": "w26",
+     "xy": [
+      3,
+      3
+     ]
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w30"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "phu",
+     "size": "wide",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "truong",
+     "size": "wide",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w16",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w21",
+     "on": "phu",
+     "size": "wide",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w26",
+     "on": "truong",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "My teacher walked past me with his list. He read every name twice. He looked at me and said my name was not there. Then he walked away.",
+   "set": "school_hall",
+   "place": {
+    "bo": [
+     -9,
+     3,
+     0
+    ],
+    "truong": [
+     9,
+     0,
+     0
     ]
    },
    "do": [
     {
      "who": "truong",
-     "do": "point",
-     "at": "w2",
-     "xy": [
-      1.5,
-      0
+     "do": "walk",
+     "at": "w4",
+     "to": [
+      9,
+      3
      ]
     },
     {
-     "who": "linh",
-     "do": "shock",
-     "at": "w34"
-    }
-   ],
-   "signs": [
-    {
-     "text": "CẤM GỌI TÊN",
-     "pos": [
-      5.5,
-      0.9,
-      6.6
-     ],
-     "show": "w2",
-     "size": 0.65
-    }
-   ],
-   "stone": {
-    "bo": [
-     0,
-     null
-    ]
-   },
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "truong",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w13",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w19",
-     "on": [
-      "bo",
-      "truong"
-     ],
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w25",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w32",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ],
-   "life": [
-    0,
-    0
-   ]
-  },
-  {
-   "text": "Tôi đứng cuối hành lang, đá đã lên tới ngực. Mai nhìn tôi qua vai mọi người. Tôi lắc đầu, bảo cô ấy đừng gọi nữa. Cô ấy gật đầu. Rồi cô cúi xuống, chạm tay vào lớp đá trên chân tôi.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     0,
-     0
-    ],
-    "linh": [
-     -3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "wave",
-     "at": "w10"
-    },
-    {
-     "who": "bo",
+     "who": "truong",
      "do": "look",
-     "at": "w17",
-     "nod": 12
-    },
-    {
-     "who": "linh",
-     "do": "nod",
-     "at": "w26"
-    },
-    {
-     "who": "linh",
-     "do": "shock",
-     "at": "w34"
-    }
-   ],
-   "stone": {
-    "bo": [
-     0,
-     null
-    ]
-   },
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w24",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w30",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w36",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
+     "at": "w18"
     }
    ],
    "life": [
     0,
     0
-   ]
-  },
-  {
-   "text": "Mai nói nhỏ: cho tôi tên của cậu đi. Tôi hiểu ra ngay. Cô ấy xin tôi gọi tên cô ấy. Tôi nói được đúng một chữ: Mai. Chữ đó rời khỏi miệng tôi, lớp đá lập tức nứt ra.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     0,
-     0
-    ],
-    "linh": [
-     -3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "point",
-     "at": "w3",
-     "xy": [
-      -5,
-      0
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w9"
-    },
-    {
-     "who": "bo",
-     "do": "sink",
-     "at": "w28"
-    }
    ],
-   "stone": {
-    "bo": [
-     0,
-     "w28"
-    ]
-   },
    "shots": [
     {
      "at": "w0",
@@ -722,8 +293,8 @@
     },
     {
      "at": "w6",
-     "on": "linh",
-     "size": "wide",
+     "on": "truong",
+     "size": "medium",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -744,11 +315,8 @@
     },
     {
      "at": "w17",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
+     "on": "truong",
+     "size": "medium",
      "height": "chest",
      "az": 10,
      "world_az": true,
@@ -757,7 +325,7 @@
      "amount": 0.12
     },
     {
-     "at": "w23",
+     "at": "w22",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -766,46 +334,20 @@
      "follow": true,
      "move": "push",
      "amount": 0.12
-    },
-    {
-     "at": "w29",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w34",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
     }
-   ],
-   "life": [
-    0,
-    0
    ]
   },
   {
-   "text": "Đá bong khỏi tay tôi, rồi đến chân, rồi đến mặt. Tôi ngã xuống và thở được. Nhưng người gọi tên phải trả giá. Mai đã gọi tôi quá nhiều lần. Cô ấy cứng lại, đứng đúng chỗ tôi vừa đứng.",
+   "text": "Across the hall a girl stood alone. Nobody had called her either. Her legs were grey to the knees. She waved at me. Her mouth moved, but nothing came out.",
    "set": "school_hall",
    "place": {
     "bo": [
      -9,
-     0,
+     3,
      0
     ],
     "linh": [
-     -3,
+     3,
      0,
      0
     ]
@@ -813,26 +355,26 @@
    "do": [
     {
      "who": "linh",
+     "do": "wave",
+     "at": "w16",
+     "side": "r"
+    },
+    {
+     "who": "linh",
      "do": "shock",
-     "at": "w21"
-    },
-    {
-     "who": "bo",
-     "do": "fall_back",
-     "at": "w11"
-    },
-    {
-     "who": "bo",
-     "do": "get_up",
-     "at": "w24"
+     "at": "w26"
     }
    ],
    "stone": {
     "linh": [
-     "w21",
+     "w28",
      null
     ]
    },
+   "life": [
+    0,
+    0
+   ],
    "shots": [
     {
      "at": "w0",
@@ -848,7 +390,7 @@
     {
      "at": "w6",
      "on": "linh",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -869,11 +411,8 @@
     },
     {
      "at": "w18",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
+     "on": "linh",
+     "size": "medium",
      "height": "chest",
      "az": 10,
      "world_az": true,
@@ -882,7 +421,7 @@
      "amount": 0.12
     },
     {
-     "at": "w23",
+     "at": "w24",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -891,37 +430,11 @@
      "follow": true,
      "move": "push",
      "amount": 0.12
-    },
-    {
-     "at": "w29",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w35",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
     }
-   ],
-   "life": [
-    0,
-    0
    ]
   },
   {
-   "text": "Ngày hôm sau, chúng tôi quay lại hành lang. Tượng Mai vẫn đứng đó, tay chìa ra. Không ai dám gọi tên tượng. Tôi đi qua, không nói gì. Rồi tôi cầm lấy bàn tay đá ấy.",
+   "text": "I ran to her. The rule says you may call one name. It does not say the name has to be on the list. It does not say the name has to be yours.",
    "set": "school_hall",
    "place": {
     "bo": [
@@ -930,7 +443,7 @@
      0
     ],
     "linh": [
-     -3,
+     3,
      0,
      0
     ]
@@ -938,25 +451,18 @@
    "do": [
     {
      "who": "bo",
-     "do": "point",
-     "at": "w31",
-     "xy": [
-      1,
-      0
+     "do": "run",
+     "at": "w0",
+     "to": [
+      -9,
+      3
      ]
-    },
-    {
-     "who": "bo",
-     "do": "wave",
-     "at": "w23"
     }
    ],
-   "stone": {
-    "linh": [
-     0,
-     null
-    ]
-   },
+   "life": [
+    0,
+    0
+   ],
    "shots": [
     {
      "at": "w0",
@@ -972,7 +478,7 @@
     {
      "at": "w6",
      "on": "linh",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -981,121 +487,7 @@
      "amount": 0.12
     },
     {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w19",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w25",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w31",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ],
-   "life": [
-    0,
-    0
-   ]
-  },
-  {
-   "text": "Sáng nào có người hỏi tôi tên gì, tôi không trả lời. Ở thị trấn này, ai được gọi tên nhiều nhất sẽ hóa đá. Mai gọi tên tôi mười lần trong một phút. Tôi gọi cô ấy một lần. Giờ người đứng đây là tôi.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     0,
-     0
-    ],
-    "linh": [
-     -3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w2",
-     "nod": -8
-    },
-    {
-     "who": "bo",
-     "do": "point",
-     "at": "w40",
-     "xy": [
-      1,
-      0
-     ]
-    }
-   ],
-   "stone": {
-    "linh": [
-     0,
-     null
-    ]
-   },
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
+     "at": "w11",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -1107,11 +499,8 @@
     },
     {
      "at": "w17",
-     "on": [
-      "bo",
-      "linh"
-     ],
-     "size": "wide",
+     "on": "linh",
+     "size": "medium",
      "height": "chest",
      "az": 10,
      "world_az": true,
@@ -1131,8 +520,59 @@
      "amount": 0.12
     },
     {
-     "at": "w29",
+     "at": "w28",
      "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "So I said her name out loud. The whole hall turned to look. The grey left her legs. Then the grey came up mine.",
+   "set": "school_hall",
+   "place": {
+    "bo": [
+     -9,
+     3,
+     0
+    ],
+    "linh": [
+     3,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "linh",
+     "do": "nod",
+     "at": "w8"
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w18"
+    }
+   ],
+   "stone": {
+    "bo": [
+     "w22",
+     null
+    ]
+   },
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
      "size": "medium",
      "height": "chest",
      "az": 0,
@@ -1142,8 +582,193 @@
      "amount": 0.12
     },
     {
-     "at": "w35",
+     "at": "w6",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w12",
      "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w18",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "The mayor walked over and called my name. Too late. My arms were stone. My chest was stone. I could still see all of them.",
+   "set": "school_hall",
+   "place": {
+    "bo": [
+     -9,
+     3,
+     0
+    ],
+    "truong": [
+     3,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "truong",
+     "do": "walk",
+     "at": "w2",
+     "to": [
+      3,
+      3
+     ]
+    },
+    {
+     "who": "truong",
+     "do": "point",
+     "at": "w10",
+     "xy": [
+      -9,
+      0
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w15",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w20",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "The bell rang again. Everyone called a name. This time everyone called mine. But stone does not walk back to the line.",
+   "set": "school_hall",
+   "place": {
+    "bo": [
+     -9,
+     0,
+     0
+    ],
+    "linh": [
+     -3,
+     0,
+     0
+    ],
+    "phu": [
+     3,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "linh",
+     "do": "walk",
+     "at": "w6",
+     "to": [
+      -3,
+      3
+     ]
+    },
+    {
+     "who": "phu",
+     "do": "wave",
+     "at": "w18",
+     "side": "l"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w6",
+     "on": "linh",
      "size": "wide",
      "height": "chest",
      "az": 7,
@@ -1153,11 +778,81 @@
      "amount": 0.12
     },
     {
-     "at": "w40",
-     "on": [
-      "bo",
-      "linh"
-     ],
+     "at": "w11",
+     "on": "phu",
+     "size": "wide",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w17",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "Now they call the name before the bell, not after. I am still standing here, and I am still listening.",
+   "set": "school_hall",
+   "place": {
+    "bo": [
+     -9,
+     0,
+     0
+    ],
+    "linh": [
+     -3,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "linh",
+     "do": "nod",
+     "at": "w10"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "bo",
      "size": "medium",
      "height": "chest",
      "az": -7,
@@ -1165,11 +860,18 @@
      "follow": true,
      "move": "push",
      "amount": 0.12
+    },
+    {
+     "at": "w15",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
     }
-   ],
-   "life": [
-    0,
-    0
    ]
   }
  ]
