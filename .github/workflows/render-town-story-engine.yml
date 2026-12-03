@@ -136,7 +136,7 @@ jobs:
         env:
           STAGE: ${{ steps.gate.outputs.stage }}
           WINDOWS: ${{ steps.gate.outputs.windows }}
-          RENDERER_KEY: ${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/*.py', 'projects/town-story-engine/episode/town_harbor.json') }}
+          RENDERER_KEY: ${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/*.py', 'projects/town-story-engine/episode/town_harbor.json', 'projects/town-story-engine/setlib/**') }}
         run: |
           python3 projects/town-story-engine/qa.py matrix \
             "$RUNNER_TEMP/town-story-engine/bounce/clips/production" "$STAGE" \

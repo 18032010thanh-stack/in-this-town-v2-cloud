@@ -29,6 +29,10 @@ setup() {
 
 install_episode() {
     local episode="$project_dir/episode"
+    local setlib="$project_dir/setlib"
+    if [[ -d $setlib ]]; then
+        cp "$setlib/"{*.py,*.json} "$runtime/bounce/render/setlib/"
+    fi
     if [[ -f $episode/install.py ]]; then
         python3 "$episode/install.py" "$runtime"
     fi

@@ -1,0 +1,9 @@
+{
+  "use": "Classroom, teacher and pupils, clear aisle in front of empty desks",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 29],
+  "stage": [-16, -4, 16, 8],
+  "lanes": [],
+  "spots": []
+}

@@ -10,7 +10,7 @@
   "beats": [
     {
       "text": "Ở trường này, nếu cả lớp phớt lờ bạn, bạn sẽ biến mất.",
-      "set": "school_hall",
+      "set": "school_courtyard",
       "place": {
         "nam": [
           0,
@@ -89,7 +89,7 @@
         0,
         0
       ],
-      "intent": "Giới thiệu quy luật qua một người bị tách khỏi nhóm"
+      "intent": "Mo dau o san trong. Nam bien mat trong khi hai ban di ngang."
     },
     {
       "text": "Sáng thứ hai, Nam đứng giữa hành lang và gọi tên từng người. Không ai trả lời. Các bạn đi ngang qua cậu như đi qua một khoảng trống. Đến tiếng chuông, Nam biến mất ngay trước mặt tôi.",
@@ -238,7 +238,7 @@
     },
     {
       "text": "Tôi là Bo. Tôi chạy vào lớp tìm cô giáo. Cô nhìn chiếc bàn của Nam, rồi nói lớp tôi chưa từng có bạn ấy. Những người vừa chứng kiến cũng đồng loạt gật đầu. Chỉ mình tôi còn nhớ Nam.",
-      "set": "school_hall",
+      "set": "school_classroom",
       "place": {
         "bo": [
           -5,
@@ -381,7 +381,7 @@
         0,
         0
       ],
-      "intent": "Góc nhìn qua cửa lớp. Dùng bàn học có sẵn làm dấu vị trí của Nam",
+      "intent": "Bo chay vao lop. Day ban hoc trong thay ro ben duoi bang xanh, canh co giao.",
       "props": [
         {
           "prop": "homework_desk",
@@ -549,7 +549,7 @@
     },
     {
       "text": "Chiều hôm đó, cả lớp không ai nói với tôi. Tôi hỏi cô giáo, cô quay sang người khác. Tôi chặn đường một bạn. Bạn ấy vòng qua tôi, mắt nhìn thẳng phía trước. Tôi chợt hiểu, ngày mai sẽ đến lượt mình.",
-      "set": "school_hall",
+      "set": "cafeteria",
       "place": {
         "bo": [
           -5,
@@ -563,7 +563,7 @@
         ],
         "minh": [
           9,
-          -4.3,
+          -2.8,
           10
         ],
         "vy": [
@@ -599,7 +599,7 @@
           "at": "w26",
           "to": [
             -8,
-            -4.3
+            -2.8
           ]
         },
         {
@@ -705,11 +705,11 @@
         0,
         0
       ],
-      "intent": "Lặp lại hành vi đã xảy ra với Nam, lần này Bo là người bị cô lập"
+      "intent": "Trong can tin, co giao quay sang nguoi khac va Minh di vong qua Bo."
     },
     {
       "text": "Sáng hôm sau, tôi tìm Linh. Cậu đứng cùng các bạn, nhưng không trả lời. Tôi gọi lần nữa. Mọi người im lặng nhìn đồng hồ, chờ tiếng chuông.",
-      "set": "school_hall",
+      "set": "school_front",
       "place": {
         "bo": [
           -5,
@@ -819,7 +819,7 @@
         0,
         0
       ],
-      "intent": "Nhóm đồng loạt quay khỏi Bo và chờ tiếng chuông"
+      "intent": "Sang hom sau, Bo gap nhom Linh o san truoc truong."
     },
     {
       "text": "Tôi ngồi xuống giữa hành lang. Nếu đứng chạy theo từng người, tôi sẽ luôn ở phía sau họ. Tôi bắt đầu gọi tên Nam thật lớn. Tôi kể Nam từng đến sớm, từng giúp Linh khi cậu bị ngã, từng ngồi cạnh tôi suốt năm ngoái.",
@@ -1372,7 +1372,7 @@
     },
     {
       "text": "Từ hôm đó, mỗi sáng lớp tôi đều chào nhau ở cửa. Khi thấy ai đứng một mình, chúng tôi gọi người ấy lại. Không ai muốn thử xem mình sẽ nhớ được một người trong bao lâu.",
-      "set": "school_hall",
+      "set": "school_entry",
       "place": {
         "bo": [
           -5,
@@ -1500,7 +1500,7 @@
         0,
         0
       ],
-      "intent": "Kết bằng hành động chào hỏi ở cửa, đảo lại cảnh đầu"
+      "intent": "Ca lop chao nhau ben cua kinh. Linh goi Vy nhap nhom."
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "use": "School entrance, glass doors, pupils arriving and greeting each other",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 29],
+  "stage": [-16, -5, 16, 7],
+  "lanes": [],
+  "spots": [[-13, -3, 10], [13, -3, 350]]
+}
