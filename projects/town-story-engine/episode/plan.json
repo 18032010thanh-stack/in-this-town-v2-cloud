@@ -9,7 +9,7 @@
   },
   "beats": [
     {
-      "text": "Đứng cuối sẽ hóa đá",
+      "text": "Đứng cuối sẽ biến mất",
       "set": "school_front",
       "place": {
         "nam": [
@@ -42,6 +42,11 @@
           "who": "bo",
           "do": "shock",
           "at": 2.65
+        },
+        {
+          "who": "nam",
+          "do": "hide",
+          "at": 2.05
         }
       ],
       "shots": [
@@ -59,7 +64,7 @@
           "follow": false
         },
         {
-          "at": 2.5,
+          "at": 2.85,
           "on": [
             "nam",
             "bo"
@@ -76,13 +81,7 @@
         0,
         0
       ],
-      "intent": "Minh chạy lên trước. Chuông reo, Nam hóa đá ngay trong khung.",
-      "stone": {
-        "nam": [
-          2.05,
-          null
-        ]
-      }
+      "intent": "Minh chạy lên trước. Chuông reo, Nam biến mất ngay trong khung."
     },
     {
       "text": "Cả lớp sợ đứng cuối",
@@ -338,7 +337,7 @@
       "intent": "Cô giáo rời mép hàng và bỏ lại Bo với chỗ cuối."
     },
     {
-      "text": "Vy suýt thành tượng",
+      "text": "Đến lượt Vy đứng cuối",
       "set": "cafeteria",
       "place": {
         "bo": [
@@ -417,7 +416,7 @@
         0,
         0
       ],
-      "intent": "Vy ở đầu trống, hoảng hốt. Bo ra dấu cho cô đứng cùng."
+      "intent": "Vy bị bỏ lại cuối hàng. Bo ra dấu gọi Vy qua."
     },
     {
       "text": "Vòng tròn không có cuối",
@@ -814,7 +813,7 @@
       "intent": "Bo lấp khe hở. Góc cao cho thấy vòng tròn khép kín trước tiếng chuông."
     },
     {
-      "text": "Nam bước đi lần nữa",
+      "text": "Nam đã trở về",
       "set": "school_front",
       "place": {
         "nam": [
@@ -847,6 +846,11 @@
           "who": "bo",
           "do": "wave",
           "at": 4.1
+        },
+        {
+          "who": "nam",
+          "do": "show",
+          "at": 2.25
         }
       ],
       "shots": [
@@ -894,13 +898,7 @@
         0,
         0
       ],
-      "intent": "Trở lại khung mở đầu. Nam hết hóa đá và bước về cạnh Bo.",
-      "stone": {
-        "nam": [
-          0,
-          2.25
-        ]
-      }
+      "intent": "Trở lại khung mở đầu. Nam xuất hiện tại chỗ cũ, rồi bước về phía Bo."
     }
   ]
 }

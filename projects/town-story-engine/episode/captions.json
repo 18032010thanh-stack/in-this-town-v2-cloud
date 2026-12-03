@@ -1,15 +1,15 @@
 {
   "words": [
-    "Đứng cuối sẽ hóa đá",
+    "Đứng cuối sẽ biến mất",
     "Cả lớp sợ đứng cuối",
     "Không ai chờ Bo",
     "Cô cũng bước lên",
-    "Vy suýt thành tượng",
+    "Đến lượt Vy đứng cuối",
     "Vòng tròn không có cuối",
     "Bo gọi mọi người lại",
     "Lần này họ đi cùng",
     "Chuông reo lần nữa",
-    "Nam bước đi lần nữa"
+    "Nam đã trở về"
   ],
   "times": [
     [
@@ -42,15 +42,15 @@
     ],
     [
       41.5,
-      47.0
+      47
     ],
     [
-      47.0,
-      56.0
+      47,
+      56
     ],
     [
-      56.0,
-      62.0
+      56,
+      62
     ]
   ]
 }
