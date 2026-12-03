@@ -42,17 +42,17 @@
     },
     {
      "who": "bo",
-     "do": "run",
-     "at": "w8",
+     "do": "walk",
+     "at": "w20",
      "to": [
       -9,
-      3
+      1.5
      ]
     }
    ],
    "stone": {
     "mao": [
-     "w16",
+     "w10",
      null
     ],
     "phu": [
@@ -132,16 +132,11 @@
    "place": {
     "bo": [
      -9,
-     3,
+     1.5,
      0
     ],
     "phu": [
      3,
-     0,
-     0
-    ],
-    "truong": [
-     9,
      0,
      0
     ]
@@ -153,16 +148,7 @@
      "at": "w6",
      "to": [
       3,
-      3
-     ]
-    },
-    {
-     "who": "truong",
-     "do": "point",
-     "at": "w26",
-     "xy": [
-      3,
-      3
+      1.5
      ]
     },
     {
@@ -179,7 +165,7 @@
     {
      "at": "w0",
      "on": "bo",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -190,7 +176,7 @@
     {
      "at": "w5",
      "on": "phu",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -200,8 +186,8 @@
     },
     {
      "at": "w10",
-     "on": "truong",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": -7,
      "world_az": true,
@@ -211,8 +197,8 @@
     },
     {
      "at": "w16",
-     "on": "bo",
-     "size": "wide",
+     "on": "phu",
+     "size": "medium",
      "height": "chest",
      "az": 10,
      "world_az": true,
@@ -222,8 +208,8 @@
     },
     {
      "at": "w21",
-     "on": "phu",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": -10,
      "world_az": true,
@@ -233,8 +219,8 @@
     },
     {
      "at": "w26",
-     "on": "truong",
-     "size": "wide",
+     "on": "phu",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -250,7 +236,7 @@
    "place": {
     "bo": [
      -9,
-     3,
+     1.5,
      0
     ],
     "truong": [
@@ -266,7 +252,7 @@
      "at": "w4",
      "to": [
       9,
-      3
+      1.5
      ]
     },
     {
@@ -343,7 +329,7 @@
    "place": {
     "bo": [
      -9,
-     3,
+     1.5,
      0
     ],
     "linh": [
@@ -455,7 +441,7 @@
      "at": "w0",
      "to": [
       -9,
-      3
+      1.5
      ]
     }
    ],
@@ -538,7 +524,7 @@
    "place": {
     "bo": [
      -9,
-     3,
+     1.5,
      0
     ],
     "linh": [
@@ -622,7 +608,7 @@
    "place": {
     "bo": [
      -9,
-     3,
+     1.5,
      0
     ],
     "truong": [
@@ -638,7 +624,7 @@
      "at": "w2",
      "to": [
       3,
-      3
+      1.5
      ]
     },
     {
@@ -719,7 +705,7 @@
    "place": {
     "bo": [
      -9,
-     0,
+     1.5,
      0
     ],
     "linh": [
@@ -729,7 +715,7 @@
     ],
     "phu": [
      3,
-     3,
+     1.5,
      0
     ]
    },
@@ -740,14 +726,8 @@
      "at": "w6",
      "to": [
       -3,
-      3
+      1.5
      ]
-    },
-    {
-     "who": "phu",
-     "do": "wave",
-     "at": "w18",
-     "side": "l"
     }
    ],
    "life": [
@@ -807,12 +787,12 @@
    "place": {
     "bo": [
      -9,
-     0,
+     1.5,
      0
     ],
     "linh": [
      -3,
-     3,
+     1.5,
      0
     ]
    },
