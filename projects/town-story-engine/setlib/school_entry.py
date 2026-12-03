@@ -11,7 +11,7 @@ def build(rng, lk):
     teal = mat("entry_teal", "#13a594", 0.6)
     trim = mat("trim", "#ffffff", 0.5)
     dark = mat("entry_frame", "#253e57", 0.38)
-    glass = emit_mat("entry_daylight", "#bfe3ff", 1.35)
+    glass = emit_mat("entry_daylight", "#bfe3ff", 0.82)
     matting = mat("entry_mat", "#37516a", 0.9)
     amber = mat("entry_accent", "#efb54f", 0.55)
     paved = mat("entry_outside", "#c5c9ce", 0.75)
@@ -37,7 +37,13 @@ def build(rng, lk):
         floor.box((x, -5, 5.2), (1.35, 1.35, 10.4), teal)
         floor.box((x, -5, 0.35), (1.7, 1.7, 0.7), trim)
     floor.build()
+    ceiling = Batch("entry_ceiling")
+    ceiling.box((0, 0.5, 12.2), (76, 76, 0.4), mat("entry_plaster", "#f4f4f6", 0.8))
+    panel = emit_mat("entry_ceiling_panel", "#fff5df", 2.4)
     for x in (-10, 0, 10):
-        area_light((x, -7.6, 8.2), (5, 3), 660, "#e4f5ff",
+        ceiling.box((x, -3, 11.95), (5.8, 2.0, 0.12), panel)
+        area_light((x, -7.6, 8.2), (5, 3), 440, "#e4f5ff",
                    rot=(1.15, 0, 0))
-    area_light((0, 4, 11), (9, 4), 720 * lk.get("lights", 1.0))
+        area_light((x, 6, 8.5), (6, 3), 520 * lk.get("lights", 1.0),
+                   color="#fff4e6", rot=(-0.38, 0, 0))
+    cutaway(ceiling.build(shadows=False), (0, 0, 12), (0, 0, -1))

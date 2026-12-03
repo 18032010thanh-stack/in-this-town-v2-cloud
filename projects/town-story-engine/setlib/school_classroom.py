@@ -49,5 +49,13 @@ def build(rng, lk):
             desks.box((x, y - 1.38, 2.08), (1.65, 0.14, 1.35), mint)
             desks.box((x, y - 1.0, 0.69), (0.5, 0.58, 1.38), steel)
     desks.build()
+    ceiling = Batch("classroom_ceiling")
+    plaster = mat("classroom_ceiling", "#f4f4f6", 0.8)
+    panel = emit_mat("classroom_ceiling_panel", "#fffaf0", 2.6)
+    ceiling.box((0, 0, 12.2), (76, 76, 0.4), plaster)
+    for x in (-12, 0, 12):
+        for y in (-7, 3):
+            ceiling.box((x, y, 11.95), (5.8, 1.95, 0.12), panel)
+    cutaway(ceiling.build(shadows=False), (0, 0, 12), (0, 0, -1))
     for x in (-12, 0, 12):
         area_light((x, 0.5, 11.6), (7, 3), 760 * lk.get("lights", 1.0))
