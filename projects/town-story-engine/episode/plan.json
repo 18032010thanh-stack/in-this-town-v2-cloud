@@ -1145,7 +1145,6 @@
         {
           "at": 0.0,
           "on": [
-            "bo",
             "nam",
             "linh"
           ],
@@ -1301,7 +1300,6 @@
         {
           "at": 0.0,
           "on": [
-            "bo",
             "nam",
             "linh"
           ],
@@ -1325,6 +1323,15 @@
           "world_az": true,
           "move": "hold",
           "follow": false
+        },
+        {
+          "at": 2.64,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold"
         },
         {
           "at": 4.14,
