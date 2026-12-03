@@ -14,7 +14,7 @@
    "place": {
     "bo": [
      -9,
-     0,
+     -2,
      0
     ],
     "mao": [
@@ -35,19 +35,18 @@
    },
    "do": [
     {
-     "who": "mao",
-     "do": "drop",
-     "at": "w0",
-     "height": 8
-    },
-    {
      "who": "bo",
-     "do": "walk",
-     "at": "w20",
+     "do": "run",
+     "at": "w0",
      "to": [
       -9,
       1.5
      ]
+    },
+    {
+     "who": "mao",
+     "do": "shock",
+     "at": "w8"
     }
    ],
    "stone": {
