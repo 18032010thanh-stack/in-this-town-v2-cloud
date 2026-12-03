@@ -1,857 +1,1499 @@
 {
- "cast": {
-  "bo": "jax",
-  "linh": "nora",
-  "truong": "mayor",
-  "co": "grandma"
- },
- "belly": false,
- "beats": [
-  {
-   "text": "In this town a line is a promise. You stand in it until someone says your name. Step out, and the town forgets that you were ever there. This boy is about to step out.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ],
-    "truong": [
-     9,
-     0,
-     0
-    ],
-    "co": [
-     -9,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "jump",
-     "at": "w0",
-     "dy": 3,
-     "height": 1.4
-    },
-    {
-     "who": "linh",
-     "do": "look",
-     "at": "w14"
-    },
-    {
-     "who": "truong",
-     "do": "walk",
-     "at": "w20",
-     "to": [
-      9,
-      1.5
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "truong",
-     "size": "wide",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": "co",
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w23",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w29",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
+  "cast": {
+    "bo": "red",
+    "nam": "dex",
+    "linh": "mia",
+    "co": "teacher",
+    "minh": "jax",
+    "vy": "lily"
   },
-  {
-   "text": "I am Bo. I am last in line. The queue runs all the way to the far corner, and I am holding the end of it.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ],
-    "co": [
-     -9,
-     0,
-     0
-    ],
-    "truong": [
-     9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
+  "beats": [
     {
-     "who": "co",
-     "do": "walk",
-     "at": "w8",
-     "to": [
-      -9,
-      1.5
-     ]
+      "text": "Ở trường này, nếu cả lớp phớt lờ bạn, bạn sẽ biến mất.",
+      "set": "school_hall",
+      "place": {
+        "nam": [
+          0,
+          -1.1,
+          0
+        ],
+        "minh": [
+          9,
+          -3.6,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "minh",
+          "do": "run",
+          "to": [
+            1,
+            -3.6
+          ],
+          "at": 0
+        },
+        {
+          "who": "vy",
+          "do": "walk",
+          "to": [
+            13,
+            2.8
+          ],
+          "at": 0
+        },
+        {
+          "who": "nam",
+          "do": "hide",
+          "at": 0.82
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.4,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.8,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Giới thiệu quy luật qua một người bị tách khỏi nhóm"
     },
     {
-     "who": "bo",
-     "do": "nod",
-     "at": "w20"
+      "text": "Sáng thứ hai, Nam đứng giữa hành lang và gọi tên từng người. Không ai trả lời. Các bạn đi ngang qua cậu như đi qua một khoảng trống. Đến tiếng chuông, Nam biến mất ngay trước mặt tôi.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "nam": [
+          0,
+          -1.1,
+          0
+        ],
+        "minh": [
+          9,
+          2.2,
+          10
+        ],
+        "vy": [
+          13,
+          -4.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "nam",
+          "do": "wave",
+          "at": "w9"
+        },
+        {
+          "who": "minh",
+          "do": "walk",
+          "at": "w13",
+          "to": [
+            -9,
+            2.2
+          ]
+        },
+        {
+          "who": "vy",
+          "do": "walk",
+          "at": "w19",
+          "to": [
+            -11,
+            -4.8
+          ]
+        },
+        {
+          "who": "nam",
+          "do": "hide",
+          "at": "w33"
+        },
+        {
+          "who": "bo",
+          "do": "shock",
+          "at": "w36"
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "nam",
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.87,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 3.74,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 5.9,
+          "on": "nam",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 8.06,
+          "on": [
+            "nam",
+            "bo"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 9.53,
+          "on": [
+            "nam",
+            "bo"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Giữ khung liên tục trong khoảnh khắc Nam biến mất",
+      "sfx": [
+        [
+          "ding",
+          "w30",
+          0.6
+        ]
+      ]
+    },
+    {
+      "text": "Tôi là Bo. Tôi chạy vào lớp tìm cô giáo. Cô nhìn chiếc bàn của Nam, rồi nói lớp tôi chưa từng có bạn ấy. Những người vừa chứng kiến cũng đồng loạt gật đầu. Chỉ mình tôi còn nhớ Nam.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "co": [
+          3.0,
+          3.6,
+          0
+        ],
+        "minh": [
+          9,
+          0,
+          20
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "run",
+          "at": "w4",
+          "to": [
+            -2,
+            2.1
+          ]
+        },
+        {
+          "who": "co",
+          "do": "look",
+          "at": "w12",
+          "turn": 15
+        },
+        {
+          "who": "minh",
+          "do": "nod",
+          "at": "w33"
+        },
+        {
+          "who": "vy",
+          "do": "nod",
+          "at": "w33"
+        },
+        {
+          "who": "bo",
+          "do": "shock",
+          "at": "w35"
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.38,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.76,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.607,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 6.453,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 8.3,
+          "on": [
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 9.78,
+          "on": "bo",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Góc nhìn qua cửa lớp. Dùng bàn học có sẵn làm dấu vị trí của Nam",
+      "props": [
+        {
+          "prop": "homework_desk",
+          "name": "nam_desk",
+          "pos": [
+            1.7,
+            4.45,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Giờ nghỉ, tôi gặp Linh ở hành lang. Tôi kể lại mọi chuyện. Linh bảo tôi nói nhỏ thôi, rồi bước lùi khi thấy mấy bạn cùng lớp đi tới. Họ gọi tên Linh. Cậu lập tức chạy về phía họ.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "linh": [
+          5,
+          -0.7,
+          25
+        ],
+        "minh": [
+          10,
+          1.0,
+          10
+        ],
+        "vy": [
+          15,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "linh",
+          "do": "look",
+          "at": "w16",
+          "turn": -15
+        },
+        {
+          "who": "linh",
+          "do": "backwards",
+          "at": "w20",
+          "dist": 0.6,
+          "dur": 0.8
+        },
+        {
+          "who": "minh",
+          "do": "wave",
+          "at": "w31"
+        },
+        {
+          "who": "linh",
+          "do": "run",
+          "at": "w35",
+          "to": [
+            8,
+            -3.4
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.967,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 3.933,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 5.9,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 7.37,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 8.84,
+          "on": [
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 10.58,
+          "on": [
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Linh rời Bo để nhập nhóm"
+    },
+    {
+      "text": "Chiều hôm đó, cả lớp không ai nói với tôi. Tôi hỏi cô giáo, cô quay sang người khác. Tôi chặn đường một bạn. Bạn ấy vòng qua tôi, mắt nhìn thẳng phía trước. Tôi chợt hiểu, ngày mai sẽ đến lượt mình.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -2.2,
+          -25
+        ],
+        "co": [
+          1,
+          3.5,
+          0
+        ],
+        "minh": [
+          9,
+          -4.3,
+          10
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "wave",
+          "at": "w10"
+        },
+        {
+          "who": "co",
+          "do": "turn",
+          "at": "w15",
+          "yaw": -55
+        },
+        {
+          "who": "bo",
+          "do": "walk",
+          "at": "w20",
+          "to": [
+            -4,
+            1.2
+          ]
+        },
+        {
+          "who": "minh",
+          "do": "walk",
+          "at": "w26",
+          "to": [
+            -8,
+            -4.3
+          ]
+        },
+        {
+          "who": "bo",
+          "do": "shock",
+          "at": "w35"
+        },
+        {
+          "who": "bo",
+          "do": "turn",
+          "at": 7.45,
+          "yaw": 10
+        },
+        {
+          "who": "bo",
+          "do": "turn",
+          "at": 9.35,
+          "yaw": 4
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.853,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 3.707,
+          "on": [
+            "bo",
+            "co"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 5.56,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": true
+        },
+        {
+          "at": 7.63,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 9.7,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 11.1,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Lặp lại hành vi đã xảy ra với Nam, lần này Bo là người bị cô lập"
+    },
+    {
+      "text": "Sáng hôm sau, tôi tìm Linh. Cậu đứng cùng các bạn, nhưng không trả lời. Tôi gọi lần nữa. Mọi người im lặng nhìn đồng hồ, chờ tiếng chuông.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "linh": [
+          5,
+          -0.7,
+          25
+        ],
+        "minh": [
+          9,
+          0,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "walk",
+          "at": "w4",
+          "to": [
+            -2,
+            2.3
+          ]
+        },
+        {
+          "who": "bo",
+          "do": "wave",
+          "at": "w17"
+        },
+        {
+          "who": "linh",
+          "do": "look",
+          "at": "w23",
+          "turn": 25
+        },
+        {
+          "who": "minh",
+          "do": "look",
+          "at": "w23",
+          "turn": 25
+        },
+        {
+          "who": "vy",
+          "do": "look",
+          "at": "w23",
+          "turn": 25
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.29,
+          "on": "linh",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.58,
+          "on": "linh",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 5.96,
+          "on": [
+            "linh",
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Nhóm đồng loạt quay khỏi Bo và chờ tiếng chuông"
+    },
+    {
+      "text": "Tôi ngồi xuống giữa hành lang. Nếu đứng chạy theo từng người, tôi sẽ luôn ở phía sau họ. Tôi bắt đầu gọi tên Nam thật lớn. Tôi kể Nam từng đến sớm, từng giúp Linh khi cậu bị ngã, từng ngồi cạnh tôi suốt năm ngoái.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "linh": [
+          5,
+          -0.7,
+          25
+        ],
+        "minh": [
+          9,
+          0,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "sit",
+          "at": "w1",
+          "on": "floor"
+        },
+        {
+          "who": "linh",
+          "do": "turn",
+          "at": "w22",
+          "yaw": 35
+        },
+        {
+          "who": "vy",
+          "do": "look",
+          "at": "w25",
+          "turn": -30
+        },
+        {
+          "who": "bo",
+          "do": "wave",
+          "at": "w27"
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.56,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 5.12,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 6.88,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 8.64,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 10.79,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Bo ngồi lại và chủ động phá sự im lặng"
+    },
+    {
+      "text": "Mấy bạn quay lại. Một bạn nói Nam chưa từng tồn tại. Nhưng một bạn khác bất chợt nhắc đến lần Nam làm cả lớp cười. Cậu ấy nhìn quanh, sợ hãi. Rồi Linh khẽ gọi tên Nam.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "linh": [
+          5,
+          -0.7,
+          25
+        ],
+        "minh": [
+          9,
+          0,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "sit",
+          "at": "w0",
+          "on": "floor"
+        },
+        {
+          "who": "minh",
+          "do": "turn",
+          "at": "w2",
+          "yaw": 28
+        },
+        {
+          "who": "vy",
+          "do": "wave",
+          "at": "w16"
+        },
+        {
+          "who": "vy",
+          "do": "shock",
+          "at": "w30"
+        },
+        {
+          "who": "linh",
+          "do": "walk",
+          "at": "w33",
+          "to": [
+            4,
+            2.4
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "minh",
+            "vy",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.74,
+          "on": "minh",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 3.17,
+          "on": "minh",
+          "size": "medium",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.6,
+          "on": "vy",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 7.2,
+          "on": "vy",
+          "size": "medium",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 9.8,
+          "on": [
+            "bo",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Từng người xác nhận ký ức, Linh phá im lặng công khai"
+    },
+    {
+      "text": "Tiếng chuông vang lên. Nam xuất hiện trở lại giữa hành lang. Mọi người lùi ra. Nam nhìn tôi, rồi nhìn Linh. Cậu hỏi vì sao không ai đến tìm mình.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "nam": [
+          0,
+          -1.1,
+          0
+        ],
+        "linh": [
+          4.3,
+          -0.75,
+          25
+        ],
+        "minh": [
+          9,
+          0,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "sit",
+          "at": "w0",
+          "on": "floor"
+        },
+        {
+          "who": "nam",
+          "do": "show",
+          "at": "w5"
+        },
+        {
+          "who": "minh",
+          "do": "backwards",
+          "at": "w14",
+          "dist": 0.8,
+          "dur": 0.65
+        },
+        {
+          "who": "vy",
+          "do": "backwards",
+          "at": "w14",
+          "dist": 0.8,
+          "dur": 0.65
+        },
+        {
+          "who": "nam",
+          "do": "look",
+          "at": "w20",
+          "turn": -45
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 1.7,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 3.4,
+          "on": [
+            "nam",
+            "minh",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.99,
+          "on": [
+            "nam",
+            "minh",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 6.58,
+          "on": "nam",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Giữ nguyên khung khi Nam hiện lại, phản ứng cả nhóm xác nhận phép đảo chiều",
+      "sfx": [
+        [
+          "ding",
+          "w0",
+          0.6
+        ]
+      ]
+    },
+    {
+      "text": "Linh bước tới đứng cạnh Nam. Tôi cũng đứng lên. Sau một lúc, từng người trong lớp tiến lại gần. Họ bắt đầu gọi tên nhau.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "nam": [
+          0,
+          -1.1,
+          0
+        ],
+        "linh": [
+          4.3,
+          -0.75,
+          25
+        ],
+        "minh": [
+          9,
+          0,
+          24
+        ],
+        "vy": [
+          13,
+          0.5,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "sit",
+          "at": "w0",
+          "on": "floor"
+        },
+        {
+          "who": "linh",
+          "do": "walk",
+          "at": "w1",
+          "to": [
+            2.9,
+            1.65
+          ]
+        },
+        {
+          "who": "bo",
+          "do": "stand",
+          "at": "w8"
+        },
+        {
+          "who": "minh",
+          "do": "walk",
+          "at": "w17",
+          "to": [
+            6.8,
+            1.6
+          ]
+        },
+        {
+          "who": "vy",
+          "do": "walk",
+          "at": "w17",
+          "to": [
+            9.9,
+            0.5
+          ]
+        },
+        {
+          "who": "linh",
+          "do": "wave",
+          "at": "w23"
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.07,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.14,
+          "on": [
+            "nam",
+            "linh",
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 6.04,
+          "on": [
+            "nam",
+            "linh",
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Đội hình tách rời trở thành nhóm quanh Nam"
+    },
+    {
+      "text": "Từ hôm đó, mỗi sáng lớp tôi đều chào nhau ở cửa. Khi thấy ai đứng một mình, chúng tôi gọi người ấy lại. Không ai muốn thử xem mình sẽ nhớ được một người trong bao lâu.",
+      "set": "school_hall",
+      "place": {
+        "bo": [
+          -5,
+          -0.7,
+          -25
+        ],
+        "nam": [
+          0,
+          -1.1,
+          0
+        ],
+        "linh": [
+          5,
+          -0.7,
+          25
+        ],
+        "minh": [
+          10.5,
+          -2.0,
+          5
+        ],
+        "vy": [
+          16,
+          -0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "bo",
+          "do": "wave",
+          "at": "w8"
+        },
+        {
+          "who": "nam",
+          "do": "wave",
+          "at": "w8"
+        },
+        {
+          "who": "linh",
+          "do": "wave",
+          "at": "w20"
+        },
+        {
+          "who": "vy",
+          "do": "walk",
+          "at": "w20",
+          "to": [
+            15.2,
+            3.2
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "at": 0.0,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 2.06,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 4.12,
+          "on": [
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 6.67,
+          "on": [
+            "minh",
+            "vy"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        },
+        {
+          "at": 9.22,
+          "on": [
+            "bo",
+            "nam",
+            "linh"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "move": "hold",
+          "follow": false
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "intent": "Kết bằng hành động chào hỏi ở cửa, đảo lại cảnh đầu"
     }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w11",
-     "on": "co",
-     "size": "wide",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "truong",
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w22",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "The girl in front of me turned around and left the line. She did not look back. Her face went pale, and then the street was empty where she had stood.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "walk",
-     "at": "w4",
-     "to": [
-      3,
-      1.5
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "hide",
-     "at": "w22"
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w21",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w26",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "The line moved up. Nobody filled the gap she left. The rule says a line only counts while nobody leaves it. So the rest of us waited.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     0,
-     0
-    ],
-    "co": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w6",
-     "to": [
-      -3,
-      1.5
-     ]
-    },
-    {
-     "who": "co",
-     "do": "shock",
-     "at": "w18"
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w11",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w22",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "My mother came to the corner and called my name. I did not move. Not because I am good. Because I saw what the street did.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     1.5,
-     0
-    ],
-    "co": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "co",
-     "do": "wave",
-     "at": "w6",
-     "side": "r"
-    },
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w16"
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w21",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "Then the mayor walked to the front and said the line was closed. Everyone inside would get a name. The end of the line would not.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     1.5,
-     0
-    ],
-    "truong": [
-     9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "truong",
-     "do": "walk",
-     "at": "w2",
-     "to": [
-      9,
-      1.5
-     ]
-    },
-    {
-     "who": "truong",
-     "do": "point",
-     "at": "w18",
-     "xy": [
-      9,
-      3
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w21",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "I was the end of the line. I asked him to say my name anyway. He said the rule does not work like that. Then he walked inside.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     1.5,
-     0
-    ],
-    "truong": [
-     9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "truong",
-     "do": "walk",
-     "at": "w20",
-     "to": [
-      9,
-      1.5
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w11",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w17",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w22",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "So I stood there until the sun went down and the line came apart. Nobody said my name. I am still standing here.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     1.5,
-     0
-    ],
-    "co": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "co",
-     "do": "walk",
-     "at": "w8",
-     "to": [
-      -9,
-      1.5
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w17",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "In this town the line is not about who is first. It is about who is allowed to be last.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -3,
-     1.5,
-     0
-    ],
-    "co": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "co",
-     "do": "nod",
-     "at": "w12"
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w15",
-     "on": "co",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  }
- ]
+  ]
 }

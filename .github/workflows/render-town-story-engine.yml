@@ -2,7 +2,7 @@ name: Town Story Engine Blender render
 
 on:
   push:
-    branches: [main, town-story-engine-final]
+    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final]
     paths:
       - 'projects/town-story-engine/**'
       - '.github/workflows/render-town-story-engine.yml'
@@ -58,7 +58,7 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          if [[ $GITHUB_REF_NAME == main ]]; then
+          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo ]]; then
             stage=preview
             if [[ $MODE == check ]]; then CHECK_ONLY=true; fi
             if [[ $COMMIT_MESSAGE == *'[review'* ]]; then
@@ -91,8 +91,10 @@ jobs:
           git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
           git diff --exit-code --name-only "$sha" "$GITHUB_SHA" -- \
             .github/workflows/render-town-story-engine.yml projects/town-story-engine/ ":!$approval"
-          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '
-            .head_sha == $sha and .head_branch == "main" and .conclusion == "success"
+          preview_branch=main
+          if [[ $GITHUB_REF_NAME == town-story-engine-bo-final ]]; then preview_branch=town-story-engine-bo; fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" --arg branch "$preview_branch" '
+            .head_sha == $sha and .head_branch == $branch and .conclusion == "success"
             and .path == ".github/workflows/render-town-story-engine.yml"'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=town-story-engine-preview" |
             jq -e 'any(.artifacts[]; .name == "town-story-engine-preview" and (.expired | not))'
