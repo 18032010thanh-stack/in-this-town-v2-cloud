@@ -151,7 +151,7 @@
    "bus": 2
   },
   {
-   "text": "I am Bo. Every afternoon I wait in the hallway by the lockers, because Linh is always slow, and nobody waits with me.",
+   "text": "I am Bo. Every afternoon I wait in the hallway by the lockers, because Linh is always slow, and nobody waits with me. So I count the lockers again and again.",
    "set": "school_hall",
    "place": {
     "bo": [
@@ -223,7 +223,7 @@
      "drift": 0.22
     },
     {
-     "at": "w5",
+     "at": "w6",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -235,7 +235,7 @@
      "drift": 0.22
     },
     {
-     "at": "w9",
+     "at": "w12",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -247,7 +247,7 @@
      "drift": 0.22
     },
     {
-     "at": "w14",
+     "at": "w19",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -259,7 +259,7 @@
      "drift": 0.22
     },
     {
-     "at": "w19",
+     "at": "w26",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -404,7 +404,7 @@
    ]
   },
   {
-   "text": "At recess she ran to the playground and stayed until the last call, so I stayed too, right there where I could see her.",
+   "text": "At recess she ran to the playground and stayed until the last call, so I stayed too, right there where I could see her, and the playground went quiet after her.",
    "set": "playground",
    "place": {
     "bo": [
@@ -479,7 +479,7 @@
      "drift": 0.22
     },
     {
-     "at": "w5",
+     "at": "w6",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -491,7 +491,7 @@
      "drift": 0.22
     },
     {
-     "at": "w10",
+     "at": "w12",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -503,7 +503,7 @@
      "drift": 0.22
     },
     {
-     "at": "w15",
+     "at": "w19",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -515,7 +515,7 @@
      "drift": 0.22
     },
     {
-     "at": "w20",
+     "at": "w26",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -526,7 +526,8 @@
      "amount": 0.3,
      "drift": 0.22
     }
-   ]
+   ],
+   "look": "day"
   },
   {
    "text": "We took the long path through the park, and I walked behind her the whole way, past the trees and the grass, and she never looked back once.",
@@ -791,7 +792,7 @@
    ]
   },
   {
-   "text": "At dinner my mother set the table for three, and I was not one of them, so I stood by the table and watched.",
+   "text": "At dinner my mother set the table for three, and I was not one of them, so I stood by the table and watched, and she did not look up once.",
    "set": "dining_room",
    "place": {
     "bo": [
@@ -868,7 +869,7 @@
      "drift": 0.22
     },
     {
-     "at": "w5",
+     "at": "w6",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -880,7 +881,7 @@
      "drift": 0.22
     },
     {
-     "at": "w10",
+     "at": "w12",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -892,7 +893,7 @@
      "drift": 0.22
     },
     {
-     "at": "w15",
+     "at": "w19",
      "on": "linh",
      "size": "medium",
      "height": "chest",
@@ -904,7 +905,7 @@
      "drift": 0.22
     },
     {
-     "at": "w20",
+     "at": "w26",
      "on": "bo",
      "size": "medium",
      "height": "chest",
