@@ -10,26 +10,31 @@
  "belly": false,
  "beats": [
   {
-   "text": "In this town, the last student out of school is forgotten by dinner. At three, the last student was me, again.",
+   "text": "In this town, the last student out of school is forgotten by dinner. At three, the last student out of Maple Hill was me, again.",
    "set": "school_front",
    "place": {
     "bo": [
-     -10,
+     -7,
      -2,
      0
     ],
     "linh": [
-     -5,
+     -3,
      -1,
      0
     ],
     "phu": [
-     4,
+     3,
      -1,
      0
     ],
+    "mao": [
+     6.5,
+     -1.5,
+     0
+    ],
     "truong": [
-     0,
+     -1,
      -3,
      0
     ]
@@ -40,30 +45,39 @@
      "do": "run",
      "at": "w0",
      "to": [
-      -10,
-      1.5
+      -7,
+      1.4
      ]
     },
     {
      "who": "truong",
      "do": "wave",
-     "at": "w3"
+     "at": "w5"
     },
     {
      "who": "linh",
      "do": "walk",
-     "at": "w4",
+     "at": "w9",
      "to": [
-      -5,
+      -3,
       1.2
      ]
     },
     {
      "who": "phu",
      "do": "walk",
-     "at": "w6",
+     "at": "w14",
      "to": [
-      4,
+      3,
+      1.2
+     ]
+    },
+    {
+     "who": "mao",
+     "do": "walk",
+     "at": "w19",
+     "to": [
+      6.5,
       1.2
      ]
     }
@@ -75,7 +89,7 @@
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
+     "on": "bo",
      "size": "wide",
      "height": "chest",
      "az": 0,
@@ -86,11 +100,11 @@
      "drift": 0.22
     },
     {
-     "at": "w4",
-     "on": "phu",
+     "at": "w5",
+     "on": "linh",
      "size": "wide",
      "height": "high",
-     "az": 6,
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -98,11 +112,11 @@
      "drift": 0.22
     },
     {
-     "at": "w8",
-     "on": "truong",
+     "at": "w10",
+     "on": "bo",
      "size": "wide",
      "height": "high",
-     "az": -6,
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -110,11 +124,11 @@
      "drift": 0.22
     },
     {
-     "at": "w13",
+     "at": "w16",
      "on": "linh",
      "size": "wide",
      "height": "high",
-     "az": 10,
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -122,11 +136,11 @@
      "drift": 0.22
     },
     {
-     "at": "w18",
-     "on": "phu",
+     "at": "w21",
+     "on": "bo",
      "size": "wide",
      "height": "high",
-     "az": -10,
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -134,30 +148,25 @@
      "drift": 0.22
     }
    ],
-   "bus": "w2"
+   "bus": 2
   },
   {
-   "text": "I am Bo. Every day I wait in the hallway by the lockers, because Linh is always slow.",
+   "text": "I am Bo. Every afternoon I wait in the hallway by the lockers, because Linh is always slow, and nobody waits with me.",
    "set": "school_hall",
    "place": {
     "bo": [
-     -9,
+     -6,
      -2,
      0
     ],
     "linh": [
-     -2,
+     -1,
      -1,
      0
     ],
     "phu": [
-     3,
+     4.5,
      -1,
-     0
-    ],
-    "mao": [
-     9,
-     -2.5,
      0
     ]
    },
@@ -167,43 +176,44 @@
      "do": "walk",
      "at": "w0",
      "to": [
-      -9,
-      1.5
+      -6,
+      1.2
      ]
     },
     {
      "who": "linh",
      "do": "walk",
-     "at": "w2",
+     "at": "w5",
      "to": [
-      -2,
+      -1,
       1.2
      ]
     },
     {
      "who": "phu",
-     "do": "walk",
-     "at": "w5",
-     "to": [
-      3,
-      1.2
-     ]
+     "do": "turn",
+     "at": "w9"
     },
     {
-     "who": "mao",
-     "do": "turn",
-     "at": "w6"
+     "who": "linh",
+     "do": "look",
+     "at": "w14"
+    },
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w19"
     }
    ],
    "life": [
-    0,
-    1
+    1,
+    0
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -213,11 +223,11 @@
      "drift": 0.22
     },
     {
-     "at": "w4",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "at": "w5",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -225,11 +235,11 @@
      "drift": 0.22
     },
     {
-     "at": "w7",
-     "on": "mao",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w9",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -237,11 +247,11 @@
      "drift": 0.22
     },
     {
-     "at": "w11",
+     "at": "w14",
      "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -249,11 +259,11 @@
      "drift": 0.22
     },
     {
-     "at": "w15",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": -10,
+     "at": "w19",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -263,21 +273,21 @@
    ]
   },
   {
-   "text": "She left her lunch in the cafeteria, so I carried her tray back and missed nothing.",
+   "text": "She left her lunch tray in the cafeteria, so I carried it back and missed nothing at all, not one single time.",
    "set": "cafeteria",
    "place": {
     "bo": [
-     -6,
+     -3,
      -2,
      0
     ],
     "linh": [
-     2,
+     1,
      -1,
      0
     ],
     "phu": [
-     6.5,
+     5,
      -1,
      0
     ]
@@ -288,7 +298,7 @@
      "do": "hold",
      "at": "w0",
      "item": "tray",
-     "until": "w6"
+     "until": "w19"
     },
     {
      "who": "bo",
@@ -302,18 +312,28 @@
     {
      "who": "linh",
      "do": "walk",
-     "at": "w2",
+     "at": "w4",
      "to": [
-      2,
+      1,
       1.2
      ]
     },
     {
      "who": "phu",
      "do": "eat",
-     "at": "w4",
+     "at": "w8",
      "item": "cookie",
-     "until": "w12"
+     "until": "w19"
+    },
+    {
+     "who": "linh",
+     "do": "turn",
+     "at": "w14"
+    },
+    {
+     "who": "phu",
+     "do": "nod",
+     "at": "w19"
     }
    ],
    "life": [
@@ -323,8 +343,8 @@
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -335,10 +355,10 @@
     },
     {
      "at": "w4",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -346,11 +366,11 @@
      "drift": 0.22
     },
     {
-     "at": "w8",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w9",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -358,25 +378,37 @@
      "drift": 0.22
     },
     {
-     "at": "w12",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "at": "w14",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w18",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
      "amount": 0.3,
      "drift": 0.22
     }
    ]
   },
   {
-   "text": "At recess she ran to the playground and stayed until the last call, so I stayed too.",
+   "text": "At recess she ran to the playground and stayed until the last call, so I stayed too, right there where I could see her.",
    "set": "playground",
    "place": {
     "bo": [
-     -8,
+     -5,
      -2,
      0
     ],
@@ -386,13 +418,8 @@
      0
     ],
     "phu": [
-     8,
+     5,
      -1,
-     0
-    ],
-    "mao": [
-     14,
-     -2.5,
      0
     ]
    },
@@ -402,14 +429,14 @@
      "do": "run",
      "at": "w0",
      "to": [
-      -8,
-      1.5
+      -5,
+      1.4
      ]
     },
     {
      "who": "linh",
      "do": "run",
-     "at": "w2",
+     "at": "w5",
      "to": [
       0,
       1.2
@@ -418,15 +445,20 @@
     {
      "who": "phu",
      "do": "jump",
-     "at": "w4",
+     "at": "w9",
      "dx": 1.0,
      "dy": 1.0,
      "height": 1.0
     },
     {
-     "who": "mao",
+     "who": "linh",
      "do": "wave",
-     "at": "w5"
+     "at": "w14"
+    },
+    {
+     "who": "bo",
+     "do": "look",
+     "at": "w19"
     }
    ],
    "life": [
@@ -436,8 +468,8 @@
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -447,11 +479,11 @@
      "drift": 0.22
     },
     {
-     "at": "w3",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "at": "w5",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -459,11 +491,11 @@
      "drift": 0.22
     },
     {
-     "at": "w7",
-     "on": "mao",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -471,11 +503,11 @@
      "drift": 0.22
     },
     {
-     "at": "w11",
+     "at": "w15",
      "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -483,11 +515,11 @@
      "drift": 0.22
     },
     {
-     "at": "w14",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": -10,
+     "at": "w20",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -497,26 +529,26 @@
    ]
   },
   {
-   "text": "We took the long path through the park, and I walked behind her the whole way.",
+   "text": "We took the long path through the park, and I walked behind her the whole way, past the trees and the grass, and she never looked back once.",
    "set": "park",
    "place": {
     "bo": [
-     -12,
+     -8,
      -2,
      0
     ],
     "linh": [
-     -4,
+     -2,
      -1,
      0
     ],
     "phu": [
-     6,
+     4,
      -1,
      0
     ],
     "mao": [
-     10,
+     8,
      -1,
      0
     ]
@@ -527,43 +559,57 @@
      "do": "walk",
      "at": "w0",
      "to": [
-      -12,
+      -8,
       1.2
      ]
     },
     {
      "who": "linh",
      "do": "walk",
-     "at": "w2",
+     "at": "w6",
      "to": [
-      -4,
+      -2,
       1.2
      ]
     },
     {
      "who": "phu",
      "do": "walk",
-     "at": "w5",
+     "at": "w11",
      "to": [
-      6,
+      4,
       1.2
      ]
     },
     {
      "who": "mao",
-     "do": "turn",
-     "at": "w8"
+     "do": "walk",
+     "at": "w17",
+     "to": [
+      8,
+      1.2
+     ]
+    },
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w23"
+    },
+    {
+     "who": "linh",
+     "do": "look",
+     "at": "w27"
     }
    ],
    "life": [
-    1,
+    0,
     1
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -573,11 +619,11 @@
      "drift": 0.22
     },
     {
-     "at": "w4",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "at": "w6",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -585,11 +631,11 @@
      "drift": 0.22
     },
     {
-     "at": "w8",
-     "on": "mao",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w11",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -597,21 +643,33 @@
      "drift": 0.22
     },
     {
-     "at": "w12",
+     "at": "w17",
      "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w24",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
      "amount": 0.3,
      "drift": 0.22
     }
    ]
   },
   {
-   "text": "At my driveway nobody came out, and the house was already dark before I reached the step.",
+   "text": "At my driveway nobody came out, and the house was already dark before I reached the step, so I stood there for a while.",
    "set": "driveway",
    "place": {
     "bo": [
@@ -620,12 +678,12 @@
      0
     ],
     "truong": [
-     -6,
+     5,
      -1,
      0
     ],
     "phu": [
-     6,
+     -4,
      -1,
      0
     ]
@@ -643,16 +701,26 @@
     {
      "who": "truong",
      "do": "turn",
-     "at": "w2"
+     "at": "w5"
     },
     {
      "who": "phu",
      "do": "walk",
-     "at": "w4",
+     "at": "w10",
      "to": [
-      6,
+      -4,
       1.2
      ]
+    },
+    {
+     "who": "truong",
+     "do": "look",
+     "at": "w15"
+    },
+    {
+     "who": "bo",
+     "do": "look",
+     "at": "w20"
     }
    ],
    "life": [
@@ -662,8 +730,8 @@
    "shots": [
     {
      "at": "w0",
-     "on": "truong",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -673,11 +741,11 @@
      "drift": 0.22
     },
     {
-     "at": "w3",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -685,11 +753,11 @@
      "drift": 0.22
     },
     {
-     "at": "w7",
-     "on": "truong",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -697,11 +765,11 @@
      "drift": 0.22
     },
     {
-     "at": "w11",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "at": "w15",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -709,11 +777,11 @@
      "drift": 0.22
     },
     {
-     "at": "w14",
-     "on": "truong",
-     "size": "wide",
-     "height": "high",
-     "az": -10,
+     "at": "w20",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -723,7 +791,7 @@
    ]
   },
   {
-   "text": "At dinner my mother set the table for three, and I was not one of them, so I stood.",
+   "text": "At dinner my mother set the table for three, and I was not one of them, so I stood by the table and watched.",
    "set": "dining_room",
    "place": {
     "bo": [
@@ -732,17 +800,17 @@
      0
     ],
     "co": [
-     0.5,
+     1,
      -1,
      0
     ],
     "phu": [
-     4.5,
+     5,
      -1,
      0
     ],
     "linh": [
-     8,
+     8.5,
      -1,
      0
     ]
@@ -759,19 +827,27 @@
     },
     {
      "who": "co",
-     "do": "walk",
-     "at": "w2",
-     "to": [
-      0.5,
-      0.8
-     ]
+     "do": "turn",
+     "at": "w5"
     },
     {
      "who": "phu",
-     "do": "eat",
-     "at": "w4",
-     "item": "cookie",
-     "until": "w16"
+     "do": "walk",
+     "at": "w10",
+     "to": [
+      5,
+      1.0
+     ]
+    },
+    {
+     "who": "linh",
+     "do": "stand",
+     "at": "w15"
+    },
+    {
+     "who": "bo",
+     "do": "look",
+     "at": "w19"
     }
    ],
    "life": [
@@ -781,8 +857,8 @@
    "shots": [
     {
      "at": "w0",
-     "on": "co",
-     "size": "wide",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "world_az": false,
@@ -792,11 +868,11 @@
      "drift": 0.22
     },
     {
-     "at": "w4",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": 6,
+     "at": "w5",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -804,11 +880,11 @@
      "drift": 0.22
     },
     {
-     "at": "w8",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": -6,
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -816,11 +892,11 @@
      "drift": 0.22
     },
     {
-     "at": "w12",
-     "on": "co",
-     "size": "wide",
-     "height": "high",
-     "az": 10,
+     "at": "w15",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -828,11 +904,11 @@
      "drift": 0.22
     },
     {
-     "at": "w16",
-     "on": "phu",
-     "size": "wide",
-     "height": "high",
-     "az": -10,
+     "at": "w20",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -842,12 +918,12 @@
    ]
   },
   {
-   "text": "In my bedroom the mirror showed the whole room, but my reflection was always late.",
+   "text": "In my bedroom the mirror showed the whole room, but my reflection was always late, and it never looked back at me.",
    "set": "bedroom",
    "place": {
     "bo": [
-     -2,
-     -2,
+     0,
+     -1,
      0
     ]
    },
@@ -857,24 +933,33 @@
      "do": "walk",
      "at": "w0",
      "to": [
-      -2,
-      1.0
+      0,
+      1.2
      ]
     },
     {
      "who": "bo",
      "do": "turn",
-     "at": "w3"
+     "at": "w4"
     },
     {
      "who": "bo",
      "do": "look",
-     "at": "w6"
+     "at": "w8"
     },
     {
      "who": "bo",
      "do": "nod",
-     "at": "w10"
+     "at": "w12"
+    },
+    {
+     "who": "bo",
+     "do": "walk",
+     "at": "w16",
+     "to": [
+      1.5,
+      1.2
+     ]
     }
    ],
    "life": [
@@ -899,7 +984,7 @@
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": 6,
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -907,11 +992,11 @@
      "drift": 0.22
     },
     {
-     "at": "w8",
+     "at": "w9",
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": -6,
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -919,40 +1004,159 @@
      "drift": 0.22
     },
     {
-     "at": "w11",
+     "at": "w14",
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": 10,
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w18",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
      "amount": 0.3,
      "drift": 0.22
     }
    ]
   },
   {
-   "text": "In the morning the bell rang again, and Linh waited at the front step. We stepped out together, and nobody was last.",
+   "text": "That night I went back to school alone, and the hallway was so quiet that I heard my own name, and nobody answered.",
+   "set": "school_hall_night",
+   "place": {
+    "bo": [
+     -5,
+     -2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
+     "at": "w0",
+     "to": [
+      -5,
+      1.2
+     ]
+    },
+    {
+     "who": "bo",
+     "do": "look",
+     "at": "w5"
+    },
+    {
+     "who": "bo",
+     "do": "turn",
+     "at": "w9"
+    },
+    {
+     "who": "bo",
+     "do": "walk",
+     "at": "w13",
+     "to": [
+      -1,
+      1.2
+     ]
+    },
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w18"
+    }
+   ],
+   "life": [
+    0,
+    1
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": false,
+     "follow": true,
+     "move": "pull",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w9",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w14",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 11,
+     "world_az": false,
+     "follow": true,
+     "move": "pull",
+     "amount": 0.3,
+     "drift": 0.22
+    },
+    {
+     "at": "w19",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -11,
+     "world_az": false,
+     "follow": true,
+     "move": "push",
+     "amount": 0.3,
+     "drift": 0.22
+    }
+   ]
+  },
+  {
+   "text": "In the morning the bell rang, and Linh was waiting at the front step. We walked out together, and nobody was last.",
    "set": "school_front",
    "place": {
     "bo": [
-     -12,
-     0,
+     -6,
+     -2,
      0
     ],
     "linh": [
-     -6,
-     0.5,
-     0
-    ],
-    "phu": [
-     8,
+     -1,
      -1,
      0
     ],
-    "truong": [
-     3,
+    "phu": [
+     4.5,
      -1,
      0
     ]
@@ -963,41 +1167,37 @@
      "do": "run",
      "at": "w0",
      "to": [
-      -12,
-      1.5
+      -6,
+      1.4
      ]
     },
     {
      "who": "linh",
      "do": "walk",
-     "at": "w3",
+     "at": "w5",
      "to": [
-      -6,
-      1.2
+      -1,
+      1.0
      ]
     },
     {
      "who": "linh",
      "do": "wave",
-     "at": "w8"
+     "at": "w9"
+    },
+    {
+     "who": "phu",
+     "do": "walk",
+     "at": "w14",
+     "to": [
+      4.5,
+      1.2
+     ]
     },
     {
      "who": "bo",
-     "do": "walk",
-     "at": "w13",
-     "to": [
-      -13,
-      1.2
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "walk",
-     "at": "w13",
-     "to": [
-      -8,
-      1.2
-     ]
+     "do": "look",
+     "at": "w19"
     }
    ],
    "life": [
@@ -1007,7 +1207,7 @@
    "shots": [
     {
      "at": "w0",
-     "on": "linh",
+     "on": "bo",
      "size": "wide",
      "height": "chest",
      "az": 0,
@@ -1019,10 +1219,10 @@
     },
     {
      "at": "w4",
-     "on": "phu",
+     "on": "linh",
      "size": "wide",
      "height": "high",
-     "az": 6,
+     "az": 7,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -1031,10 +1231,10 @@
     },
     {
      "at": "w9",
-     "on": "truong",
+     "on": "bo",
      "size": "wide",
      "height": "high",
-     "az": -6,
+     "az": -7,
      "world_az": false,
      "follow": true,
      "move": "push",
@@ -1046,7 +1246,7 @@
      "on": "linh",
      "size": "wide",
      "height": "high",
-     "az": 10,
+     "az": 11,
      "world_az": false,
      "follow": true,
      "move": "pull",
@@ -1055,10 +1255,10 @@
     },
     {
      "at": "w18",
-     "on": "phu",
+     "on": "bo",
      "size": "wide",
      "height": "high",
-     "az": -10,
+     "az": -11,
      "world_az": false,
      "follow": true,
      "move": "push",
