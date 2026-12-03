@@ -83,6 +83,13 @@ case "$1" in
         python "$project_dir/qa.py" validate "$clip"
         if [[ -f $episode/install.py ]]; then
             python "$episode/install.py" --timings "$clip"
+        elif [[ -f $episode/timings.json ]]; then
+            audio="$episode/voice.wav"
+            for source in "$episode/audio/"{vo.wav,vo_raw.wav,vo_raw.mp3}; do
+                if [[ ! -f $audio && -f $source ]]; then audio="$source"; fi
+            done
+            ffmpeg -v error -xerror -nostdin -y -i "$audio" -map 0:a:0 -ac 1 -ar 48000 "$clip/audio/vo.wav"
+            cp "$episode/timings.json" "$clip/timings.json"
         elif [[ -s $checkpoint/vo.wav && -s $checkpoint/timings.json ]]; then
             cp "$checkpoint/vo.wav" "$clip/audio/"
             cp "$checkpoint/timings.json" "$clip/"
@@ -95,6 +102,7 @@ case "$1" in
             mkdir -p "$checkpoint"
             cp "$clip/audio/vo.wav" "$clip/timings.json" "$checkpoint/"
         fi
+        python "$project_dir/qa.py" validate-prepared "$clip"
         python make_video.py check production > "$clip/staging-check.txt"
         if ! grep -qx '0 problem(s)' "$clip/staging-check.txt"; then
             awk '/^[[:space:]]+- |problem\(s\)|PICTURE|WARNING|ERROR/ {print; found=1} END {if (!found) exit 1}' \

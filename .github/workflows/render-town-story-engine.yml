@@ -139,8 +139,12 @@ jobs:
           WINDOWS: ${{ steps.gate.outputs.windows }}
           RENDERER_KEY: ${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/*.py', 'projects/town-story-engine/episode/town_harbor.json', 'projects/town-story-engine/setlib/**') }}
         run: |
+          clip="$RUNNER_TEMP/town-story-engine/bounce/clips/production"
+          if [[ "$STAGE" == final ]]; then
+            python3 projects/town-story-engine/qa.py validate-prepared "$clip"
+          fi
           python3 projects/town-story-engine/qa.py matrix \
-            "$RUNNER_TEMP/town-story-engine/bounce/clips/production" "$STAGE" \
+            "$clip" "$STAGE" \
             "$RENDERER_KEY:$BLENDER_CACHE:${ImageVersion:-ubuntu-24.04}" "$WINDOWS"
       - uses: actions/upload-artifact@v6
         if: steps.gate.outputs.stage != 'final' && steps.gate.outputs.check-only != 'true'

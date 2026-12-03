@@ -7,8 +7,11 @@ import math
 import os
 from pathlib import Path
 import shutil
+import string
 import subprocess
 import sys
+import unicodedata
+import wave
 
 PROFILES = {"review": (360, 640, 4), "preview": (540, 960, 8), "final": (1080, 1920, 24)}
 
@@ -28,12 +31,73 @@ def load_story(clip):
 
 def validate_episode(clip):
     plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
-    beats = plan["beats"]
-    if not beats or not isinstance(plan["cast"], dict):
+    beats = plan.get("beats") if isinstance(plan, dict) else None
+    if not isinstance(beats, list) or not beats or not isinstance(plan.get("cast"), dict):
         raise SystemExit("Plan needs a cast and at least one beat")
+    for index, beat in enumerate(beats, 1):
+        if (not isinstance(beat, dict) or not isinstance(beat.get("text"), str)
+                or not beat["text"].strip()):
+            raise SystemExit(f"Beat {index} needs nonempty text")
+        if not isinstance(beat.get("set", "baseplate"), str) or not beat.get("set", "baseplate").strip():
+            raise SystemExit(f"Beat {index} has an invalid set")
+        for field in ("do", "shots"):
+            entries = beat.get(field, [])
+            if not isinstance(entries, list) or any(not isinstance(entry, dict) for entry in entries):
+                raise SystemExit(f"Beat {index} needs a list of objects for {field}")
     words = " ".join(beat["text"] for beat in beats).split()
     if words != (clip / "script.txt").read_text(encoding="utf-8").split():
         raise SystemExit("Beat text must match the script word for word")
+    return beats, words
+
+
+def validate_timing(path, words):
+    timing = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(timing, dict):
+        raise SystemExit("Timing must be a JSON object")
+    delivered, times, duration = (timing.get(key) for key in ("words", "times", "duration"))
+    if (not isinstance(delivered, list) or not isinstance(times, list)
+            or len(delivered) != len(words) or len(times) != len(words)
+            or any(not isinstance(word, str) for word in delivered)):
+        raise SystemExit("Timing needs one word and one time range for every script word")
+
+    def normalize(word):
+        return unicodedata.normalize("NFC", word).casefold().strip(string.punctuation + "…“”‘’–—")
+
+    if any(normalize(a) != normalize(b) for a, b in zip(words, delivered)):
+        raise SystemExit("Timing words must match the script in order")
+    if type(duration) not in (float, int) or not math.isfinite(duration) or duration <= 0:
+        raise SystemExit("Timing duration must be a finite positive number")
+    previous = -1
+    for index, pair in enumerate(times, 1):
+        if (not isinstance(pair, list) or len(pair) != 2
+                or any(type(value) not in (float, int) or not math.isfinite(value) for value in pair)):
+            raise SystemExit(f"Invalid time range for word {index}")
+        start, end = pair
+        if start < 0 or start < previous or end < start or end > duration + 0.001:
+            raise SystemExit(f"Timing for word {index} is out of order or outside the duration")
+        previous = start
+    return duration
+
+
+def validate_prepared(clip):
+    _, words = validate_episode(clip)
+    target = validate_timing(clip / "timings.json", words)
+    try:
+        with wave.open(str(clip / "audio/vo.wav"), "rb") as audio:
+            expected = audio.getnframes()
+            rate = audio.getframerate()
+            width = audio.getnchannels() * audio.getsampwidth()
+            actual = 0
+            while chunk := audio.readframes(65536):
+                actual += len(chunk)
+    except (OSError, EOFError, wave.Error) as error:
+        raise SystemExit(f"Invalid narration WAV: {error}") from None
+    if not expected or actual != expected * width:
+        raise SystemExit("Narration WAV is empty or truncated")
+    difference = expected / rate - target
+    # Post-production trims the exported tail. The time range itself must still fit the audio.
+    if not -0.1 <= difference <= 0.25:
+        raise SystemExit(f"Audio duration {expected / rate:.3f} s differs from timing {target:.3f} s")
 
 
 def bake(clip):
@@ -375,6 +439,8 @@ if __name__ == "__main__":
     clip = Path(folder).resolve()
     if command == "validate":
         validate_episode(clip)
+    elif command == "validate-prepared":
+        validate_prepared(clip)
     elif command == "bake":
         bake(clip)
     elif command == "matrix":

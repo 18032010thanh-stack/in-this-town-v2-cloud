@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZipFile
 
-from qa import PROFILES, validate_episode
+from qa import PROFILES, validate_episode, validate_timing
 
 
 WORKFLOW = ".github/workflows/render-town-story-engine.yml"
@@ -100,15 +100,25 @@ def summarize(run, jobs, artifact, stage):
     return result
 
 
+def file_record(path):
+    with path.open("rb") as file:
+        return {"bytes": path.stat().st_size, "sha256": hashlib.file_digest(file, "sha256").hexdigest()}
+
+
 def export(github, artifact, stage, destination):
     destination.mkdir(parents=True, exist_ok=True)
     receipt = destination / ".town-export.json"
     if receipt.is_file():
-        saved = json.loads(receipt.read_text(encoding="utf-8"))
-        if saved["artifact"] == artifact["id"] and all(
-                (destination / name).is_file() and (destination / name).stat().st_size == size
-                for name, size in saved["files"].items()):
-            return
+        try:
+            saved = json.loads(receipt.read_text(encoding="utf-8"))
+            if saved["artifact"] == artifact["id"] and saved["files"] and all(
+                    Path(name).name == name and ":" not in name and "\\" not in name
+                    and isinstance(record, dict) and (destination / name).is_file()
+                    and file_record(destination / name) == record
+                    for name, record in saved["files"].items()):
+                return
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
     with tempfile.TemporaryDirectory(dir=destination) as directory:
         archive = Path(directory) / "artifact.zip"
         with github.request(f"/actions/artifacts/{artifact['id']}/zip") as data, archive.open("wb") as file:
@@ -140,7 +150,7 @@ def export(github, artifact, stage, destination):
                 target = Path(directory) / name
                 with z.open(member) as data, target.open("wb") as file:
                     shutil.copyfileobj(data, file)
-                files[name] = member.file_size
+                files[name] = file_record(target)
         for name in files:
             (Path(directory) / name).replace(destination / name)
         checkpoint = Path(directory) / "receipt.json"
@@ -166,8 +176,14 @@ def main():
         if needs:
             print(json.dumps({"next": "prepare", "missing": needs}))
             return
-        validate_episode(args.episode)
-        beats = json.loads((args.episode / "plan.json").read_text(encoding="utf-8"))["beats"]
+        beats, words = validate_episode(args.episode)
+        timing = args.episode / "timings.json"
+        if timing.exists():
+            validate_timing(timing, words)
+            sources = ("voice.wav", "audio/vo.wav", "audio/vo_raw.wav", "audio/vo_raw.mp3")
+            if not any((args.episode / name).is_file() and (args.episode / name).stat().st_size
+                       for name in sources):
+                raise SystemExit("Supplied timing needs a matching audio file")
         sets = len({beat["set"] for beat in beats if beat.get("set")})
         built = sets >= 6 and all(beat.get("set") and beat.get("shots") for beat in beats)
         print(json.dumps({"next": "validate_and_preview" if built else "build",
