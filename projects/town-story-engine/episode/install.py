@@ -11,8 +11,8 @@ import sys
 EPISODE = Path(__file__).resolve().parent
 # Echoes of the Past, isaiah658 (CC0).
 # https://opengameart.org/content/echoes-of-the-past
-MUSIC = "https://opengameart.org/sites/default/files/echoes_of_the_past.wav"
-SHA256 = "ec149d7daceb8d0d5f20816ae401d8e04ea8e5960fc558d378c2c27139835292"
+MUSIC = EPISODE / "audio/echoes_of_the_past.ogg"
+SHA256 = "b21b76163c8ce8f2b8280f48e68cd47a52fbfe5dfc2e26f66c5c9d37bf588cae"
 CUES = [
     (0.45, "cloth_1.wav", 0.45),
     (2.05, "ui_confirm_0.wav", 0.9),
@@ -33,14 +33,11 @@ def prepare_audio(clip):
     duration = timing["duration"]
     audio = clip / "audio"
     audio.mkdir(parents=True, exist_ok=True)
-    music = audio / "echoes_of_the_past.wav"
-    subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-                    "--max-time", "120", "--output", str(music), MUSIC], check=True)
-    with music.open("rb") as file:
+    with MUSIC.open("rb") as file:
         if hashlib.file_digest(file, "sha256").hexdigest() != SHA256:
             raise SystemExit("Stock music checksum mismatch")
     command = ["ffmpeg", "-v", "error", "-xerror", "-nostdin", "-y",
-               "-stream_loop", "-1", "-i", str(music)]
+               "-stream_loop", "-1", "-i", str(MUSIC)]
     common = "aformat=sample_rates=48000:channel_layouts=mono"
     fade = max(0, duration - 1.5)
     filters = [f"[0:a]{common},atrim=duration={duration},volume=0.42,"
