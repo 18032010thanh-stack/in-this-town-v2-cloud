@@ -1,0 +1,10 @@
+{
+  "use": "Quiet reading room, bookshelves and a blue reading rug",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 32],
+  "stage": [-14, -4, 14, 7],
+  "regions": [[[-5.5, -4.6, 5.5, 4.2], "carpet"]],
+  "lanes": [],
+  "spots": []
+}

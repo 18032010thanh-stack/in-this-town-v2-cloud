@@ -1,0 +1,9 @@
+{
+  "use": "Indoor gym, painted court and bleachers, group movement",
+  "look": "hall",
+  "surface": "wood",
+  "ambience": ["amb_school_hall", 30],
+  "stage": [-15, -10, 15, 10],
+  "lanes": [],
+  "spots": []
+}
