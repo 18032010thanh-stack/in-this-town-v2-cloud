@@ -110,9 +110,14 @@ def bake(clip):
         path = clip / "bakes" / f"{index}.json"
         save(scene, str(path))
         cuts = [i for i in range(1, len(frames)) if frames[i]["cut"] != frames[i - 1]["cut"]]
+        reveals = [i for i in range(1, len(frames))
+                   if any(actor.get("vis", True) != frames[i - 1]["actors"].get(name, {}).get("vis", True)
+                          or bool(actor.get("stone")) != bool(frames[i - 1]["actors"].get(name, {}).get("stone"))
+                          for name, actor in frames[i]["actors"].items())]
         beats.append({
             "index": index, "offset": first, "frames": len(frames),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "cuts": cuts,
+            "reveals": reveals,
         })
     (clip / "manifest.json").write_text(
         json.dumps({"fps": story.FPS, "beats": beats, "silent": timings.get("silent", False)}), encoding="utf-8"
@@ -294,26 +299,44 @@ def review_video(clip, chunks, destination, selection):
         raise SystemExit(f"Review clip expected {cursor} frames; got {info.strip()}")
 
 
-def preview_sheets(clip, beats, destination):
+def preview_sheets(clip, beats, destination, selected=None):
     from PIL import Image, ImageDraw
 
     shots = []
-    for beat in beats:
+    for index, beat in enumerate(beats, 1):
         cuts = [0, *beat["cuts"], beat["frames"]]
         for start, end in zip(cuts, cuts[1:]):
             offset = beat["offset"]
-            shots.append((offset + start + 1, offset + (start + end + 1) // 2, offset + end))
-    for page, start in enumerate(range(0, len(shots), 6), 1):
-        rows = shots[start:start + 6]
-        sheet = Image.new("RGB", (450, len(rows) * 276), "#141922")
+            numbers = {start + 1, (start + end + 1) // 2, end}
+            for mark in beat.get("reveals", []):
+                numbers.update(frame for frame in (mark, mark + 1) if start < frame <= end)
+            number = len(shots) + 1
+            shots.append((index, number, [offset + frame for frame in sorted(numbers)]))
+    rows = []
+    for index, number, numbers in shots:
+        if selected and index not in selected:
+            continue
+        tiles = {}
+        for frame in numbers:
+            with Image.open(clip / "frames" / f"{frame:04d}.png") as image:
+                fingerprint = hashlib.sha256(image.tobytes()).digest()
+                if fingerprint not in tiles:
+                    tiles[fingerprint] = (image.resize((144, 256), Image.Resampling.LANCZOS), [])
+            tiles[fingerprint][1].append(str(frame))
+        tiles = list(tiles.values())
+        for column in range(0, len(tiles), 3):
+            rows.append((number, tiles[column:column + 3]))
+    for page, start in enumerate(range(0, len(rows), 6), 1):
+        batch = rows[start:start + 6]
+        sheet = Image.new("RGB", (450, len(batch) * 290), "#141922")
         draw = ImageDraw.Draw(sheet)
-        for row, numbers in enumerate(rows):
-            for col, number in enumerate(numbers):
-                with Image.open(clip / "frames" / f"{number:04d}.png") as frame:
-                    tile = frame.resize((144, 256), Image.Resampling.LANCZOS)
-                x, y = 3 + col * 150, row * 276
-                draw.text((x, y), f"Shot {start + row + 1} / {number}", fill="white")
-                sheet.paste(tile, (x, y + 17))
+        for row, (number, tiles) in enumerate(batch):
+            for col, (tile, frames) in enumerate(tiles):
+                x, y = 3 + col * 150, row * 290
+                draw.text((x, y), f"Shot {number}", fill="white")
+                label = ", ".join(frames)
+                draw.text((x, y + 13), label, fill="white")
+                sheet.paste(tile, (x, y + 30))
         sheet.save(destination / f"qa-{page:02d}.jpg", quality=92)
 
 
@@ -362,6 +385,12 @@ if __name__ == "__main__":
         restore(clip, Path(args[0]))
     elif command == "notes":
         review_notes(clip, Path(args[0]))
+    elif command == "sheets":
+        destination = Path(args[0])
+        destination.mkdir(parents=True, exist_ok=True)
+        manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
+        selected = {int(beat) for beat in args[1].split(",")} if len(args) > 1 else None
+        preview_sheets(clip, manifest["beats"], destination, selected)
     elif command == "review":
         review_video(clip, Path(args[0]), Path(args[1]), args[2])
     elif command == "video":

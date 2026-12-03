@@ -2,7 +2,7 @@ name: Town Story Engine — Đừng để quên Bo (6 bối cảnh)
 
 on:
   push:
-    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final]
+    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final, town-story-engine-optimize-final]
     paths:
       - 'projects/town-story-engine/**'
       - '.github/workflows/render-town-story-engine.yml'
@@ -58,7 +58,7 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo ]]; then
+          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo || $GITHUB_REF_NAME == town-story-engine-optimize ]]; then
             stage=preview
             if [[ $MODE == check ]]; then CHECK_ONLY=true; fi
             if [[ $COMMIT_MESSAGE == *'[review'* ]]; then
@@ -93,6 +93,7 @@ jobs:
             .github/workflows/render-town-story-engine.yml projects/town-story-engine/ ":!$approval"
           preview_branch=main
           if [[ $GITHUB_REF_NAME == town-story-engine-bo-final ]]; then preview_branch=town-story-engine-bo; fi
+          if [[ $GITHUB_REF_NAME == town-story-engine-optimize-final ]]; then preview_branch=town-story-engine-optimize; fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" --arg branch "$preview_branch" '
             .head_sha == $sha and .head_branch == $branch and .conclusion == "success"
             and .path == ".github/workflows/render-town-story-engine.yml"'

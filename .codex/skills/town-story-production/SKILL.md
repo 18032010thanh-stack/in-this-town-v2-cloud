@@ -1,15 +1,32 @@
 ---
 name: town-story-production
-description: Stage and produce Town Story Engine videos in Codex. Use for a new script, directing beats, Check, Blender preview, visual corrections, final or failed renders in the Town Story Engine GitHub Actions workflow.
+description: Produce Town Story Engine videos from script to verified GitHub Actions artifact.
 ---
 
-# Town Story Engine production
+# Town Story Engine
 
-Open the deployment repo `in-this-town-v2-cloud` under the workspace. Use `projects/town-story-engine/episode/` for the active episode. Supply `script.txt` and `plan.json`, and optionally the user's `voice.wav`. An absent episode folder selects the author's demo. Preserve supplied dialogue, engine, assets, staging and finishing. Run Blender only on GitHub Actions. Use Codex in this chat for creative work and visual review.
+Run `python projects/town-story-engine/production.py` from the deployment checkout for the next step.
+Once Actions starts, add `--run ID --stage STAGE --watch --dest OUTPUT`.
+The script polls every 10 minutes, prints changed counts, and stops if cancelled.
+It downloads and verifies artifacts with GitHub authentication and retries a failed attempt once with
+`--retry-failed`. If auth is only available in the GitHub connector, download using the artifact ID.
+Inspect logs only for the reported failed job.
 
-1. **Stage**. Plan at least six visually distinct locations for each new video. Count locations, not camera angles. Assign a story purpose to each location, keep continuous actions in one place, and reuse existing sets before building more. Save new sets as paired Python and JSON files in `projects/town-story-engine/setlib/` for reuse. Keep supplied dialogue word for word. For a new script, open with a visible rule and consequence in 12 words or fewer. Budget about 4.3 words per second, plant a loophole early, and end on a visual callback. For new beats, read the schema at the top of `bounce/tools/plan_story.py` and only the relevant section of `bounce/STORY_PIPELINE.md`. Start with visible action in the first second and match each beat to its line. Consult `assets/cast_lineup.jpg` or `CHARACTERS.md` only for character decisions. These paths live in `CocajolaOffical/town-story-engine` at the commit pinned by `render.sh`.
-2. **Check**. For each new beat, establish one reusable set and start/end marks. Name the action or reveal each shot must show. Keep a shot through the action and reaction. For travel, specify the destination and give the move time for anticipation, contact and settling. Run `check` from **Run workflow**, or push with `[check only]`. Read `review.md` from `town-story-engine-check` first. Treat movement and facing reports as review prompts. Inspect only relevant source or failed steps.
-3. **Review motion → Preview**. Run `review` with 1–8 windows such as `1,5@0.8,12@1.5`, or push with `[review 1,5@0.8,12@1.5]`. A number is a one-based beat. `@` starts the excerpt that many seconds into the beat. Choose the hook, difficult transitions, and any changed shot. Download `town-story-engine-review` and scrub arrival, foot contact, reactions, and the spoken cue alongside its visible action. Fix only the affected beat. Once these excerpts pass, run the full `preview` and check its shot sheets and remaining context before final. The workflow caches matching frame ranges.
-4. **Final**. After visual approval, build an approval commit from the inspected preview tree with only `projects/town-story-engine/final-approval.json` added or updated. Set `preview_sha` and numeric `preview_run`. If `town-story-engine-final` has diverged, use its current tip as an additional parent so the branch advances and keeps its frame cache. Push to start final. Download `town-story-engine-final`, verify the MP4 and share the file and run.
+1. **Prepare** — Use `projects/town-story-engine/episode/` for script, plan and supplied audio/timing.
+   Preserve narration. For a new script, hook with a visible rule and consequence.
+2. **Build** — Use at least six distinct locations. Reuse sets, marks, cast, animation and shot choices.
+   Add missing reusable sets to `projects/town-story-engine/setlib/`. Map each line to action,
+   reaction and framing. Keep continuous action in one place. Read only the needed schema in
+   `bounce/tools/plan_story.py` from the engine pinned by `render.sh`.
+3. **Validate & Preview** — Run Actions Check. Fix validator failures. Run Blender exclusively
+   in GitHub Actions. Use targeted motion review (one-based beats, e.g. `1,5@0.8`) before the full
+   preview. On `town-story-engine-optimize`, use workflow dispatch for Check, review or preview.
+4. **Visual QA & Fix** — Inspect the sheets and scrub the preview around actions. Check foot contact,
+   eyelines, movement and effects against dialogue. Open original frames for details and recheck changed
+   beats at both boundaries. For unpacked frames, `qa.py sheets CLIP OUTPUT 1,5` focuses those beats.
+5. **Final & Export** — After visual approval, add only `projects/town-story-engine/final-approval.json`
+   with `preview_sha` and numeric `preview_run` to the approved tree. Push the paired final branch.
+   Keep its tip as an additional parent if needed for fast-forward. Reuse cached ranges and approved
+   input. Download and verify the final MP4.
 
-For an engine or runtime issue, read the failing step and the specific source it calls. Keep the V2 and other engines out of this workflow.
+Keep the upstream engine checkout and the independent V2 project separate.
