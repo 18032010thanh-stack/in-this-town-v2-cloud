@@ -2,22 +2,22 @@
  "cast": {
   "bo": "jax",
   "linh": "nora",
-  "ban": "ben",
-  "truong": "mayor"
+  "truong": "mayor",
+  "co": "grandma"
  },
  "belly": false,
  "beats": [
   {
-   "text": "In this town an apology only works when the person you hurt says your name back. If they stay quiet, the street starts swallowing you. This boy is already in the ground.",
+   "text": "In this town a line is a promise. You stand in it until someone says your name. Step out, and the town forgets that you were ever there. This boy is about to step out.",
    "set": "school_front",
    "place": {
     "bo": [
-     3,
+     -3,
      0,
      0
     ],
-    "ban": [
-     -3,
+    "linh": [
+     3,
      0,
      0
     ],
@@ -25,20 +25,30 @@
      9,
      0,
      0
+    ],
+    "co": [
+     -9,
+     0,
+     0
     ]
    },
    "do": [
     {
-     "who": "ban",
-     "do": "sink",
+     "who": "bo",
+     "do": "jump",
      "at": "w0",
-     "to": 3.1,
-     "dur": 1.2
+     "dy": 3,
+     "height": 1.4
+    },
+    {
+     "who": "linh",
+     "do": "look",
+     "at": "w14"
     },
     {
      "who": "truong",
      "do": "walk",
-     "at": "w18",
+     "at": "w20",
      "to": [
       9,
       1.5
@@ -62,8 +72,8 @@
      "amount": 0.12
     },
     {
-     "at": "w5",
-     "on": "ban",
+     "at": "w6",
+     "on": "linh",
      "size": "wide",
      "height": "chest",
      "az": 7,
@@ -73,7 +83,7 @@
      "amount": 0.12
     },
     {
-     "at": "w11",
+     "at": "w12",
      "on": "truong",
      "size": "wide",
      "height": "chest",
@@ -84,8 +94,8 @@
      "amount": 0.12
     },
     {
-     "at": "w16",
-     "on": "bo",
+     "at": "w18",
+     "on": "co",
      "size": "wide",
      "height": "chest",
      "az": 10,
@@ -95,8 +105,8 @@
      "amount": 0.12
     },
     {
-     "at": "w21",
-     "on": "ban",
+     "at": "w23",
+     "on": "bo",
      "size": "wide",
      "height": "chest",
      "az": -10,
@@ -106,8 +116,8 @@
      "amount": 0.12
     },
     {
-     "at": "w27",
-     "on": "truong",
+     "at": "w29",
+     "on": "linh",
      "size": "wide",
      "height": "chest",
      "az": 0,
@@ -119,16 +129,21 @@
    ]
   },
   {
-   "text": "I am Ben. I pushed him and I said sorry. He said nothing. The road came up over my ankles.",
+   "text": "I am Bo. I am last in line. The queue runs all the way to the far corner, and I am holding the end of it.",
    "set": "school_front",
    "place": {
     "bo": [
+     -3,
+     0,
+     0
+    ],
+    "linh": [
      3,
      0,
      0
     ],
-    "ban": [
-     -3,
+    "co": [
+     -9,
      0,
      0
     ],
@@ -140,18 +155,18 @@
    },
    "do": [
     {
-     "who": "bo",
+     "who": "co",
      "do": "walk",
-     "at": "w4",
+     "at": "w8",
      "to": [
-      3,
+      -9,
       1.5
      ]
     },
     {
-     "who": "ban",
+     "who": "bo",
      "do": "nod",
-     "at": "w10"
+     "at": "w20"
     }
    ],
    "life": [
@@ -172,7 +187,7 @@
     },
     {
      "at": "w5",
-     "on": "ban",
+     "on": "linh",
      "size": "wide",
      "height": "chest",
      "az": 7,
@@ -182,8 +197,8 @@
      "amount": 0.12
     },
     {
-     "at": "w10",
-     "on": "truong",
+     "at": "w11",
+     "on": "co",
      "size": "wide",
      "height": "chest",
      "az": -7,
@@ -193,11 +208,22 @@
      "amount": 0.12
     },
     {
-     "at": "w15",
-     "on": "bo",
+     "at": "w16",
+     "on": "truong",
      "size": "wide",
      "height": "chest",
      "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w22",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": -10,
      "world_az": true,
      "follow": true,
      "move": "push",
@@ -206,36 +232,34 @@
    ]
   },
   {
-   "text": "I said it again, louder. He looked at me, then he turned and walked away. The street took me to the waist.",
+   "text": "The girl in front of me turned around and left the line. She did not look back. Her face went pale, and then the street was empty where she had stood.",
    "set": "school_front",
    "place": {
     "bo": [
-     -9,
-     1.5,
+     -3,
+     0,
      0
     ],
-    "ban": [
-     -3,
+    "linh": [
+     3,
      0,
      0
     ]
    },
    "do": [
     {
-     "who": "bo",
+     "who": "linh",
      "do": "walk",
-     "at": "w2",
+     "at": "w4",
      "to": [
-      -9,
+      3,
       1.5
      ]
     },
     {
-     "who": "ban",
-     "do": "sink",
-     "at": "w14",
-     "to": 3.8,
-     "dur": 1.5
+     "who": "linh",
+     "do": "hide",
+     "at": "w22"
     }
    ],
    "life": [
@@ -255,8 +279,112 @@
      "amount": 0.12
     },
     {
+     "at": "w5",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w16",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w21",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w26",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "The line moved up. Nobody filled the gap she left. The rule says a line only counts while nobody leaves it. So the rest of us waited.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -3,
+     0,
+     0
+    ],
+    "co": [
+     -9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
      "at": "w6",
-     "on": "ban",
+     "to": [
+      -3,
+      1.5
+     ]
+    },
+    {
+     "who": "co",
+     "do": "shock",
+     "at": "w18"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "co",
      "size": "medium",
      "height": "chest",
      "az": 7,
@@ -277,11 +405,22 @@
      "amount": 0.12
     },
     {
-     "at": "w17",
-     "on": "ban",
+     "at": "w16",
+     "on": "co",
      "size": "medium",
      "height": "chest",
      "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w22",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
      "world_az": true,
      "follow": true,
      "move": "push",
@@ -290,12 +429,102 @@
    ]
   },
   {
-   "text": "The mayor came out of the building and watched. He said the rule is the rule. Then he said nothing at all.",
+   "text": "My mother came to the corner and called my name. I did not move. Not because I am good. Because I saw what the street did.",
    "set": "school_front",
    "place": {
-    "ban": [
+    "bo": [
      -3,
-     0,
+     1.5,
+     0
+    ],
+    "co": [
+     -9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "co",
+     "do": "wave",
+     "at": "w6",
+     "side": "r"
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w16"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "co",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w16",
+     "on": "co",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w21",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "Then the mayor walked to the front and said the line was closed. Everyone inside would get a name. The end of the line would not.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -3,
+     1.5,
      0
     ],
     "truong": [
@@ -317,178 +546,11 @@
     {
      "who": "truong",
      "do": "point",
-     "at": "w16",
-     "xy": [
-      -3,
-      0
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w11",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w16",
-     "on": "truong",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "My mother ran across the road and said sorry for me. That is not the rule. The street took her one step behind me.",
-   "set": "school_front",
-   "place": {
-    "ban": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "run",
-     "at": "w2",
-     "to": [
-      3,
-      1.5
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "sink",
-     "at": "w16",
-     "to": 3.4,
-     "dur": 1.4
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
      "at": "w18",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "So I stopped saying sorry. I said the true thing out loud. I said I pushed him because I wanted to, and I was glad.",
-   "set": "school_front",
-   "place": {
-    "bo": [
-     -9,
-     1.5,
-     0
-    ],
-    "ban": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w12"
-    },
-    {
-     "who": "ban",
-     "do": "shock",
-     "at": "w20"
+     "xy": [
+      9,
+      3
+     ]
     }
    ],
    "life": [
@@ -509,7 +571,256 @@
     },
     {
      "at": "w5",
-     "on": "ban",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w16",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w21",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "I was the end of the line. I asked him to say my name anyway. He said the rule does not work like that. Then he walked inside.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -3,
+     1.5,
+     0
+    ],
+    "truong": [
+     9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "truong",
+     "do": "walk",
+     "at": "w20",
+     "to": [
+      9,
+      1.5
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w6",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w11",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w17",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w22",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "So I stood there until the sun went down and the line came apart. Nobody said my name. I am still standing here.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -3,
+     1.5,
+     0
+    ],
+    "co": [
+     -9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "co",
+     "do": "walk",
+     "at": "w8",
+     "to": [
+      -9,
+      1.5
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w6",
+     "on": "co",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w17",
+     "on": "co",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "In this town the line is not about who is first. It is about who is allowed to be last.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -3,
+     1.5,
+     0
+    ],
+    "co": [
+     -9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "co",
+     "do": "nod",
+     "at": "w12"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "co",
      "size": "medium",
      "height": "chest",
      "az": 7,
@@ -531,278 +842,7 @@
     },
     {
      "at": "w15",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w20",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "He turned around and said my name. The street let me go, a little at a time. It did not let my mother go.",
-   "set": "school_front",
-   "place": {
-    "ban": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     1.5,
-     0
-    ],
-    "bo": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "ban",
-     "do": "pop",
-     "at": "w6"
-    },
-    {
-     "who": "linh",
-     "do": "sink",
-     "at": "w14",
-     "to": 4.6,
-     "dur": 1.5
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "ban",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": "ban",
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "He said my name so that I would live. He never said that he forgave me. So we all walk out of here still wet to the knees.",
-   "set": "school_front",
-   "place": {
-    "ban": [
-     -3,
-     0,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ],
-    "bo": [
-     -9,
-     1.5,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w10",
-     "to": [
-      -9,
-      1.5
-     ]
-    },
-    {
-     "who": "ban",
-     "do": "walk",
-     "at": "w14",
-     "to": [
-      -3,
-      1.5
-     ]
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "ban",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w11",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w17",
-     "on": "ban",
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w22",
-     "on": "linh",
-     "size": "wide",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "In this town sorry is free. The name is the only thing that costs anything, and it costs everything.",
-   "set": "school_front",
-   "place": {
-    "ban": [
-     -3,
-     1.5,
-     0
-    ],
-    "linh": [
-     3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "nod",
-     "at": "w8"
-    }
-   ],
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w5",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w10",
-     "on": "ban",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w14",
-     "on": "linh",
+     "on": "co",
      "size": "medium",
      "height": "chest",
      "az": 10,
