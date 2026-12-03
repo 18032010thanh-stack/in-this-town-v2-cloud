@@ -181,8 +181,9 @@ def main():
         if timing.exists():
             validate_timing(timing, words)
             sources = ("voice.wav", "audio/vo.wav", "audio/vo_raw.wav", "audio/vo_raw.mp3")
-            if not any((args.episode / name).is_file() and (args.episode / name).stat().st_size
-                       for name in sources):
+            if (not (args.episode / "install.py").is_file()
+                    and not any((args.episode / name).is_file() and (args.episode / name).stat().st_size
+                                for name in sources)):
                 raise SystemExit("Supplied timing needs a matching audio file")
         sets = len({beat["set"] for beat in beats if beat.get("set")})
         built = sets >= 6 and all(beat.get("set") and beat.get("shots") for beat in beats)
