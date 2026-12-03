@@ -2,28 +2,22 @@
  "cast": {
   "bo": "jax",
   "linh": "nora",
-  "mao": "mia",
-  "phu": "ben",
+  "ban": "ben",
   "truong": "mayor"
  },
  "belly": false,
  "beats": [
   {
-   "text": "In this town, when the bell rings, everyone must call out the name of one person they will save. Anyone nobody calls turns to stone, right where they stand.",
-   "set": "school_hall",
+   "text": "In this town an apology only works when the person you hurt says your name back. If they stay quiet, the street starts swallowing you. This boy is already in the ground.",
+   "set": "school_front",
    "place": {
     "bo": [
-     -9,
-     -2,
-     0
-    ],
-    "mao": [
-     -3,
+     3,
      0,
      0
     ],
-    "phu": [
-     3,
+    "ban": [
+     -3,
      0,
      0
     ],
@@ -35,125 +29,20 @@
    },
    "do": [
     {
-     "who": "bo",
-     "do": "run",
+     "who": "ban",
+     "do": "sink",
      "at": "w0",
-     "to": [
-      -9,
-      1.5
-     ]
+     "to": 3.1,
+     "dur": 1.2
     },
     {
-     "who": "mao",
-     "do": "shock",
-     "at": "w8"
-    }
-   ],
-   "stone": {
-    "mao": [
-     "w10",
-     null
-    ],
-    "phu": [
-     0,
-     null
-    ],
-    "truong": [
-     0,
-     null
-    ]
-   },
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "mao",
-     "size": "wide",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "phu",
-     "size": "wide",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w17",
-     "on": "truong",
-     "size": "wide",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w23",
-     "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "I am Bo. The bell rang. Huy called Mia. Mia called Ben. The mayor called the mayor. Nobody called me. I took a step forward, and my foot would not lift.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     1.5,
-     0
-    ],
-    "phu": [
-     3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "phu",
+     "who": "truong",
      "do": "walk",
-     "at": "w6",
+     "at": "w18",
      "to": [
-      3,
+      9,
       1.5
      ]
-    },
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w30"
     }
    ],
    "life": [
@@ -164,7 +53,7 @@
     {
      "at": "w0",
      "on": "bo",
-     "size": "medium",
+     "size": "wide",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -174,8 +63,8 @@
     },
     {
      "at": "w5",
-     "on": "phu",
-     "size": "medium",
+     "on": "ban",
+     "size": "wide",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -184,9 +73,9 @@
      "amount": 0.12
     },
     {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
+     "at": "w11",
+     "on": "truong",
+     "size": "wide",
      "height": "chest",
      "az": -7,
      "world_az": true,
@@ -196,8 +85,8 @@
     },
     {
      "at": "w16",
-     "on": "phu",
-     "size": "medium",
+     "on": "bo",
+     "size": "wide",
      "height": "chest",
      "az": 10,
      "world_az": true,
@@ -207,8 +96,8 @@
     },
     {
      "at": "w21",
-     "on": "bo",
-     "size": "medium",
+     "on": "ban",
+     "size": "wide",
      "height": "chest",
      "az": -10,
      "world_az": true,
@@ -217,9 +106,9 @@
      "amount": 0.12
     },
     {
-     "at": "w26",
-     "on": "phu",
-     "size": "medium",
+     "at": "w27",
+     "on": "truong",
+     "size": "wide",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -230,34 +119,39 @@
    ]
   },
   {
-   "text": "My teacher walked past me with his list. He read every name twice. He looked at me and said my name was not there. Then he walked away.",
-   "set": "school_hall",
+   "text": "I am Ben. I pushed him and I said sorry. He said nothing. The road came up over my ankles.",
+   "set": "school_front",
    "place": {
     "bo": [
-     -9,
-     1.5,
+     3,
+     0,
+     0
+    ],
+    "ban": [
+     -3,
+     0,
      0
     ],
     "truong": [
      9,
-     0,
+     1.5,
      0
     ]
    },
    "do": [
     {
-     "who": "truong",
+     "who": "bo",
      "do": "walk",
      "at": "w4",
      "to": [
-      9,
+      3,
       1.5
      ]
     },
     {
-     "who": "truong",
-     "do": "look",
-     "at": "w18"
+     "who": "ban",
+     "do": "nod",
+     "at": "w10"
     }
    ],
    "life": [
@@ -268,7 +162,7 @@
     {
      "at": "w0",
      "on": "bo",
-     "size": "medium",
+     "size": "wide",
      "height": "chest",
      "az": 0,
      "world_az": true,
@@ -277,9 +171,9 @@
      "amount": 0.12
     },
     {
-     "at": "w6",
-     "on": "truong",
-     "size": "medium",
+     "at": "w5",
+     "on": "ban",
+     "size": "wide",
      "height": "chest",
      "az": 7,
      "world_az": true,
@@ -288,9 +182,9 @@
      "amount": 0.12
     },
     {
-     "at": "w11",
-     "on": "bo",
-     "size": "medium",
+     "at": "w10",
+     "on": "truong",
+     "size": "wide",
      "height": "chest",
      "az": -7,
      "world_az": true,
@@ -299,22 +193,11 @@
      "amount": 0.12
     },
     {
-     "at": "w17",
-     "on": "truong",
-     "size": "medium",
+     "at": "w15",
+     "on": "bo",
+     "size": "wide",
      "height": "chest",
      "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w22",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
      "world_az": true,
      "follow": true,
      "move": "push",
@@ -323,112 +206,16 @@
    ]
   },
   {
-   "text": "Across the hall a girl stood alone. Nobody had called her either. Her legs were grey to the knees. She waved at me. Her mouth moved, but nothing came out.",
-   "set": "school_hall",
+   "text": "I said it again, louder. He looked at me, then he turned and walked away. The street took me to the waist.",
+   "set": "school_front",
    "place": {
     "bo": [
      -9,
      1.5,
      0
     ],
-    "linh": [
-     3,
-     0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "wave",
-     "at": "w16",
-     "side": "r"
-    },
-    {
-     "who": "linh",
-     "do": "shock",
-     "at": "w26"
-    }
-   ],
-   "stone": {
-    "linh": [
-     "w28",
-     null
-    ]
-   },
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w24",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "I ran to her. The rule says you may call one name. It does not say the name has to be on the list. It does not say the name has to be yours.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     0,
-     0
-    ],
-    "linh": [
-     3,
+    "ban": [
+     -3,
      0,
      0
     ]
@@ -436,12 +223,19 @@
    "do": [
     {
      "who": "bo",
-     "do": "run",
-     "at": "w0",
+     "do": "walk",
+     "at": "w2",
      "to": [
       -9,
       1.5
      ]
+    },
+    {
+     "who": "ban",
+     "do": "sink",
+     "at": "w14",
+     "to": 3.8,
+     "dur": 1.5
     }
    ],
    "life": [
@@ -462,7 +256,7 @@
     },
     {
      "at": "w6",
-     "on": "linh",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 7,
@@ -484,32 +278,10 @@
     },
     {
      "at": "w17",
-     "on": "linh",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w23",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w28",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
      "world_az": true,
      "follow": true,
      "move": "push",
@@ -518,101 +290,17 @@
    ]
   },
   {
-   "text": "So I said her name out loud. The whole hall turned to look. The grey left her legs. Then the grey came up mine.",
-   "set": "school_hall",
+   "text": "The mayor came out of the building and watched. He said the rule is the rule. Then he said nothing at all.",
+   "set": "school_front",
    "place": {
-    "bo": [
-     -9,
-     1.5,
-     0
-    ],
-    "linh": [
-     3,
+    "ban": [
+     -3,
      0,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "linh",
-     "do": "nod",
-     "at": "w8"
-    },
-    {
-     "who": "bo",
-     "do": "shock",
-     "at": "w18"
-    }
-   ],
-   "stone": {
-    "bo": [
-     "w22",
-     null
-    ]
-   },
-   "life": [
-    0,
-    0
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    },
-    {
-     "at": "w18",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 10,
-     "world_az": true,
-     "follow": true,
-     "move": "push",
-     "amount": 0.12
-    }
-   ]
-  },
-  {
-   "text": "The mayor walked over and called my name. Too late. My arms were stone. My chest was stone. I could still see all of them.",
-   "set": "school_hall",
-   "place": {
-    "bo": [
-     -9,
-     1.5,
      0
     ],
     "truong": [
-     3,
-     0,
+     9,
+     1.5,
      0
     ]
    },
@@ -622,16 +310,16 @@
      "do": "walk",
      "at": "w2",
      "to": [
-      3,
+      9,
       1.5
      ]
     },
     {
      "who": "truong",
      "do": "point",
-     "at": "w10",
+     "at": "w16",
      "xy": [
-      -9,
+      -3,
       0
      ]
     }
@@ -643,7 +331,7 @@
    "shots": [
     {
      "at": "w0",
-     "on": "bo",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 0,
@@ -655,6 +343,173 @@
     {
      "at": "w5",
      "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w11",
+     "on": "ban",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w16",
+     "on": "truong",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "My mother ran across the road and said sorry for me. That is not the rule. The street took her one step behind me.",
+   "set": "school_front",
+   "place": {
+    "ban": [
+     -3,
+     0,
+     0
+    ],
+    "linh": [
+     3,
+     0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "linh",
+     "do": "run",
+     "at": "w2",
+     "to": [
+      3,
+      1.5
+     ]
+    },
+    {
+     "who": "linh",
+     "do": "sink",
+     "at": "w16",
+     "to": 3.4,
+     "dur": 1.4
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "ban",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w6",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w12",
+     "on": "ban",
+     "size": "medium",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w18",
+     "on": "linh",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "So I stopped saying sorry. I said the true thing out loud. I said I pushed him because I wanted to, and I was glad.",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -9,
+     1.5,
+     0
+    ],
+    "ban": [
+     -3,
+     0,
+     0
+    ],
+    "linh": [
+     3,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w12"
+    },
+    {
+     "who": "ban",
+     "do": "shock",
+     "at": "w20"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w5",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 7,
@@ -676,7 +531,7 @@
     },
     {
      "at": "w15",
-     "on": "truong",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 10,
@@ -699,30 +554,124 @@
    ]
   },
   {
-   "text": "The bell rang again. Everyone called a name. This time everyone called mine. But stone does not walk back to the line.",
-   "set": "school_hall",
+   "text": "He turned around and said my name. The street let me go, a little at a time. It did not let my mother go.",
+   "set": "school_front",
    "place": {
-    "bo": [
-     -9,
-     1.5,
-     0
-    ],
-    "linh": [
+    "ban": [
      -3,
      0,
      0
     ],
-    "phu": [
+    "linh": [
      3,
+     1.5,
+     0
+    ],
+    "bo": [
+     -9,
      1.5,
      0
     ]
    },
    "do": [
     {
+     "who": "ban",
+     "do": "pop",
+     "at": "w6"
+    },
+    {
      "who": "linh",
-     "do": "walk",
+     "do": "sink",
+     "at": "w14",
+     "to": 4.6,
+     "dur": 1.5
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "ban",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
      "at": "w6",
+     "on": "linh",
+     "size": "wide",
+     "height": "chest",
+     "az": 7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": -7,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w18",
+     "on": "ban",
+     "size": "wide",
+     "height": "chest",
+     "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    }
+   ]
+  },
+  {
+   "text": "He said my name so that I would live. He never said that he forgave me. So we all walk out of here still wet to the knees.",
+   "set": "school_front",
+   "place": {
+    "ban": [
+     -3,
+     0,
+     0
+    ],
+    "linh": [
+     3,
+     0,
+     0
+    ],
+    "bo": [
+     -9,
+     1.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
+     "at": "w10",
+     "to": [
+      -9,
+      1.5
+     ]
+    },
+    {
+     "who": "ban",
+     "do": "walk",
+     "at": "w14",
      "to": [
       -3,
       1.5
@@ -736,7 +685,7 @@
    "shots": [
     {
      "at": "w0",
-     "on": "bo",
+     "on": "ban",
      "size": "wide",
      "height": "chest",
      "az": 0,
@@ -758,7 +707,7 @@
     },
     {
      "at": "w11",
-     "on": "phu",
+     "on": "bo",
      "size": "wide",
      "height": "chest",
      "az": -7,
@@ -769,10 +718,21 @@
     },
     {
      "at": "w17",
-     "on": "bo",
+     "on": "ban",
      "size": "wide",
      "height": "chest",
      "az": 10,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w22",
+     "on": "linh",
+     "size": "wide",
+     "height": "chest",
+     "az": -10,
      "world_az": true,
      "follow": true,
      "move": "push",
@@ -781,17 +741,17 @@
    ]
   },
   {
-   "text": "Now they call the name before the bell, not after. I am still standing here, and I am still listening.",
-   "set": "school_hall",
+   "text": "In this town sorry is free. The name is the only thing that costs anything, and it costs everything.",
+   "set": "school_front",
    "place": {
-    "bo": [
-     -9,
+    "ban": [
+     -3,
      1.5,
      0
     ],
     "linh": [
-     -3,
-     1.5,
+     3,
+     0,
      0
     ]
    },
@@ -799,7 +759,7 @@
     {
      "who": "linh",
      "do": "nod",
-     "at": "w10"
+     "at": "w8"
     }
    ],
    "life": [
@@ -809,7 +769,7 @@
    "shots": [
     {
      "at": "w0",
-     "on": "bo",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": 0,
@@ -831,7 +791,7 @@
     },
     {
      "at": "w10",
-     "on": "bo",
+     "on": "ban",
      "size": "medium",
      "height": "chest",
      "az": -7,
@@ -841,7 +801,7 @@
      "amount": 0.12
     },
     {
-     "at": "w15",
+     "at": "w14",
      "on": "linh",
      "size": "medium",
      "height": "chest",
