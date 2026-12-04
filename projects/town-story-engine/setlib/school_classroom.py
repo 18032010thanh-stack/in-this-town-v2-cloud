@@ -5,6 +5,8 @@ from sets_school import area_light, checker_mat, posters
 
 
 def build(rng, lk):
+    lights = lk.get("lights", 1.0)
+    daylight = 0.2 if lk.get("night") or lk.get("name") == "night" else 1.0
     floor = checker_mat("class_floor", "#eae2cf", "#b5d5d1", 3.0)
     plane("classroom_floor", -48, -45, 48, 45, 0, floor)
     cream = mat("classroom_cream", "#f6efe0", 0.75)
@@ -13,7 +15,7 @@ def build(rng, lk):
     wood = mat("classroom_wood", "#b9773f", 0.55)
     slate = mat("classroom_board", "#235645", 0.75)
     steel = mat("classroom_steel", "#718399", 0.38)
-    glass = emit_mat("classroom_window", "#bfebff", 1.4)
+    glass = emit_mat("classroom_window", "#bfebff", 1.4 * daylight)
     colors = [mat("classroom_poster_" + color, color, 0.65)
               for color in ("#ffc93c", "#ff6f3c", "#2ec4ff", "#7b5cff")]
 
@@ -51,11 +53,11 @@ def build(rng, lk):
     desks.build()
     ceiling = Batch("classroom_ceiling")
     plaster = mat("classroom_ceiling", "#f4f4f6", 0.8)
-    panel = emit_mat("classroom_ceiling_panel", "#fffaf0", 2.6)
+    panel = emit_mat("classroom_ceiling_panel", "#fffaf0", 2.6 * lights)
     ceiling.box((0, 0, 12.2), (76, 76, 0.4), plaster)
     for x in (-12, 0, 12):
         for y in (-7, 3):
             ceiling.box((x, y, 11.95), (5.8, 1.95, 0.12), panel)
     cutaway(ceiling.build(shadows=False), (0, 0, 12), (0, 0, -1))
     for x in (-12, 0, 12):
-        area_light((x, 0.5, 11.6), (7, 3), 760 * lk.get("lights", 1.0))
+        area_light((x, 0.5, 11.6), (7, 3), 760 * lights)

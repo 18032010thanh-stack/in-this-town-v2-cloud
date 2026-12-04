@@ -141,7 +141,9 @@ jobs:
         run: |
           clip="$RUNNER_TEMP/town-story-engine/bounce/clips/production"
           if [[ "$STAGE" == final ]]; then
-            python3 projects/town-story-engine/qa.py validate-prepared "$clip"
+            validation=()
+            if [[ -d projects/town-story-engine/episode ]]; then validation=(production); fi
+            python3 projects/town-story-engine/qa.py validate-prepared "$clip" "${validation[@]}"
           fi
           python3 projects/town-story-engine/qa.py matrix \
             "$clip" "$STAGE" \

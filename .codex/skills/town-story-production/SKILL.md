@@ -16,22 +16,34 @@ Inspect logs only for the reported failed job.
    Preserve supplied dialogue exactly. For a narrated script, state the rule and consequence in
    the first 12 words, budget roughly 4.3 words per second, plant the loophole early and end on a
    visual callback. Show action in the first second.
-2. **Build** — Use at least six distinct locations. Reuse sets, marks, cast, animation and shot choices.
-   Add missing reusable sets to `projects/town-story-engine/setlib/`. Map each line to action,
-   reaction and framing. Give each location a story purpose. State what each shot reveals and
-   hold through action and reaction. Mark movement starts, destinations, contact and settling.
+2. **Build** — Use at least nine distinct locations. Reuse sets, marks, cast and animation.
+   If needed, add up to three reusable sets to `projects/town-story-engine/setlib/`.
+   Camera and lighting variations do not count as locations. Give each location a story purpose.
+   Map each line to a visible action and reaction. Use a group angle for geography, follow or
+   push to reveal information, and hold the framing for a before/after reveal. Cut for new information.
+   Mark movement starts, destinations, contact and settling. Name who leads, who reacts and who
+   they look at. Stagger reactions and use subtle moving holds unless the story calls for stillness
+   or synchrony. Give background actors only activity that belongs to the location.
+   Pick existing Blender looks for normal life, escalation and payoff. Record meaningful
+   look changes in the beat plan and check the set responds. Change looks at a story cut or visible
+   source change. Motivate the key with the set's sun, window or fixture. Use existing fill first
+   and add rim only if a silhouette needs separation against a darker background.
    Preserve authored faces, hair and role-specific outfits unless explicitly asked to change them.
    Keep continuous action in one place. Read only the needed schema in
    `bounce/tools/plan_story.py` from the engine pinned by `render.sh`.
 3. **Validate & Preview** — Validate script, plan, audio and timing. Run Actions Check and read
    its `review.md` first. Resolve errors and use facing and movement warnings as review prompts.
-   Run Blender exclusively
-   in GitHub Actions. Use targeted motion review (one-based beats, e.g. `1,5@0.8`) before the full
-   preview. On `town-story-engine-optimize`, use workflow dispatch for Check, review or preview.
-4. **Visual QA & Fix** — Inspect the sheets and scrub the preview around actions. Check foot contact,
-   eyelines of every visible story actor, anticipation, movement, settling and spoken or written cues.
-   Open original frames for details and recheck changed
-   beats at both boundaries. For unpacked frames, `qa.py sheets CLIP OUTPUT 1,5` focuses those beats.
+   Run Blender only on GitHub Actions. Review targeted motion before the full preview
+   (one-based beats, e.g. `1,5@0.8`). On `town-story-engine-optimize`, use workflow dispatch.
+4. **Visual QA & Fix** — Scrub key actions and check foot contact, eyelines and motion. Inspect
+   the rule, consequence and solution with sound muted and text hidden. Fix any unclear link.
+   Use short dialogue-free captions in a safe lower area. Show payoff text at or after the reveal.
+   Check the graded hook, darkest planned beat and payoff at phone size. If a face or silhouette
+   merges into the background, check it in grayscale. Improve framing or separation before adding light.
+   Read `audio-qa.json` from the preview and listen to key cues at a fixed volume. Rebalance music
+   and SFX if cues vanish or peaks dominate. Use reference loudness figures as guidance.
+   Open original frames as needed and recheck changed beats at both boundaries.
+   For unpacked frames, `qa.py sheets CLIP OUTPUT 1,5` focuses those beats.
 5. **Final & Export** — After visual approval, add only `projects/town-story-engine/final-approval.json`
    with `preview_sha` and numeric `preview_run` to the approved tree. Push the paired final branch.
    Keep its tip as an additional parent if needed for fast-forward. Reuse cached ranges and approved

@@ -1,0 +1,9 @@
+{
+  "use": "Outdoor covered walkway between school buildings",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": ["amb_park", 32],
+  "stage": [-22, -3, 22, 4],
+  "lanes": [[-20, 1, 20, 1]],
+  "spots": []
+}

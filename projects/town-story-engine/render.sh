@@ -72,7 +72,9 @@ case "$1" in
         setup
         python make_video.py new production
         episode="$project_dir/episode"
+        validation=()
         if [[ -d $episode ]]; then
+            validation=(production)
             target=89
             cp "$episode"/{script.txt,plan.json} "$clip/"
             if [[ -f $episode/voice.wav ]]; then cp "$episode/voice.wav" "$clip/audio/vo_raw.wav"; fi
@@ -80,7 +82,7 @@ case "$1" in
             target=15
             cp examples/demo/{script.txt,plan.json} "$clip/"
         fi
-        python "$project_dir/qa.py" validate "$clip"
+        python "$project_dir/qa.py" validate "$clip" "${validation[@]}"
         if [[ -f $episode/install.py ]]; then
             python "$episode/install.py" --timings "$clip"
         elif [[ -f $episode/timings.json ]]; then
