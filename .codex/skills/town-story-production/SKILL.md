@@ -13,9 +13,9 @@ It downloads and verifies artifacts with GitHub authentication and retries a fai
 Inspect logs only for the reported failed job.
 
 1. **Prepare** — Use `projects/town-story-engine/episode/` for script, plan and supplied audio/timing.
-   Preserve supplied dialogue exactly. For a narrated script, state the rule and consequence in
-   the first 12 words, budget roughly 4.3 words per second, plant the loophole early and end on a
-   visual callback. Show action in the first second.
+   Preserve supplied dialogue exactly. Open with the rule and consequence, plant the loophole
+   early and end on a visual callback. Use 12 opening words and 4.3 words per second as planning
+   guides for narration. Show action in the first second.
 2. **Build** — Use at least nine distinct locations. Reuse sets, marks, cast and animation.
    If needed, add up to three reusable sets to `projects/town-story-engine/setlib/`.
    Camera and lighting variations do not count as locations. Give each location a story purpose.
