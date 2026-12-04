@@ -1,8 +1,8 @@
-name: Town Story Engine — Lighting QA
+name: Town Story Engine — Camera Pilot
 
 on:
   push:
-    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final, town-story-engine-optimize-final, town-story-engine-lighting-check]
+    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final, town-story-engine-optimize-final, town-story-engine-camera-pilot]
     paths:
       - 'projects/town-story-engine/**'
       - '.github/workflows/render-town-story-engine.yml'
@@ -58,7 +58,7 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo || $GITHUB_REF_NAME == town-story-engine-optimize || $GITHUB_REF_NAME == town-story-engine-lighting-check ]]; then
+          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo || $GITHUB_REF_NAME == town-story-engine-optimize || $GITHUB_REF_NAME == town-story-engine-camera-pilot ]]; then
             stage=preview
             if [[ $MODE == check ]]; then CHECK_ONLY=true; fi
             if [[ $COMMIT_MESSAGE == *'[review'* ]]; then

@@ -221,7 +221,7 @@ def review_ranges(manifest, selection):
         if start >= beat["frames"] / fps:
             raise SystemExit(f"Review window starts after beat {number}")
         first = math.floor(start * fps) + 1
-        last = min(first + 2 * fps - 1, beat["frames"])
+        last = min(first + 2 * fps - 1, beat["frames"], 10 * fps - beat["offset"])
         ranges.append((beat, first, last))
     if len({(beat["index"], first) for beat, first, _ in ranges}) != len(ranges):
         raise SystemExit("Review windows must start at different frames")

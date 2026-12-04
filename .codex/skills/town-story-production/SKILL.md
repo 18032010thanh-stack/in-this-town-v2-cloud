@@ -13,14 +13,21 @@ It downloads and verifies artifacts with GitHub authentication and retries a fai
 Inspect logs only for the reported failed job.
 
 1. **Prepare** — Use `projects/town-story-engine/episode/` for script, plan and supplied audio/timing.
-   Preserve supplied dialogue exactly. For a narrated script, state the rule and consequence in
-   the first 12 words, budget roughly 4.3 words per second, plant the loophole early and end on a
-   visual callback. Show action in the first second.
+   Preserve supplied dialogue exactly. Open with the rule and consequence, plant the loophole
+   early and end on a visual callback. Use 12 opening words and 4.3 words per second as planning
+   guides for narration. Show action in the first second.
 2. **Build** — Use at least nine distinct locations. Reuse sets, marks, cast and animation.
    If needed, add up to three reusable sets to `projects/town-story-engine/setlib/`.
    Camera and lighting variations do not count as locations. Give each location a story purpose.
-   Map each line to a visible action and reaction. Use a group angle for geography, follow or
-   push to reveal information, and hold the framing for a before/after reveal. Cut for new information.
+   Map each line to a visible action and reaction. Start from a raised Player Camera: a readable
+   subject, nearby people and the place in one wide or medium frame. Then choose by purpose:
+   `follow` tracks travel (put the moving actor first in `on`); `push` stresses a decision or reaction;
+   `pull` reveals surroundings or isolation; `orbit` reveals spacing or sides of a group.
+   Use a high/top angle for blocking, a low angle for scale and a closer angle for a key reaction.
+   Use `hold` for a readable before/after reveal or a deliberate pause. Cut when the shot adds
+   information, keeping screen direction and clear sightlines. Use the engine's motion and lens
+   defaults. Check the plan schema before exposing an engine-only option; connect it only for a
+   shot that needs it.
    Mark movement starts, destinations, contact and settling. Name who leads, who reacts and who
    they look at. Stagger reactions and use subtle moving holds unless the story calls for stillness
    or synchrony. Give background actors only activity that belongs to the location.
@@ -33,7 +40,8 @@ Inspect logs only for the reported failed job.
    `bounce/tools/plan_story.py` from the engine pinned by `render.sh`.
 3. **Validate & Preview** — Validate script, plan, audio and timing. Run Actions Check and read
    its `review.md` first. Resolve errors and use facing and movement warnings as review prompts.
-   Run Blender only on GitHub Actions. Review targeted motion before the full preview
+   Run Blender only on GitHub Actions. Check camera choices in the opening 10-second pilot,
+   watching subject readability, screen direction and reveals. Review targeted motion before the full preview
    (one-based beats, e.g. `1,5@0.8`). On `town-story-engine-optimize`, use workflow dispatch.
 4. **Visual QA & Fix** — Scrub key actions and check foot contact, eyelines and motion. Inspect
    the rule, consequence and solution with sound muted and text hidden. Fix any unclear link.

@@ -54,27 +54,38 @@
           "at": 0,
           "on": [
             "nam",
-            "bo"
+            "bo",
+            "minh"
           ],
           "size": "wide",
-          "height": "chest",
-          "az": 0,
-          "world_az": true,
-          "move": "hold",
-          "follow": false
+          "height": "high",
+          "az": 38,
+          "move": "pull",
+          "follow": false,
+          "world_az": true
         },
         {
-          "at": 2.85,
+          "at": 1.2,
           "on": [
             "nam",
             "bo"
           ],
           "size": "wide",
           "height": "chest",
-          "az": 0,
-          "world_az": true,
+          "az": 5,
           "move": "hold",
-          "follow": false
+          "follow": false,
+          "world_az": true
+        },
+        {
+          "at": 3.8,
+          "on": "bo",
+          "size": "medium",
+          "height": "chest",
+          "az": 14,
+          "move": "push",
+          "follow": false,
+          "world_az": true
         }
       ],
       "life": [
@@ -133,34 +144,33 @@
         {
           "at": 0,
           "on": [
-            "bo",
             "linh",
+            "bo",
             "vy"
           ],
           "size": "wide",
-          "height": "chest",
-          "az": 0,
-          "world_az": true,
-          "move": "hold",
-          "follow": false
+          "height": "high",
+          "az": -13,
+          "move": "orbit",
+          "follow": true,
+          "world_az": true
         },
         {
-          "at": 2.75,
+          "at": 2.7,
           "on": "bo",
           "size": "medium",
-          "height": "chest",
-          "az": 0,
-          "world_az": true,
-          "move": "hold",
-          "follow": false
+          "height": "shoulder",
+          "az": 18,
+          "move": "push",
+          "follow": false,
+          "world_az": true
         }
       ],
       "life": [
         0,
         0
       ],
-      "intent": "Ở cửa, hai bạn đồng loạt nhường chỗ cuối cho người khác.",
-      "look": "hall_night"
+      "intent": "Ở cửa, hai bạn đồng loạt nhường chỗ cuối cho người khác."
     },
     {
       "text": "Không ai chờ Bo",
@@ -335,8 +345,7 @@
         0,
         0
       ],
-      "intent": "Cô giáo rời mép hàng và bỏ lại Bo với chỗ cuối.",
-      "look": "hall_night"
+      "intent": "Cô giáo rời mép hàng và bỏ lại Bo với chỗ cuối."
     },
     {
       "text": "Đến lượt Vy đứng cuối",
@@ -499,8 +508,7 @@
         0,
         0
       ],
-      "intent": "Bo nhìn cách bạn bè đứng quanh góc đọc rồi ra hiệu.",
-      "look": "hall_night"
+      "intent": "Bo nhìn cách bạn bè đứng quanh góc đọc rồi ra hiệu."
     },
     {
       "text": "Bo gọi mọi người lại",
@@ -601,8 +609,7 @@
         0,
         0
       ],
-      "intent": "Bo vẫy gọi. Các bạn quay lại và bước về phía cậu.",
-      "look": "night"
+      "intent": "Bo vẫy gọi. Các bạn quay lại và bước về phía cậu."
     },
     {
       "text": "Lần này họ đi cùng",
@@ -814,8 +821,7 @@
         0,
         0
       ],
-      "intent": "Bo lấp khe hở. Góc cao cho thấy vòng tròn khép kín trước tiếng chuông.",
-      "look": "hall_night"
+      "intent": "Bo lấp khe hở. Góc cao cho thấy vòng tròn khép kín trước tiếng chuông."
     },
     {
       "text": "Nam đã trở về",
