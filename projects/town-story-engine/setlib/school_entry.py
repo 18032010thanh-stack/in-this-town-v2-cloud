@@ -5,13 +5,15 @@ from sets_school import area_light, checker_mat
 
 
 def build(rng, lk):
+    lights = lk.get("lights", 1.0)
+    daylight = 0.2 if lk.get("night") or lk.get("name") == "night" else 1.0
     plane("entry_floor", -45, -35, 45, 35, 0,
           checker_mat("entry_tile", "#f3ead6", "#a9bfdc", 3.0))
     cream = mat("entry_cream", "#f6efe0", 0.75)
     teal = mat("entry_teal", "#13a594", 0.6)
     trim = mat("trim", "#ffffff", 0.5)
     dark = mat("entry_frame", "#253e57", 0.38)
-    glass = emit_mat("entry_daylight", "#bfe3ff", 0.82)
+    glass = emit_mat("entry_daylight", "#bfe3ff", 0.82 * daylight)
     matting = mat("entry_mat", "#37516a", 0.9)
     amber = mat("entry_accent", "#efb54f", 0.55)
     paved = mat("entry_outside", "#c5c9ce", 0.75)
@@ -39,11 +41,11 @@ def build(rng, lk):
     floor.build()
     ceiling = Batch("entry_ceiling")
     ceiling.box((0, 0.5, 12.2), (76, 76, 0.4), mat("entry_plaster", "#f4f4f6", 0.8))
-    panel = emit_mat("entry_ceiling_panel", "#fff5df", 2.4)
+    panel = emit_mat("entry_ceiling_panel", "#fff5df", 2.4 * lights)
     for x in (-10, 0, 10):
         ceiling.box((x, -3, 11.95), (5.8, 2.0, 0.12), panel)
-        area_light((x, -7.6, 8.2), (5, 3), 440, "#e4f5ff",
+        area_light((x, -7.6, 8.2), (5, 3), 440 * daylight, "#e4f5ff",
                    rot=(1.15, 0, 0))
-        area_light((x, 6, 8.5), (6, 3), 520 * lk.get("lights", 1.0),
+        area_light((x, 6, 8.5), (6, 3), 520 * lights,
                    color="#fff4e6", rot=(-0.38, 0, 0))
     cutaway(ceiling.build(shadows=False), (0, 0, 12), (0, 0, -1))

@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from zipfile import ZipFile
 
-from qa import PROFILES, validate_episode, validate_timing
+from qa import MIN_LOCATIONS, PROFILES, location_count, validate_episode, validate_timing
 
 
 WORKFLOW = ".github/workflows/render-town-story-engine.yml"
@@ -185,8 +185,8 @@ def main():
                     and not any((args.episode / name).is_file() and (args.episode / name).stat().st_size
                                 for name in sources)):
                 raise SystemExit("Supplied timing needs a matching audio file")
-        sets = len({beat["set"] for beat in beats if beat.get("set")})
-        built = sets >= 6 and all(beat.get("set") and beat.get("shots") for beat in beats)
+        sets = location_count(beats)
+        built = sets >= MIN_LOCATIONS and all(beat.get("set") and beat.get("shots") for beat in beats)
         print(json.dumps({"next": "validate_and_preview" if built else "build",
                           "beats": len(beats), "locations": sets}))
         return

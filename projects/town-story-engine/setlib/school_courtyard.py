@@ -9,7 +9,8 @@ def build(rng, lk):
     plane("courtyard_ground", -120, -120, 120, 120, -0.08, grass_mat("courtyard_grass"))
     brick = _brick_mat("courtyard_brick", "#c4523f", "#b14634", "#efe2da", scale=1.4)
     trim = mat("trim", "#ffffff", 0.5)
-    glass = emit_mat("courtyard_glass", "#bfe3ff", 0.7)
+    daylight = 0.2 if lk.get("night") or lk.get("name") == "night" else 1.0
+    glass = emit_mat("courtyard_glass", "#bfe3ff", 0.7 * daylight)
     wood = mat("courtyard_wood", "#b9773f", 0.55)
     metal = mat("courtyard_steel", "#42556d", 0.46)
     tree = mat("courtyard_leaf", "#66ad50", 0.8)

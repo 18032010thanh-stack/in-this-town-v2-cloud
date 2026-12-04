@@ -5,6 +5,7 @@ from sets_school import area_light, checker_mat
 
 
 def build(rng, lk):
+    lights = lk.get("lights", 1.0)
     floor = checker_mat("library_tile", "#e9e3cd", "#b9c8b1", 4)
     plane("library_floor", -44, -42, 44, 42, 0, floor)
     cream = mat("library_cream", "#f6efe0", 0.8)
@@ -37,8 +38,8 @@ def build(rng, lk):
     furniture.build()
     ceiling = Batch("library_ceiling")
     ceiling.box((0, 0, 12.2), (76, 72, 0.4), trim)
-    panel = emit_mat("library_panel", "#fff5df", 2.1)
+    panel = emit_mat("library_panel", "#fff5df", 2.1 * lights)
     for x in (-12, 0, 12):
         ceiling.box((x, 0, 11.95), (6, 3, 0.12), panel)
-        area_light((x, 0, 11.6), (6, 3), 740)
+        area_light((x, 0, 11.6), (6, 3), 740 * lights)
     cutaway(ceiling.build(shadows=False), (0, 0, 12), (0, 0, -1))

@@ -7,6 +7,7 @@ from sets_school import area_light
 
 
 def build(rng, lk):
+    lights = lk.get("lights", 1.0)
     maple = mat("gym_maple", "#d5a671", 0.48)
     maple_alt = mat("gym_maple_alt", "#dfb882", 0.52)
     cream = mat("gym_cream", "#f6efe0", 0.77)
@@ -42,9 +43,9 @@ def build(rng, lk):
     cutaway(back.build(), (0, -19, 0), (0, 1, 0))
     roof = Batch("gym_ceiling")
     roof.box((0, 0, 14.2), (84, 84, 0.4), cream)
-    panel = emit_mat("gym_panel", "#fff8e6", 2.5)
+    panel = emit_mat("gym_panel", "#fff8e6", 2.5 * lights)
     for x in (-14, 0, 14):
         for y in (-9, 5):
             roof.box((x, y, 13.95), (6.2, 2.4, 0.12), panel)
-            area_light((x, y, 13.5), (6, 3), 850)
+            area_light((x, y, 13.5), (6, 3), 850 * lights)
     cutaway(roof.build(shadows=False), (0, 0, 14), (0, 0, -1))

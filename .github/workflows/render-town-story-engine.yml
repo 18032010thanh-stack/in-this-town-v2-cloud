@@ -1,8 +1,8 @@
-name: Town Story Engine — Người đứng cuối (9 bối cảnh)
+name: Town Story Engine — Lighting QA
 
 on:
   push:
-    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final, town-story-engine-optimize-final, town-story-engine-ring, town-story-engine-ring-final]
+    branches: [main, town-story-engine-final, town-story-engine-bo, town-story-engine-bo-final, town-story-engine-optimize-final, town-story-engine-lighting-check]
     paths:
       - 'projects/town-story-engine/**'
       - '.github/workflows/render-town-story-engine.yml'
@@ -58,7 +58,7 @@ jobs:
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
-          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo || $GITHUB_REF_NAME == town-story-engine-optimize || $GITHUB_REF_NAME == town-story-engine-ring ]]; then
+          if [[ $GITHUB_REF_NAME == main || $GITHUB_REF_NAME == town-story-engine-bo || $GITHUB_REF_NAME == town-story-engine-optimize || $GITHUB_REF_NAME == town-story-engine-lighting-check ]]; then
             stage=preview
             if [[ $MODE == check ]]; then CHECK_ONLY=true; fi
             if [[ $COMMIT_MESSAGE == *'[review'* ]]; then
@@ -94,7 +94,6 @@ jobs:
           preview_branch=main
           if [[ $GITHUB_REF_NAME == town-story-engine-bo-final ]]; then preview_branch=town-story-engine-bo; fi
           if [[ $GITHUB_REF_NAME == town-story-engine-optimize-final ]]; then preview_branch=town-story-engine-optimize; fi
-          if [[ $GITHUB_REF_NAME == town-story-engine-ring-final ]]; then preview_branch=town-story-engine-ring; fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" --arg branch "$preview_branch" '
             .head_sha == $sha and .head_branch == $branch and .conclusion == "success"
             and .path == ".github/workflows/render-town-story-engine.yml"'
@@ -142,7 +141,9 @@ jobs:
         run: |
           clip="$RUNNER_TEMP/town-story-engine/bounce/clips/production"
           if [[ "$STAGE" == final ]]; then
-            python3 projects/town-story-engine/qa.py validate-prepared "$clip"
+            validation=()
+            if [[ -d projects/town-story-engine/episode ]]; then validation=(production); fi
+            python3 projects/town-story-engine/qa.py validate-prepared "$clip" "${validation[@]}"
           fi
           python3 projects/town-story-engine/qa.py matrix \
             "$clip" "$STAGE" \

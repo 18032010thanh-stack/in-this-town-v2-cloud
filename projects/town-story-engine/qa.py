@@ -14,6 +14,7 @@ import unicodedata
 import wave
 
 PROFILES = {"review": (360, 640, 4), "preview": (540, 960, 8), "final": (1080, 1920, 24)}
+MIN_LOCATIONS = 9
 
 
 def output(**values):
@@ -29,7 +30,12 @@ def load_story(clip):
     return story
 
 
-def validate_episode(clip):
+def location_count(beats):
+    # Night aliases use the same physical set.
+    return len({beat.get("set", "baseplate").removesuffix("_night") for beat in beats})
+
+
+def validate_episode(clip, production=False):
     plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
     beats = plan.get("beats") if isinstance(plan, dict) else None
     if not isinstance(beats, list) or not beats or not isinstance(plan.get("cast"), dict):
@@ -47,6 +53,10 @@ def validate_episode(clip):
     words = " ".join(beat["text"] for beat in beats).split()
     if words != (clip / "script.txt").read_text(encoding="utf-8").split():
         raise SystemExit("Beat text must match the script word for word")
+    if production:
+        count = location_count(beats)
+        if count < MIN_LOCATIONS:
+            raise SystemExit(f"Production needs {MIN_LOCATIONS} distinct locations; found {count}")
     return beats, words
 
 
@@ -79,8 +89,8 @@ def validate_timing(path, words):
     return duration
 
 
-def validate_prepared(clip):
-    _, words = validate_episode(clip)
+def validate_prepared(clip, production=False):
+    _, words = validate_episode(clip, production)
     target = validate_timing(clip / "timings.json", words)
     try:
         with wave.open(str(clip / "audio/vo.wav"), "rb") as audio:
@@ -404,6 +414,25 @@ def preview_sheets(clip, beats, destination, selected=None):
         sheet.save(destination / f"qa-{page:02d}.jpg", quality=92)
 
 
+def preview_audio(video, sound):
+    if not sound:
+        return {"status": "no_audio"}
+    result = subprocess.run([
+        "ffmpeg", "-hide_banner", "-nostats", "-i", str(video), "-map", "0:a:0",
+        "-af", "loudnorm=print_format=json", "-f", "null", "-",
+    ], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, check=True)
+    try:
+        metrics, _ = json.JSONDecoder().raw_decode(result.stderr[result.stderr.rindex("{"):])
+        values = {}
+        for output_key, name in (("integrated_lufs", "input_i"), ("true_peak_dbtp", "input_tp"),
+                                 ("loudness_range_lu", "input_lra")):
+            value = float(metrics[name])
+            values[output_key] = value if math.isfinite(value) else None
+    except (KeyError, ValueError):
+        raise SystemExit("FFmpeg produced no usable preview loudness report") from None
+    return {"status": "measured" if values["integrated_lufs"] is not None else "silent", **values}
+
+
 def verify_video(clip, stage, destination):
     manifest = json.loads((clip / "manifest.json").read_text(encoding="utf-8"))
     fps, beats = manifest["fps"], manifest["beats"]
@@ -429,6 +458,9 @@ def verify_video(clip, stage, destination):
     shutil.copyfile(video, destination / f"town-story-engine-{stage}.mp4")
     (destination / "ffprobe.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     if stage == "preview":
+        levels = preview_audio(video, sound)
+        (destination / "audio-qa.json").write_text(json.dumps(levels, indent=2) + "\n", encoding="utf-8")
+        print(f"Preview audio: {json.dumps(levels, separators=(',', ':'))}")
         preview_sheets(clip, beats, destination)
     print(f"Verified {stage}: {width}x{height}, {fps} fps, {expected} frames, " +
           ("H.264 without audio" if silent else "H.264 and AAC"))
@@ -437,10 +469,11 @@ def verify_video(clip, stage, destination):
 if __name__ == "__main__":
     command, folder, *args = sys.argv[1:]
     clip = Path(folder).resolve()
-    if command == "validate":
-        validate_episode(clip)
-    elif command == "validate-prepared":
-        validate_prepared(clip)
+    if command in {"validate", "validate-prepared"}:
+        if args not in ([], ["production"]):
+            raise SystemExit(f"Usage: qa.py {command} CLIP [production]")
+        validate = validate_episode if command == "validate" else validate_prepared
+        validate(clip, production=bool(args))
     elif command == "bake":
         bake(clip)
     elif command == "matrix":

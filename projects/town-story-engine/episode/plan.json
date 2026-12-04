@@ -159,7 +159,8 @@
         0,
         0
       ],
-      "intent": "Ở cửa, hai bạn đồng loạt nhường chỗ cuối cho người khác."
+      "intent": "Ở cửa, hai bạn đồng loạt nhường chỗ cuối cho người khác.",
+      "look": "hall_night"
     },
     {
       "text": "Không ai chờ Bo",
@@ -334,7 +335,8 @@
         0,
         0
       ],
-      "intent": "Cô giáo rời mép hàng và bỏ lại Bo với chỗ cuối."
+      "intent": "Cô giáo rời mép hàng và bỏ lại Bo với chỗ cuối.",
+      "look": "hall_night"
     },
     {
       "text": "Đến lượt Vy đứng cuối",
@@ -497,7 +499,8 @@
         0,
         0
       ],
-      "intent": "Bo nhìn cách bạn bè đứng quanh góc đọc rồi ra hiệu."
+      "intent": "Bo nhìn cách bạn bè đứng quanh góc đọc rồi ra hiệu.",
+      "look": "hall_night"
     },
     {
       "text": "Bo gọi mọi người lại",
@@ -598,7 +601,8 @@
         0,
         0
       ],
-      "intent": "Bo vẫy gọi. Các bạn quay lại và bước về phía cậu."
+      "intent": "Bo vẫy gọi. Các bạn quay lại và bước về phía cậu.",
+      "look": "night"
     },
     {
       "text": "Lần này họ đi cùng",
@@ -810,7 +814,8 @@
         0,
         0
       ],
-      "intent": "Bo lấp khe hở. Góc cao cho thấy vòng tròn khép kín trước tiếng chuông."
+      "intent": "Bo lấp khe hở. Góc cao cho thấy vòng tròn khép kín trước tiếng chuông.",
+      "look": "hall_night"
     },
     {
       "text": "Nam đã trở về",
