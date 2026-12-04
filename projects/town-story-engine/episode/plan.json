@@ -54,10 +54,9 @@
           "at": 0,
           "on": [
             "nam",
-            "bo",
-            "minh"
+            "bo"
           ],
-          "size": "wide",
+          "size": "medium",
           "height": "high",
           "az": 38,
           "move": "pull",
@@ -149,7 +148,7 @@
             "vy"
           ],
           "size": "wide",
-          "height": "high",
+          "height": "shoulder",
           "az": -13,
           "move": "orbit",
           "follow": true,
