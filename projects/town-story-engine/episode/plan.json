@@ -86,7 +86,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "thud",
      "w19",
      0.5
     ]
@@ -257,7 +257,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "thud",
      "w11",
      0.6
     ]
@@ -937,7 +937,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "thud",
      "w18",
      0.5
     ]
@@ -1304,7 +1304,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "metal_heavy",
      "w6",
      0.7
     ]
@@ -1491,7 +1491,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "metal_heavy",
      "w10",
      0.6
     ]
@@ -1640,12 +1640,12 @@
    ],
    "sfx": [
     [
-     "impact",
+     "metal_heavy",
      "w4",
      0.45
     ],
     [
-     "impact",
+     "metal_heavy",
      "w8",
      0.45
     ]
@@ -1844,7 +1844,14 @@
      "style": "gatekeeper:reach"
     }
    ],
-   "look": "night"
+   "look": "night",
+   "sfx": [
+    [
+     "thud",
+     "w10",
+     0.55
+    ]
+   ]
   },
   {
    "text": "Đúng lúc đó, tiếng nhạc bán kem vang lên từ bãi đỗ xe.",
@@ -2432,7 +2439,7 @@
    ],
    "sfx": [
     [
-     "impact",
+     "thud",
      "w4",
      0.7
     ]
@@ -2731,17 +2738,17 @@
    ],
    "sfx": [
     [
-     "impact",
+     "bus_pass",
      "w4",
      0.45
     ],
     [
-     "impact",
+     "bus_pass",
      "w9",
      0.45
     ],
     [
-     "impact",
+     "bus_pass",
      "w15",
      0.5
     ]
@@ -2920,12 +2927,12 @@
    ],
    "sfx": [
     [
-     "dust",
+     "cloth",
      "w4",
-     1
+     0.9
     ],
     [
-     "flash",
+     "sparkle",
      "w4",
      0.35
     ]
