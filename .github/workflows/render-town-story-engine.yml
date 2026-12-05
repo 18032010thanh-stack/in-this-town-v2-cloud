@@ -109,6 +109,15 @@ jobs:
         env:
           CHECK_ONLY: ${{ steps.gate.outputs.check-only }}
         run: bash projects/town-story-engine/render.sh prepare
+      - name: Publish the Check report
+        if: always() && steps.gate.outputs.stage != 'final'
+        run: |
+          clip="$RUNNER_TEMP/town-story-engine/bounce/clips/production"
+          report="$clip/staging-check.txt"
+          if [ ! -f "$report" ]; then echo '::error::prepare stopped before the Check report was written'; exit 0; fi
+          { echo '### Staging Check'; echo '```'; tail -n 120 "$report"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'problem|BLOCK|EDGE|BACK|CLIP|overlap|unknown|Error|Traceback' "$report" | head -n 40 | while IFS= read -r line; do echo "::error::$line"; done
+          exit 0
       - name: Save the staging report for Check
         if: steps.gate.outputs.check-only == 'true'
         run: |

@@ -5,6 +5,7 @@ Vietnamese typography and the narration hook.
     python episode/install.py --timings <clip>       synthesise the voice and its word timings
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -59,7 +60,16 @@ def install(root):
 
 def timings(clip, episode=EPISODE):
     clip = Path(clip)
-    subprocess.run([sys.executable, str(episode / "narrate.py"), str(clip)], check=True)
+    run = subprocess.run([sys.executable, str(episode / "narrate.py"), str(clip)],
+                         capture_output=True, text=True)
+    if run.returncode:
+        tail = (run.stdout + "\n" + run.stderr)[-4000:]
+        print(tail)
+        summary = os.environ.get("GITHUB_STEP_SUMMARY")
+        if summary:
+            with open(summary, "a", encoding="utf-8") as out:
+                out.write("### Narration failed\n```\n%s\n```\n" % tail)
+        raise SystemExit("narration failed with exit code %d" % run.returncode)
     timing = json.loads((clip / "timings.json").read_text(encoding="utf-8"))
     script = (clip / "script.txt").read_text(encoding="utf-8").split()
     if len(timing["words"]) != len(script):
