@@ -1,0 +1,43 @@
+{
+  "use": "town market: stalls, vendors, produce, cotton-wrapped table legs, the ice-cream corner",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [
+    -14,
+    -6,
+    14,
+    6
+  ],
+  "lanes": [
+    [
+      -45,
+      -9,
+      45,
+      -9
+    ],
+    [
+      -45,
+      7.5,
+      45,
+      7.5
+    ]
+  ],
+  "spots": [
+    [
+      -20,
+      -4,
+      25
+    ],
+    [
+      20,
+      -5,
+      -25
+    ],
+    [
+      12,
+      10,
+      200
+    ]
+  ]
+}

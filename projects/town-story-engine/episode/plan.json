@@ -1,90 +1,313 @@
 {
  "cast": {
-  "bo": "jax",
-  "linh": "nora",
-  "phu": "ben",
-  "mao": "mia",
-  "truong": "mayor",
-  "co": "grandma"
+  "bo": "red",
+  "dad": "jax",
+  "neighbour": "ben",
+  "vendor": "zoe",
+  "kid": "lily"
  },
- "belly": false,
  "beats": [
   {
-   "text": "In this town, the last student out of school is forgotten by dinner. At three, the last student out of Maple Hill was me, again.",
-   "set": "school_front",
+   "text": "Ở thị trấn của tôi, cứ mỗi khi mặt trời lặn, một con quái vật khổng lồ lại bò ra từ bóng tối.",
+   "set": "maze_gate",
    "place": {
     "bo": [
-     -7,
+     9,
+     8,
+     210
+    ]
+   },
+   "do": [],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": -30,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 40,
+     "move": "push"
+    },
+    {
+     "at": "w15",
+     "on": "bo",
+     "size": "wide",
+     "height": "ground",
+     "az": 20,
+     "move": "push"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -11,
+      180
+     ],
+     "walk": [
+      [
+       "w0",
+       0,
+       -11
+      ],
+      [
+       "w20",
+       0,
+       2
+      ]
+     ],
+     "speed": 6,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      13,
+      10,
+      0
+     ],
+     "yaw": 20
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w19",
+     0.5
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Nó không có mắt, nhưng có thể nghe thấy tiếng động từ bên kia thị trấn.",
+   "set": "maze_gate",
+   "place": {
+    "bo": [
+     9,
+     8,
+     190
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w9"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -40,
+     "move": "push"
+    },
+    {
+     "at": "w11",
+     "on": "bo",
+     "size": "wide",
+     "height": "high",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      0,
+      180
+     ],
+     "pecks": [
+      "w6",
+      "w12"
+     ],
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      11,
+      7,
+      0
+     ],
+     "yaw": 20
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Đáng sợ nhất là nó luôn đuổi theo nơi phát ra âm thanh lớn nhất.",
+   "set": "maze_gate",
+   "place": {
+    "bo": [
+     11,
+     9,
+     200
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_car",
+     "size": "wide",
+     "height": "chest",
+     "az": -35,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "prop:town_car",
+     "size": "medium",
+     "height": "ground",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 10,
+     "move": "push"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      0,
+      180
+     ],
+     "walk": [
+      [
+       "w2",
+       0,
+       0
+      ],
+      [
+       "w11",
+       -11,
+       5
+      ]
+     ],
+     "speed": 11,
+     "pecks": [
+      "w13"
+     ],
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_car",
+     "pos": [
+      -13,
+      6,
+      0
+     ],
+     "yaw": 15
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w11",
+     0.6
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Vì thế, người dân ở đây sống khá kỳ lạ.",
+   "set": "town_market",
+   "place": {
+    "bo": [
+     -4,
+     -1,
+     0
+    ],
+    "dad": [
+     -10,
      -2,
      0
     ],
-    "linh": [
-     -3,
-     -1,
-     0
-    ],
-    "phu": [
-     3,
-     -1,
-     0
-    ],
-    "mao": [
-     6.5,
-     -1.5,
-     0
-    ],
-    "truong": [
-     -1,
-     -3,
+    "vendor": [
+     6,
+     -4,
      0
     ]
    },
    "do": [
     {
      "who": "bo",
-     "do": "run",
-     "at": "w0",
+     "do": "walk",
      "to": [
-      -7,
-      1.4
-     ]
+      -1,
+      2
+     ],
+     "at": "w0"
     },
     {
-     "who": "truong",
+     "who": "dad",
+     "do": "walk",
+     "to": [
+      -8,
+      0
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "vendor",
      "do": "wave",
      "at": "w5"
-    },
-    {
-     "who": "linh",
-     "do": "walk",
-     "at": "w9",
-     "to": [
-      -3,
-      1.2
-     ]
-    },
-    {
-     "who": "phu",
-     "do": "walk",
-     "at": "w14",
-     "to": [
-      3,
-      1.2
-     ]
-    },
-    {
-     "who": "mao",
-     "do": "walk",
-     "at": "w19",
-     "to": [
-      6.5,
-      1.2
-     ]
     }
-   ],
-   "life": [
-    1,
-    2
    ],
    "shots": [
     {
@@ -93,80 +316,43 @@
      "size": "wide",
      "height": "chest",
      "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.5,
-     "drift": 0.22
+     "move": "push"
     },
     {
-     "at": "w5",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w10",
+     "at": "w4",
      "on": "bo",
      "size": "wide",
-     "height": "high",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "height": "chest",
+     "az": 0,
+     "move": "pull"
     },
     {
-     "at": "w16",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w21",
-     "on": "bo",
-     "size": "wide",
-     "height": "high",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "at": "w7",
+     "on": "vendor",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
     }
    ],
-   "bus": 2
+   "life": [
+    5,
+    3
+   ],
+   "look": "day"
   },
   {
-   "text": "I am Bo. Every afternoon I wait in the hallway by the lockers, because Linh is always slow, and nobody waits with me. So I count the lockers again and again.",
-   "set": "school_hall",
+   "text": "Các bác bán hàng ở chợ phải bọc chân bàn bằng bông,",
+   "set": "town_market",
    "place": {
     "bo": [
      -6,
-     -2,
+     3,
      0
     ],
-    "linh": [
-     -1,
-     -1,
-     0
-    ],
-    "phu": [
-     4.5,
-     -1,
+    "vendor": [
+     -6,
+     -6,
      0
     ]
    },
@@ -174,40 +360,400 @@
     {
      "who": "bo",
      "do": "walk",
-     "at": "w0",
      "to": [
+      -3,
+      3
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "vendor",
+     "do": "point",
+     "xy": [
       -6,
-      1.2
-     ]
+      -9
+     ],
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "vendor",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "move": "push"
     },
     {
-     "who": "linh",
+     "at": "w4",
+     "on": "vendor",
+     "size": "close",
+     "height": "ground",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "life": [
+    4,
+    2
+   ],
+   "look": "day"
+  },
+  {
+   "text": "trường học thay chuông báo bằng đèn nhấp nháy,",
+   "set": "school_front",
+   "place": {
+    "bo": [
+     -6,
+     1,
+     0
+    ],
+    "kid": [
+     6,
+     1,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "kid",
+     "do": "point",
+     "xy": [
+      0,
+      -3
+     ],
+     "at": "w2"
+    },
+    {
+     "who": "bo",
      "do": "walk",
-     "at": "w5",
      "to": [
-      -1,
-      1.2
+      -2,
+      1
+     ],
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "kid",
+     "size": "medium",
+     "height": "high",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "kid",
+     "size": "wide",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 35,
+     "move": "push"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "props": [
+    {
+     "prop": "town_speaker",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "look": "day"
+  },
+  {
+   "text": "còn bác bán kem chỉ được bật nhạc khi trời sáng.",
+   "set": "town_market",
+   "place": {
+    "bo": [
+     -4,
+     3,
+     0
+    ],
+    "vendor": [
+     6,
+     -5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "vendor",
+     "do": "wave",
+     "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "point",
+     "xy": [
+      7,
+      -7
+     ],
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "vendor",
+     "size": "medium",
+     "height": "chest",
+     "az": -15,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "vendor",
+     "size": "wide",
+     "height": "chest",
+     "az": 40,
+     "move": "push"
+    }
+   ],
+   "life": [
+    3,
+    2
+   ],
+   "props": [
+    {
+     "prop": "town_speaker",
+     "pos": [
+      7,
+      -7,
+      0
+     ],
+     "yaw": 25
+    }
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Bác hàng xóm của tôi thậm chí còn đeo dép bông khi đi đổ rác.",
+   "set": "driveway",
+   "place": {
+    "neighbour": [
+     3,
+     3,
+     0
+    ],
+    "bo": [
+     -4,
+     6,
+     15
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "walk",
+     "to": [
+      3,
+      10
+     ],
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "neighbour",
+     "size": "close",
+     "height": "ground",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      4,
+      2,
+      0
+     ],
+     "yaw": 10,
+     "path": [
+      [
+       "w2",
+       4,
+       2,
+       10
+      ],
+      [
+       "w14",
+       4,
+       11,
+       10
+      ]
      ]
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Bác bảo mình chẳng sợ con quái vật đó, chỉ là thích sự yên tĩnh thôi.",
+   "set": "driveway",
+   "look": "day",
+   "place": {
+    "neighbour": [
+     0,
+     8,
+     0
+    ],
+    "bo": [
+     -5,
+     9,
+     15
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "wave",
+     "at": "w4"
     },
     {
-     "who": "phu",
-     "do": "turn",
-     "at": "w9"
-    },
-    {
-     "who": "linh",
-     "do": "look",
-     "at": "w14"
+     "who": "neighbour",
+     "do": "nod",
+     "at": "w10"
     },
     {
      "who": "bo",
      "do": "nod",
-     "at": "w19"
+     "at": "w13"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -30,
+     "move": "push"
+    },
+    {
+     "at": "w11",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      4,
+      11,
+      0
+     ],
+     "yaw": 10
     }
    ],
    "life": [
     1,
     0
+   ]
+  },
+  {
+   "text": "Còn tôi là Bo, sáng nay tôi dậy sớm để cùng bố mang bánh đến chợ.",
+   "set": "bedroom",
+   "place": {
+    "bo": [
+     -4,
+     0,
+     0
+    ],
+    "dad": [
+     4,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
+     "to": [
+      -2,
+      1
+     ],
+     "at": "w4"
+    },
+    {
+     "who": "bo",
+     "do": "hold",
+     "item": "town_basket",
+     "at": "w12"
+    },
+    {
+     "who": "dad",
+     "do": "wave",
+     "at": "w13"
+    }
    ],
    "shots": [
     {
@@ -216,79 +762,832 @@
      "size": "medium",
      "height": "chest",
      "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "move": "push"
     },
     {
      "at": "w6",
-     "on": "linh",
-     "size": "medium",
+     "on": "bo",
+     "size": "close",
      "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
+     "az": 0,
+     "move": "push"
     },
     {
      "at": "w12",
-     "on": "bo",
+     "on": "dad",
      "size": "medium",
      "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w19",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w26",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "az": 0,
+     "move": "push"
     }
-   ]
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "day"
   },
   {
-   "text": "She left her lunch tray in the cafeteria, so I carried it back and missed nothing at all, not one single time.",
-   "set": "cafeteria",
+   "text": "Lúc đi ngang qua quảng trường, tôi thấy bác hàng xóm đang đứng tập thể dục.",
+   "set": "park",
+   "place": {
+    "bo": [
+     -9,
+     2,
+     0
+    ],
+    "neighbour": [
+     4,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
+     "to": [
+      -3,
+      2
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "neighbour",
+     "do": "jump",
+     "dx": 0,
+     "dy": 0,
+     "height": 1.6,
+     "at": "w6"
+    },
+    {
+     "who": "neighbour",
+     "do": "jump",
+     "dx": 0,
+     "dy": 0,
+     "height": 1.6,
+     "at": "w11"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": -15,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    },
+    {
+     "at": "w11",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    }
+   ],
+   "life": [
+    3,
+    2
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Bác vừa khoe với tôi rằng mình có thể đánh bại con quái vật bằng một tay thì bất ngờ hắt hơi.",
+   "set": "park",
+   "place": {
+    "bo": [
+     -2,
+     3,
+     10
+    ],
+    "neighbour": [
+     4,
+     3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "point",
+     "xy": [
+      4,
+      8
+     ],
+     "at": "w4"
+    },
+    {
+     "who": "neighbour",
+     "do": "shock",
+     "at": "w18"
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w20"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w11",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w17",
+     "on": "neighbour",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w18",
+     0.5
+    ]
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Từ cuối con phố, hai bàn tay khổng lồ xuất hiện.",
+   "set": "park",
+   "place": {
+    "bo": [
+     -6,
+     3,
+     200
+    ],
+    "neighbour": [
+     4,
+     3,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "turn",
+     "yaw": 180,
+     "at": "w3"
+    },
+    {
+     "who": "neighbour",
+     "do": "shock",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -15,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "bo",
+     "size": "medium",
+     "height": "high",
+     "az": 40,
+     "move": "push"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -16,
+      0
+     ],
+     "show": "w3",
+     "walk": [
+      [
+       "w3",
+       0,
+       -16
+      ],
+      [
+       "w10",
+       0,
+       -8
+      ]
+     ],
+     "speed": 9,
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "Bác lập tức nhảy vào một thùng rác.",
+   "set": "playground",
+   "place": {
+    "neighbour": [
+     2,
+     2,
+     0
+    ],
+    "bo": [
+     -6,
+     3,
+     20
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "jump",
+     "dx": 3,
+     "dy": -1,
+     "height": 2.4,
+     "at": "w2"
+    },
+    {
+     "who": "neighbour",
+     "do": "hide",
+     "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_bin",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "prop:town_bin",
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      5,
+      1,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -12,
+      0
+     ],
+     "walk": [
+      [
+       "w0",
+       0,
+       -12
+      ],
+      [
+       "w7",
+       0,
+       -8
+      ]
+     ],
+     "speed": 7,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Chắc bác định chuyển hộ khẩu vào đó luôn.",
+   "set": "playground",
    "place": {
     "bo": [
      -3,
-     -2,
+     3,
      0
-    ],
-    "linh": [
-     1,
-     -1,
-     0
-    ],
-    "phu": [
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w5"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_bin",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "prop:town_bin",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      5,
+      1,
+      0
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       "w0",
+       5,
+       1,
+       0
+      ],
+      [
+       "w3",
+       5,
+       1,
+       8
+      ],
+      [
+       "w5",
+       5,
+       1,
+       -8
+      ],
+      [
+       "w7",
+       5,
+       1,
+       0
+      ]
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Nhưng lúc đóng nắp, bác lại gây ra một tiếng động lớn.",
+   "set": "playground",
+   "place": {
+    "bo": [
+     -3,
+     3,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w7"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_bin",
+     "size": "medium",
+     "height": "chest",
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "prop:town_bin",
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      5,
+      1,
+      0
+     ],
+     "yaw": 0
+    },
+    {
+     "prop": "town_lid",
+     "pos": [
+      5,
+      1,
+      4.4
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       "w4",
+       5,
+       1,
+       0,
+       4.4
+      ],
+      [
+       "w6",
+       5,
+       1,
+       0,
+       3.72
+      ]
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w6",
+     0.7
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Con quái vật nhấc cả thùng rác lên.",
+   "set": "playground",
+   "place": {
+    "bo": [
+     -6,
      5,
-     -1,
+     15
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "walk",
+     "to": [
+      -10,
+      6
+     ],
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "high",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "prop:town_bin",
+     "size": "wide",
+     "height": "ground",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      5,
+      1,
+      0
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       "w3",
+       5,
+       1,
+       0,
+       0
+      ],
+      [
+       "w6",
+       5,
+       1,
+       0,
+       7
+      ]
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      5,
+      -2,
+      0
+     ],
+     "walk": [
+      [
+       "w2",
+       5,
+       -2
+      ],
+      [
+       "w5",
+       5,
+       0
+      ]
+     ],
+     "speed": 9,
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Tôi vội nhặt một chiếc nắp thùng khác rồi đập mạnh xuống đường.",
+   "set": "town_alley",
+   "place": {
+    "bo": [
+     0,
+     6,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "hold",
+     "item": "town_lid",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "walk",
+     "to": [
+      0,
+      0
+     ],
+     "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "hop",
+     "at": "w10"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "bo",
+     "size": "wide",
+     "height": "ground",
+     "az": 35,
+     "move": "push"
+    }
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      5,
+      8,
+      0
+     ],
+     "yaw": 15
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w10",
+     0.6
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Nó thả bác hàng xóm ra và quay sang phía tôi.",
+   "set": "town_alley",
+   "place": {
+    "bo": [
+     0,
+     6,
+     180
+    ],
+    "neighbour": [
+     0,
+     -6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "scurry",
+     "to": [
+      6,
+      8
+     ],
+     "at": "w2"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -12,
+      0
+     ],
+     "walk": [
+      [
+       "w4",
+       0,
+       -12
+      ],
+      [
+       "w10",
+       0,
+       -5
+      ]
+     ],
+     "speed": 10,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Tôi chạy qua con hẻm, vừa chạy vừa đập chiếc nắp.",
+   "set": "town_alley",
+   "place": {
+    "bo": [
+     0,
+     -6,
      0
     ]
    },
@@ -296,869 +1595,95 @@
     {
      "who": "bo",
      "do": "hold",
-     "at": "w0",
-     "item": "tray",
-     "until": "w19"
+     "item": "town_lid",
+     "at": "w0"
     },
     {
      "who": "bo",
-     "do": "carry",
+     "do": "run",
+     "to": [
+      0,
+      8
+     ],
+     "at": "w1"
+    }
+   ],
+   "shots": [
+    {
      "at": "w0",
-     "to": [
-      -3,
-      1.2
-     ]
+     "on": "bo",
+     "size": "medium",
+     "height": "ground",
+     "az": 20,
+     "move": "push"
     },
     {
-     "who": "linh",
-     "do": "walk",
      "at": "w4",
-     "to": [
-      1,
-      1.2
-     ]
+     "on": "bo",
+     "size": "wide",
+     "height": "high",
+     "az": -30,
+     "move": "pull"
     },
     {
-     "who": "phu",
-     "do": "eat",
      "at": "w8",
-     "item": "cookie",
-     "until": "w19"
-    },
-    {
-     "who": "linh",
-     "do": "turn",
-     "at": "w14"
-    },
-    {
-     "who": "phu",
-     "do": "nod",
-     "at": "w19"
-    }
-   ],
-   "life": [
-    1,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
      "on": "bo",
      "size": "medium",
      "height": "chest",
      "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w4",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w9",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w14",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w18",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
-  },
-  {
-   "text": "At recess she ran to the playground and stayed until the last call, so I stayed too, right there where I could see her, and the playground went quiet after her.",
-   "set": "playground",
-   "place": {
-    "bo": [
-     -5,
-     -2,
-     0
-    ],
-    "linh": [
-     0,
-     -1,
-     0
-    ],
-    "phu": [
-     5,
-     -1,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "run",
-     "at": "w0",
-     "to": [
-      -5,
-      1.4
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "run",
-     "at": "w5",
-     "to": [
-      0,
-      1.2
-     ]
-    },
-    {
-     "who": "phu",
-     "do": "jump",
-     "at": "w9",
-     "dx": 1.0,
-     "dy": 1.0,
-     "height": 1.0
-    },
-    {
-     "who": "linh",
-     "do": "wave",
-     "at": "w14"
-    },
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w19"
-    }
-   ],
-   "life": [
-    0,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w19",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w26",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ],
-   "look": "day"
-  },
-  {
-   "text": "We took the long path through the park, and I walked behind her the whole way, past the trees and the grass, and she never looked back once.",
-   "set": "park",
-   "place": {
-    "bo": [
-     -8,
-     -2,
-     0
-    ],
-    "linh": [
-     -2,
-     -1,
-     0
-    ],
-    "phu": [
-     4,
-     -1,
-     0
-    ],
-    "mao": [
-     8,
-     -1,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w0",
-     "to": [
-      -8,
-      1.2
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "walk",
-     "at": "w6",
-     "to": [
-      -2,
-      1.2
-     ]
-    },
-    {
-     "who": "phu",
-     "do": "walk",
-     "at": "w11",
-     "to": [
-      4,
-      1.2
-     ]
-    },
-    {
-     "who": "mao",
-     "do": "walk",
-     "at": "w17",
-     "to": [
-      8,
-      1.2
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "nod",
-     "at": "w23"
-    },
-    {
-     "who": "linh",
-     "do": "look",
-     "at": "w27"
-    }
-   ],
-   "life": [
-    0,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w11",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w17",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w24",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
-  },
-  {
-   "text": "At my driveway nobody came out, and the house was already dark before I reached the step, so I stood there for a while.",
-   "set": "driveway",
-   "place": {
-    "bo": [
-     0,
-     -2,
-     0
-    ],
-    "truong": [
-     5,
-     -1,
-     0
-    ],
-    "phu": [
-     -4,
-     -1,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w0",
-     "to": [
-      0,
-      1.2
-     ]
-    },
-    {
-     "who": "truong",
-     "do": "turn",
-     "at": "w5"
-    },
-    {
-     "who": "phu",
-     "do": "walk",
-     "at": "w10",
-     "to": [
-      -4,
-      1.2
-     ]
-    },
-    {
-     "who": "truong",
-     "do": "look",
-     "at": "w15"
-    },
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w20"
-    }
-   ],
-   "life": [
-    0,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w5",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w15",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w20",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
-  },
-  {
-   "text": "At dinner my mother set the table for three, and I was not one of them, so I stood by the table and watched, and she did not look up once.",
-   "set": "dining_room",
-   "place": {
-    "bo": [
-     -3,
-     -1,
-     0
-    ],
-    "co": [
-     1,
-     -1,
-     0
-    ],
-    "phu": [
-     5,
-     -1,
-     0
-    ],
-    "linh": [
-     8.5,
-     -1,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w0",
-     "to": [
-      -3,
-      1.0
-     ]
-    },
-    {
-     "who": "co",
-     "do": "turn",
-     "at": "w5"
-    },
-    {
-     "who": "phu",
-     "do": "walk",
-     "at": "w10",
-     "to": [
-      5,
-      1.0
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "stand",
-     "at": "w15"
-    },
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w19"
-    }
-   ],
-   "life": [
-    0,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w6",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w12",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w19",
-     "on": "linh",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w26",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
-  },
-  {
-   "text": "In my bedroom the mirror showed the whole room, but my reflection was always late, and it never looked back at me.",
-   "set": "bedroom",
-   "place": {
-    "bo": [
-     0,
-     -1,
-     0
-    ]
-   },
-   "do": [
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w0",
-     "to": [
-      0,
-      1.2
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "turn",
-     "at": "w4"
-    },
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w8"
-    },
-    {
-     "who": "bo",
-     "do": "nod",
-     "at": "w12"
-    },
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w16",
-     "to": [
-      1.5,
-      1.2
-     ]
+     "move": "push"
     }
    ],
    "life": [
     0,
     0
    ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w4",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w9",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w14",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w18",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
-  },
-  {
-   "text": "That night I went back to school alone, and the hallway was so quiet that I heard my own name, and nobody answered.",
-   "set": "school_hall_night",
-   "place": {
-    "bo": [
-     -5,
-     -2,
-     0
+   "sfx": [
+    [
+     "impact",
+     "w4",
+     0.45
+    ],
+    [
+     "impact",
+     "w8",
+     0.45
     ]
-   },
-   "do": [
+   ],
+   "turkeys": [
     {
-     "who": "bo",
-     "do": "walk",
-     "at": "w0",
-     "to": [
-      -5,
-      1.2
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "look",
-     "at": "w5"
-    },
-    {
-     "who": "bo",
-     "do": "turn",
-     "at": "w9"
-    },
-    {
-     "who": "bo",
-     "do": "walk",
-     "at": "w13",
-     "to": [
-      -1,
-      1.2
-     ]
-    },
-    {
-     "who": "bo",
-     "do": "nod",
-     "at": "w18"
+     "id": "beast",
+     "at": [
+      0,
+      -14,
+      0
+     ],
+     "walk": [
+      [
+       "w0",
+       0,
+       -14
+      ],
+      [
+       "w10",
+       0,
+       2
+      ]
+     ],
+     "speed": 13,
+     "scale": 4,
+     "style": "gatekeeper:reach"
     }
    ],
-   "life": [
-    0,
-    1
-   ],
-   "shots": [
-    {
-     "at": "w0",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w5",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w9",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w14",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w19",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
-    }
-   ]
+   "look": "night"
   },
   {
-   "text": "In the morning the bell rang, and Linh was waiting at the front step. We walked out together, and nobody was last.",
-   "set": "school_front",
+   "text": "Nhưng chẳng may, tôi vấp ngã và chiếc nắp lăn xuống đường.",
+   "set": "town_alley",
    "place": {
     "bo": [
-     -6,
-     -2,
-     0
-    ],
-    "linh": [
-     -1,
-     -1,
-     0
-    ],
-    "phu": [
-     4.5,
-     -1,
+     0,
+     0,
      0
     ]
    },
@@ -1166,44 +1691,17 @@
     {
      "who": "bo",
      "do": "run",
-     "at": "w0",
      "to": [
-      -6,
-      1.4
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "walk",
-     "at": "w5",
-     "to": [
-      -1,
-      1.0
-     ]
-    },
-    {
-     "who": "linh",
-     "do": "wave",
-     "at": "w9"
-    },
-    {
-     "who": "phu",
-     "do": "walk",
-     "at": "w14",
-     "to": [
-      4.5,
-      1.2
-     ]
+      0,
+      6
+     ],
+     "at": "w0"
     },
     {
      "who": "bo",
-     "do": "look",
-     "at": "w19"
+     "do": "fall",
+     "at": "w7"
     }
-   ],
-   "life": [
-    1,
-    1
    ],
    "shots": [
     {
@@ -1212,61 +1710,1520 @@
      "size": "wide",
      "height": "chest",
      "az": 0,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "move": "push"
     },
     {
-     "at": "w4",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 7,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "ground",
+     "az": -30,
+     "move": "push"
     },
     {
      "at": "w9",
      "on": "bo",
-     "size": "wide",
-     "height": "high",
-     "az": -7,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "size": "close",
+     "height": "ground",
+     "az": 15,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_lid",
+     "pos": [
+      -2,
+      6,
+      1.2
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       "w7",
+       -2,
+       6,
+       0,
+       1.2
+      ],
+      [
+       "w10",
+       -3.6,
+       10,
+       0,
+       0.2
+      ],
+      [
+       "w12",
+       -3.2,
+       13,
+       0,
+       0.12
+      ]
+     ]
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Con quái vật cúi xuống, đưa bàn tay về phía tôi.",
+   "set": "town_alley",
+   "place": {
+    "bo": [
+     0,
+     6,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "fall",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "ground",
+     "az": 20,
+     "move": "push"
     },
     {
-     "at": "w14",
-     "on": "linh",
-     "size": "wide",
-     "height": "high",
-     "az": 11,
-     "world_az": false,
-     "follow": true,
-     "move": "pull",
-     "amount": 0.3,
-     "drift": 0.22
-    },
-    {
-     "at": "w18",
+     "at": "w4",
      "on": "bo",
      "size": "wide",
      "height": "high",
-     "az": -11,
-     "world_az": false,
-     "follow": true,
-     "move": "push",
-     "amount": 0.3,
-     "drift": 0.22
+     "az": -30,
+     "move": "pull"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
     }
-   ]
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -4,
+      0
+     ],
+     "walk": [
+      [
+       "w3",
+       0,
+       -4
+      ],
+      [
+       "w10",
+       0,
+       2
+      ]
+     ],
+     "speed": 4,
+     "pecks": [
+      "w8"
+     ],
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Đúng lúc đó, tiếng nhạc bán kem vang lên từ bãi đỗ xe.",
+   "set": "town_lot",
+   "place": {
+    "bo": [
+     7,
+     7,
+     200
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "turn",
+     "yaw": 250,
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_van",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -24,
+      4,
+      0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w2",
+       -24,
+       4,
+       90
+      ],
+      [
+       "w10",
+       2,
+       2,
+       90
+      ]
+     ]
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Hóa ra bố tôi đã nhờ bác bán kem bật chiếc loa lớn nhất của mình.",
+   "set": "town_lot",
+   "place": {
+    "bo": [
+     5,
+     8,
+     0
+    ],
+    "dad": [
+     -2,
+     4,
+     0
+    ],
+    "vendor": [
+     -8,
+     1,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "wave",
+     "at": "w6"
+    },
+    {
+     "who": "vendor",
+     "do": "point",
+     "xy": [
+      2,
+      2
+     ],
+     "at": "w9"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "prop:town_van",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w14",
+     "on": "vendor",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Tôi lập tức chạy tới rồi nhảy lên xe.",
+   "set": "town_lot",
+   "place": {
+    "bo": [
+     6,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "run",
+     "to": [
+      6,
+      5
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "bo",
+     "do": "jump",
+     "dx": 0,
+     "dy": 1.5,
+     "height": 2.6,
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": -35,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      0,
+      -9,
+      0
+     ],
+     "yaw": 0
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Cả thị trấn mở cửa nhìn chúng tôi lái chiếc xe bán kem đi qua từng con phố, phía sau là một con quái vật cao bằng ba tầng nhà.",
+   "set": "school_front",
+   "place": {
+    "dad": [
+     20,
+     4,
+     0
+    ],
+    "bo": [
+     10,
+     4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "wave",
+     "at": "w6"
+    },
+    {
+     "who": "dad",
+     "do": "nod",
+     "at": "w12"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_van",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w15",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w24",
+     "on": "bo",
+     "size": "wide",
+     "height": "high",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -30,
+      -1,
+      0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       -30,
+       -1,
+       90
+      ],
+      [
+       "w7",
+       30,
+       -1,
+       90
+      ]
+     ]
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      -12,
+      -9,
+      90
+     ],
+     "walk": [
+      [
+       "w4",
+       -12,
+       -9
+      ],
+      [
+       "w18",
+       12,
+       -9
+      ]
+     ],
+     "speed": 13,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Bố bảo chỉ cần cầm cự đến khi mặt trời mọc.",
+   "set": "school_front",
+   "place": {
+    "dad": [
+     0,
+     2,
+     0
+    ],
+    "bo": [
+     6,
+     2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "nod",
+     "at": "w4"
+    },
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w8"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "dad",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    2,
+    1
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -12,
+      -1,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Nhưng khi đến bãi đất trống cuối thị trấn, chiếc xe bất ngờ chết máy, loa cũng tắt.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -4,
+     6,
+     0
+    ],
+    "bo": [
+     3,
+     6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "dad",
+     "do": "shock",
+     "at": "w12"
+    },
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w15"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_van",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "dad",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    },
+    {
+     "at": "w14",
+     "on": "prop:town_van",
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Con quái vật lao tới.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -4,
+     8,
+     0
+    ],
+    "bo": [
+     3,
+     8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "dad",
+     "do": "shock",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "dad",
+     "size": "medium",
+     "height": "high",
+     "az": -25,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -14,
+      0
+     ],
+     "walk": [
+      [
+       "w0",
+       0,
+       -14
+      ],
+      [
+       "w4",
+       0,
+       0
+      ]
+     ],
+     "speed": 18,
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w4",
+     0.7
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Từ phía sau, hàng chục chiếc ô tô của người dân đồng loạt xuất hiện.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -4,
+     8,
+     0
+    ],
+    "bo": [
+     3,
+     8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "turn",
+     "yaw": 180,
+     "at": "w6"
+    },
+    {
+     "who": "dad",
+     "do": "wave",
+     "at": "w10"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_car",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "prop:town_car",
+     "size": "medium",
+     "height": "ground",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    4,
+    2
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      -32,
+      -8,
+      0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w2",
+       -32,
+       -8,
+       90
+      ],
+      [
+       "w9",
+       -10,
+       -8,
+       90
+      ]
+     ]
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      32,
+      -5,
+      0
+     ],
+     "yaw": -90,
+     "path": [
+      [
+       "w4",
+       32,
+       -5,
+       -90
+      ],
+      [
+       "w11",
+       10,
+       -5,
+       -90
+      ]
+     ]
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      34,
+      -9,
+      0
+     ],
+     "yaw": -90,
+     "path": [
+      [
+       "w6",
+       34,
+       -9,
+       -90
+      ],
+      [
+       "w12",
+       14,
+       -9,
+       -90
+      ]
+     ]
+    }
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Mọi người liên tục bấm còi từ những vị trí khác nhau khiến con quái vật quay cuồng, không biết phải đuổi theo ai.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -4,
+     8,
+     0
+    ],
+    "bo": [
+     3,
+     8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "wave",
+     "at": "w10"
+    },
+    {
+     "who": "dad",
+     "do": "point",
+     "xy": [
+      -10,
+      0
+     ],
+     "at": "w4"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "prop:town_car",
+     "size": "wide",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w13",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w19",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    }
+   ],
+   "life": [
+    3,
+    1
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      -10,
+      -8,
+      0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      10,
+      -8,
+      0
+     ],
+     "yaw": -90
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      16,
+      -3,
+      0
+     ],
+     "yaw": -60
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "walk": [
+      [
+       "w2",
+       0,
+       0
+      ],
+      [
+       "w8",
+       -13,
+       1
+      ],
+      [
+       "w15",
+       13,
+       1
+      ],
+      [
+       "w21",
+       0,
+       0
+      ]
+     ],
+     "speed": 15,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "sfx": [
+    [
+     "impact",
+     "w4",
+     0.45
+    ],
+    [
+     "impact",
+     "w9",
+     0.45
+    ],
+    [
+     "impact",
+     "w15",
+     0.5
+    ]
+   ],
+   "look": "night"
+  },
+  {
+   "text": "Đúng lúc nó chuẩn bị vươn tay về phía chúng tôi, mặt trời nhô lên.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -3,
+     8,
+     0
+    ],
+    "bo": [
+     4,
+     8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "shock",
+     "at": "w8"
+    },
+    {
+     "who": "dad",
+     "do": "shock",
+     "at": "w10"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "pull"
+    },
+    {
+     "at": "w9",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "wide",
+     "height": "high",
+     "az": 20,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -4,
+      0
+     ],
+     "pecks": [
+      "w8"
+     ],
+     "scale": 4,
+     "style": "gatekeeper:reach"
+    }
+   ],
+   "look": "dusk"
+  },
+  {
+   "text": "Cơ thể khổng lồ của nó tan thành một đám khói đen.",
+   "set": "town_lot",
+   "place": {
+    "dad": [
+     -3,
+     8,
+     0
+    ],
+    "bo": [
+     4,
+     8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "dad",
+     "size": "close",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      -14,
+      -2,
+      0
+     ],
+     "yaw": 90
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      0,
+      -8,
+      0
+     ],
+     "show": "w0",
+     "hide": "w4",
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ],
+   "sfx": [
+    [
+     "dust",
+     "w4",
+     1
+    ],
+    [
+     "flash",
+     "w4",
+     0.35
+    ]
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Hôm đó, cả thị trấn tổ chức một bữa tiệc ngoài quảng trường.",
+   "set": "maze_gate",
+   "place": {
+    "bo": [
+     0,
+     7,
+     200
+    ],
+    "dad": [
+     -7,
+     6,
+     160
+    ],
+    "neighbour": [
+     7,
+     5,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "wave",
+     "at": "w10"
+    },
+    {
+     "who": "neighbour",
+     "do": "wave",
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "bo",
+     "size": "wide",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "dad",
+     "size": "close",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "life": [
+    8,
+    5
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Bác hàng xóm lại khoe rằng chính mình đã khiến con quái vật bỏ chạy.",
+   "set": "maze_gate",
+   "place": {
+    "neighbour": [
+     2,
+     6,
+     0
+    ],
+    "bo": [
+     -6,
+     7,
+     10
+    ],
+    "dad": [
+     8,
+     6,
+     190
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "point",
+     "xy": [
+      2,
+      12
+     ],
+     "at": "w4"
+    },
+    {
+     "who": "neighbour",
+     "do": "wave",
+     "at": "w11"
+    },
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w13"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w5",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "medium",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "life": [
+    4,
+    3
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Chẳng ai phản đối cả.",
+   "set": "maze_gate",
+   "place": {
+    "neighbour": [
+     2,
+     6,
+     0
+    ],
+    "bo": [
+     -6,
+     7,
+     10
+    ],
+    "dad": [
+     8,
+     6,
+     190
+    ]
+   },
+   "do": [
+    {
+     "who": "bo",
+     "do": "nod",
+     "at": "w3"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    }
+   ],
+   "life": [
+    3,
+    2
+   ],
+   "look": "day"
+  },
+  {
+   "text": "Mọi người chỉ tặng bác một chiếc thùng rác mới, có đệm bông và cả cửa sổ.",
+   "set": "maze_gate",
+   "place": {
+    "neighbour": [
+     3,
+     7,
+     0
+    ],
+    "bo": [
+     -5,
+     8,
+     20
+    ],
+    "dad": [
+     8,
+     7,
+     190
+    ]
+   },
+   "do": [
+    {
+     "who": "neighbour",
+     "do": "wave",
+     "at": "w10"
+    },
+    {
+     "who": "bo",
+     "do": "point",
+     "xy": [
+      3,
+      6
+     ],
+     "at": "w12"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "on": "prop:town_bin",
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "prop:town_bin",
+     "size": "close",
+     "height": "chest",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "neighbour",
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w13",
+     "on": "prop:town_bin",
+     "size": "wide",
+     "height": "chest",
+     "az": 30,
+     "move": "push"
+    }
+   ],
+   "life": [
+    5,
+    3
+   ],
+   "props": [
+    {
+     "prop": "town_bin",
+     "pos": [
+      3,
+      5,
+      0
+     ],
+     "yaw": 20
+    },
+    {
+     "prop": "town_lid",
+     "pos": [
+      3,
+      5,
+      3.72
+     ],
+     "yaw": 20
+    }
+   ],
+   "look": "day"
   }
- ]
+ ],
+ "props": []
 }

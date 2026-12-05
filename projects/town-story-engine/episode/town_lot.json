@@ -1,0 +1,32 @@
+{
+  "use": "the asphalt lot at the edge of town: parking bays, a fence, the ice-cream van, an open horizon",
+  "look": "dusk",
+  "surface": "asphalt",
+  "ambience": null,
+  "stage": [
+    -20,
+    -10,
+    20,
+    10
+  ],
+  "lanes": [
+    [
+      -60,
+      16,
+      60,
+      16
+    ]
+  ],
+  "spots": [
+    [
+      -18,
+      -6,
+      20
+    ],
+    [
+      18,
+      -6,
+      -20
+    ]
+  ]
+}
