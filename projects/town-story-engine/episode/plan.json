@@ -2064,7 +2064,7 @@
     {
      "at": "w7",
      "on": "bo",
-     "size": "close",
+     "size": "medium",
      "height": "chest",
      "az": 0,
      "move": "push"
@@ -2078,8 +2078,8 @@
     {
      "prop": "town_van",
      "pos": [
-      0,
-      -9,
+      10,
+      -4,
       0
      ],
      "yaw": 0
@@ -2140,6 +2140,17 @@
      "move": "push"
     },
     {
+     "at": "w20",
+     "on": {
+      "x": 18,
+      "y": 18
+     },
+     "size": "wide",
+     "height": "high",
+     "az": 180,
+     "move": "push"
+    },
+    {
      "at": "w24",
      "on": "bo",
      "size": "wide",
@@ -2149,8 +2160,8 @@
     }
    ],
    "life": [
-    2,
-    1
+    4,
+    2
    ],
    "props": [
     {
@@ -2181,25 +2192,26 @@
     {
      "id": "beast",
      "at": [
-      -12,
-      -9,
-      90
+      10,
+      18,
+      180
      ],
+     "show": "w0",
      "walk": [
       [
-       "w4",
-       -12,
-       -9
+       "w0",
+       10,
+       18
       ],
       [
-       "w18",
-       12,
-       -9
+       "w20",
+       24,
+       18
       ]
      ],
-     "speed": 13,
+     "speed": 6,
      "scale": 4,
-     "style": "gatekeeper"
+     "style": "gatekeeper:reach"
     }
    ],
    "look": "night"
@@ -2343,14 +2355,40 @@
     {
      "prop": "town_van",
      "pos": [
-      -14,
-      -2,
+      -4,
+      0,
       0
      ],
      "yaw": 90
     }
    ],
-   "look": "night"
+   "look": "night",
+   "turkeys": [
+    {
+     "id": "beast",
+     "at": [
+      -2,
+      24,
+      180
+     ],
+     "show": "w2",
+     "walk": [
+      [
+       "w2",
+       -2,
+       24
+      ],
+      [
+       "w10",
+       -2,
+       14
+      ]
+     ],
+     "speed": 9,
+     "scale": 4,
+     "style": "gatekeeper"
+    }
+   ]
   },
   {
    "text": "Con quái vật lao tới.",
@@ -2382,14 +2420,25 @@
    "shots": [
     {
      "at": "w0",
-     "on": "bo",
+     "on": {
+      "x": 2,
+      "y": 15
+     },
      "size": "wide",
+     "height": "ground",
+     "az": 180,
+     "move": "push"
+    },
+    {
+     "at": "w2",
+     "on": "bo",
+     "size": "medium",
      "height": "chest",
      "az": 20,
      "move": "push"
     },
     {
-     "at": "w3",
+     "at": "w4",
      "on": "dad",
      "size": "medium",
      "height": "high",
@@ -2416,20 +2465,21 @@
     {
      "id": "beast",
      "at": [
-      0,
-      -14,
-      0
+      2,
+      26,
+      180
      ],
+     "show": "w0",
      "walk": [
       [
        "w0",
-       0,
-       -14
+       2,
+       26
       ],
       [
        "w4",
-       0,
-       0
+       2,
+       12
       ]
      ],
      "speed": 18,
@@ -2588,6 +2638,75 @@
        14,
        -9,
        -90
+      ]
+     ]
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      -36,
+      -14,
+      0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w3",
+       -36,
+       -14,
+       90
+      ],
+      [
+       "w10",
+       -8,
+       -14,
+       90
+      ]
+     ]
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      36,
+      -12,
+      0
+     ],
+     "yaw": -90,
+     "path": [
+      [
+       "w5",
+       36,
+       -12,
+       -90
+      ],
+      [
+       "w12",
+       12,
+       -12,
+       -90
+      ]
+     ]
+    },
+    {
+     "prop": "town_car",
+     "pos": [
+      -38,
+      2,
+      0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w6",
+       -38,
+       2,
+       90
+      ],
+      [
+       "w13",
+       -12,
+       2,
+       90
       ]
      ]
     }
@@ -2809,6 +2928,17 @@
     },
     {
      "at": "w12",
+     "on": {
+      "x": 2,
+      "y": 19
+     },
+     "size": "medium",
+     "height": "high",
+     "az": 180,
+     "move": "hold"
+    },
+    {
+     "at": "w12",
      "on": "bo",
      "size": "wide",
      "height": "high",
@@ -2835,12 +2965,26 @@
     {
      "id": "beast",
      "at": [
-      0,
-      -4,
-      0
+      2,
+      26,
+      180
      ],
+     "show": "w0",
+     "walk": [
+      [
+       "w0",
+       2,
+       26
+      ],
+      [
+       "w7",
+       2,
+       17
+      ]
+     ],
+     "speed": 5,
      "pecks": [
-      "w8"
+      "w9"
      ],
      "scale": 4,
      "style": "gatekeeper:reach"
@@ -2871,6 +3015,17 @@
     }
    ],
    "shots": [
+    {
+     "at": "w0",
+     "on": {
+      "x": 2,
+      "y": 19
+     },
+     "size": "wide",
+     "height": "chest",
+     "az": 180,
+     "move": "pull"
+    },
     {
      "at": "w0",
      "on": "bo",
@@ -2915,14 +3070,14 @@
     {
      "id": "beast",
      "at": [
-      0,
-      -8,
-      0
+      2,
+      19,
+      180
      ],
      "show": "w0",
      "hide": "w4",
      "scale": 4,
-     "style": "gatekeeper"
+     "style": "gatekeeper:reach"
     }
    ],
    "sfx": [
