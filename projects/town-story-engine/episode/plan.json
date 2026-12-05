@@ -1717,7 +1717,7 @@
      "on": "bo",
      "size": "medium",
      "height": "ground",
-     "az": -30,
+     "az": -15,
      "move": "push"
     },
     {
