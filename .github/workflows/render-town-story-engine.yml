@@ -105,10 +105,19 @@ jobs:
           path: ${{ runner.temp }}/town-voice
           key: town-voice-${{ hashFiles('projects/town-story-engine/render.sh', 'projects/town-story-engine/episode/script.txt', 'projects/town-story-engine/episode/voice.wav') }}
       - name: Run the author's Check and bake each beat once
+        id: prepare
         if: steps.gate.outputs.stage != 'final'
         env:
           CHECK_ONLY: ${{ steps.gate.outputs.check-only }}
-        run: bash projects/town-story-engine/render.sh prepare
+        run: |
+          set +e
+          bash projects/town-story-engine/render.sh prepare 2>&1 | tee "$RUNNER_TEMP/prepare.log"
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::error::prepare exited with $status"
+            grep -v '^[[:space:]]*$' "$RUNNER_TEMP/prepare.log" | tail -n 14 | while IFS= read -r line; do echo "::error::$line"; done
+          fi
+          exit "$status"
       - name: Publish the Check report
         if: always() && steps.gate.outputs.stage != 'final'
         run: |

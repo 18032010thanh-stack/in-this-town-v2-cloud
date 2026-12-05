@@ -839,15 +839,15 @@
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w6",
      "on": "bo",
      "size": "wide",
      "height": "chest",
-     "az": 30,
+     "az": -50,
      "move": "push"
     },
     {
-     "at": "w11",
+     "at": "w12",
      "on": "neighbour",
      "size": "close",
      "height": "chest",
