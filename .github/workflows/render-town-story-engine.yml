@@ -19,7 +19,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
   group: town-story-engine-${{ github.ref }}
@@ -282,3 +282,14 @@ jobs:
           if-no-files-found: error
           overwrite: true
           retention-days: 7
+      - name: Publish the video as a public release asset
+        if: needs.prepare.outputs.stage != 'review'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STAGE: ${{ needs.prepare.outputs.stage }}
+        run: |
+          set -euo pipefail
+          tag="town-story-$STAGE"
+          gh release delete "$tag" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$tag" "$RUNNER_TEMP/town-deliverables/town-story-engine-$STAGE.mp4" \
+            --title "Town Story Engine $STAGE" --notes "Run $GITHUB_RUN_ID, commit $GITHUB_SHA"
