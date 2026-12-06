@@ -1,9 +1,9 @@
 {
  "cast": {
   "bo": "red",
-  "dad": "jax",
-  "neighbour": "ben",
-  "vendor": "zoe",
+  "dad": "dad",
+  "neighbour": "gary",
+  "vendor": "pizza_guy",
   "kid": "lily"
  },
  "beats": [
@@ -17,30 +17,54 @@
      210
     ]
    },
-   "do": [],
+   "do": [
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "worried",
+     "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "sad",
+     "at": "w17"
+    }
+   ],
    "shots": [
     {
      "at": "w0",
      "on": "bo",
-     "size": "wide",
-     "height": "chest",
-     "az": -30,
-     "move": "push"
-    },
-    {
-     "at": "w8",
-     "on": "bo",
      "size": "medium",
-     "height": "chest",
-     "az": 40,
+     "height": "high",
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w15",
-     "on": "bo",
+     "at": "w5",
+     "on": {
+      "x": 0,
+      "y": 14
+     },
      "size": "wide",
-     "height": "ground",
-     "az": 20,
+     "height": "high",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "close",
+     "height": "high",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w18",
+     "on": "bo",
+     "size": "xclose",
+     "height": "high",
+     "az": -20,
      "move": "push"
     }
    ],
@@ -108,30 +132,42 @@
      "who": "bo",
      "do": "shock",
      "at": "w9"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w9"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": "bo",
-     "size": "close",
-     "height": "chest",
-     "az": 15,
-     "move": "push"
-    },
-    {
-     "at": "w5",
-     "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": -40,
+     "az": 20,
      "move": "push"
     },
     {
-     "at": "w11",
+     "at": "w6",
+     "on": "prop:town_bin",
+     "size": "close",
+     "height": "ground",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w12",
      "on": "bo",
-     "size": "wide",
-     "height": "high",
+     "size": "xclose",
+     "height": "chest",
      "az": 30,
      "move": "push"
     }
@@ -184,6 +220,18 @@
      "who": "bo",
      "do": "shock",
      "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w9"
     }
    ],
    "shots": [
@@ -191,24 +239,32 @@
      "at": "w0",
      "on": "prop:town_car",
      "size": "wide",
-     "height": "chest",
-     "az": -35,
-     "move": "push"
-    },
-    {
-     "at": "w5",
-     "on": "prop:town_car",
-     "size": "medium",
      "height": "ground",
-     "az": 25,
+     "az": 0,
      "move": "push"
     },
     {
-     "at": "w10",
+     "at": "w4",
+     "on": "prop:town_car",
+     "size": "close",
+     "height": "ground",
+     "az": -30,
+     "move": "push"
+    },
+    {
+     "at": "w8",
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": 10,
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -15,
      "move": "push"
     }
    ],
@@ -307,6 +363,18 @@
      "who": "vendor",
      "do": "wave",
      "at": "w5"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "sus",
+     "at": "w4"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "smug",
+     "at": "w5"
     }
    ],
    "shots": [
@@ -315,23 +383,31 @@
      "on": "bo",
      "size": "wide",
      "height": "chest",
-     "az": 0,
+     "az": 10,
      "move": "push"
     },
     {
-     "at": "w4",
+     "at": "w3",
      "on": "bo",
-     "size": "wide",
+     "size": "close",
      "height": "chest",
-     "az": 0,
-     "move": "pull"
+     "az": -25,
+     "move": "push"
     },
     {
-     "at": "w7",
-     "on": "vendor",
+     "at": "w6",
+     "on": "dad",
      "size": "medium",
      "height": "chest",
-     "az": 0,
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 15,
      "move": "push"
     }
    ],
@@ -374,39 +450,70 @@
       -9
      ],
      "at": "w6"
+    },
+    {
+     "who": "vendor",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "worried",
+     "at": "w9"
     }
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "vendor",
+     "on": "prop:town_stall",
      "size": "medium",
-     "height": "chest",
-     "az": 10,
+     "height": "ground",
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w4",
-     "on": "vendor",
+     "at": "w3",
+     "on": "prop:town_stall",
      "size": "close",
      "height": "ground",
      "az": -25,
      "move": "push"
     },
     {
-     "at": "w8",
-     "on": "bo",
-     "size": "medium",
+     "at": "w6",
+     "on": "vendor",
+     "size": "close",
      "height": "chest",
-     "az": 30,
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -20,
      "move": "push"
     }
    ],
    "life": [
-    4,
-    2
+    1,
+    1
    ],
-   "look": "day"
+   "look": "day",
+   "props": [
+    {
+     "prop": "town_stall",
+     "pos": [
+      -6.5,
+      -7.5,
+      0
+     ],
+     "yaw": 0
+    }
+   ]
   },
   {
    "text": "trường học thay chuông báo bằng đèn nhấp nháy,",
@@ -441,31 +548,51 @@
       1
      ],
      "at": "w0"
+    },
+    {
+     "who": "kid",
+     "do": "face",
+     "face": "happy",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "grin",
+     "at": "w7"
     }
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "kid",
-     "size": "medium",
+     "on": "prop:town_beacon",
+     "size": "wide",
+     "height": "high",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "prop:town_beacon",
+     "size": "close",
      "height": "high",
      "az": 20,
      "move": "push"
     },
     {
-     "at": "w3",
+     "at": "w6",
      "on": "kid",
-     "size": "wide",
+     "size": "close",
      "height": "chest",
-     "az": -25,
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w6",
+     "at": "w8",
      "on": "bo",
-     "size": "medium",
+     "size": "xclose",
      "height": "chest",
-     "az": 35,
+     "az": 15,
      "move": "push"
     }
    ],
@@ -475,7 +602,7 @@
    ],
    "props": [
     {
-     "prop": "town_speaker",
+     "prop": "town_beacon",
      "pos": [
       -14,
       -2,
@@ -515,6 +642,18 @@
       -7
      ],
      "at": "w2"
+    },
+    {
+     "who": "vendor",
+     "do": "face",
+     "face": "happy",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "happy",
+     "at": "w8"
     }
    ],
    "shots": [
@@ -527,7 +666,15 @@
      "move": "push"
     },
     {
-     "at": "w4",
+     "at": "w3",
+     "on": "prop:town_van",
+     "size": "medium",
+     "height": "chest",
+     "az": 10,
+     "move": "push"
+    },
+    {
+     "at": "w6",
      "on": "bo",
      "size": "close",
      "height": "chest",
@@ -535,11 +682,11 @@
      "move": "push"
     },
     {
-     "at": "w7",
-     "on": "vendor",
-     "size": "wide",
+     "at": "w9",
+     "on": "bo",
+     "size": "xclose",
      "height": "chest",
-     "az": 40,
+     "az": -20,
      "move": "push"
     }
    ],
@@ -548,6 +695,15 @@
     1
    ],
    "props": [
+    {
+     "prop": "town_van",
+     "pos": [
+      7,
+      -9.5,
+      0
+     ],
+     "yaw": 0
+    },
     {
      "prop": "town_speaker",
      "pos": [
@@ -584,6 +740,18 @@
       10
      ],
      "at": "w2"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "sus",
+     "at": "w13"
     }
    ],
    "shots": [
@@ -596,19 +764,27 @@
      "move": "push"
     },
     {
-     "at": "w5",
-     "on": "neighbour",
+     "at": "w4",
+     "on": "prop:town_slipper",
      "size": "close",
      "height": "ground",
-     "az": -25,
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w10",
-     "on": "bo",
-     "size": "medium",
+     "at": "w8",
+     "on": "neighbour",
+     "size": "close",
      "height": "chest",
-     "az": 30,
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -25,
      "move": "push"
     }
    ],
@@ -633,6 +809,29 @@
        4,
        11,
        10
+      ]
+     ]
+    },
+    {
+     "prop": "town_slipper",
+     "pos": [
+      3,
+      3,
+      0
+     ],
+     "yaw": 0,
+     "path": [
+      [
+       "w2",
+       3,
+       3,
+       0
+      ],
+      [
+       "w12",
+       3,
+       9.6,
+       0
       ]
      ]
     }
@@ -674,6 +873,24 @@
      "who": "bo",
      "do": "nod",
      "at": "w13"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "smug",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "worried",
+     "at": "w5"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "shock",
+     "at": "w13"
     }
    ],
    "shots": [
@@ -686,19 +903,27 @@
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w4",
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": -30,
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w11",
+     "at": "w8",
      "on": "neighbour",
      "size": "close",
      "height": "chest",
      "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "neighbour",
+     "size": "xclose",
+     "height": "chest",
+     "az": -15,
      "move": "push"
     }
    ],
@@ -753,6 +978,18 @@
      "who": "dad",
      "do": "wave",
      "at": "w13"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "grin",
+     "at": "w10"
     }
    ],
    "shots": [
@@ -760,24 +997,32 @@
      "at": "w0",
      "on": "bo",
      "size": "medium",
-     "height": "chest",
-     "az": 0,
+     "height": "high",
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w6",
+     "at": "w5",
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": -25,
      "move": "push"
     },
     {
-     "at": "w12",
+     "at": "w9",
      "on": "dad",
      "size": "medium",
      "height": "chest",
-     "az": 0,
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w13",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 15,
      "move": "push"
     }
    ],
@@ -827,6 +1072,18 @@
      "dy": 0,
      "height": 1.6,
      "at": "w11"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "pain",
+     "at": "w5"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "sus",
+     "at": "w9"
     }
    ],
    "shots": [
@@ -835,28 +1092,36 @@
      "on": "neighbour",
      "size": "medium",
      "height": "chest",
-     "az": -15,
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w6",
+     "at": "w4",
+     "on": "neighbour",
+     "size": "close",
+     "height": "high",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w8",
      "on": "bo",
-     "size": "wide",
+     "size": "xclose",
      "height": "chest",
-     "az": -50,
+     "az": 25,
      "move": "push"
     },
     {
      "at": "w12",
      "on": "neighbour",
-     "size": "close",
+     "size": "wide",
      "height": "chest",
-     "az": 20,
+     "az": 10,
      "move": "push"
     }
    ],
    "life": [
-    3,
+    2,
     2
    ],
    "look": "day"
@@ -895,6 +1160,24 @@
      "who": "bo",
      "do": "shock",
      "at": "w20"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "smug",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "sus",
+     "at": "w11"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "shock",
+     "at": "w15"
     }
    ],
    "shots": [
@@ -903,11 +1186,11 @@
      "on": "neighbour",
      "size": "medium",
      "height": "chest",
-     "az": 20,
+     "az": 10,
      "move": "push"
     },
     {
-     "at": "w6",
+     "at": "w5",
      "on": "neighbour",
      "size": "close",
      "height": "chest",
@@ -915,9 +1198,9 @@
      "move": "push"
     },
     {
-     "at": "w11",
+     "at": "w10",
      "on": "bo",
-     "size": "close",
+     "size": "xclose",
      "height": "chest",
      "az": 25,
      "move": "push"
@@ -970,6 +1253,18 @@
      "who": "neighbour",
      "do": "shock",
      "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w2"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "terror",
+     "at": "w6"
     }
    ],
    "shots": [
@@ -978,7 +1273,7 @@
      "on": "bo",
      "size": "wide",
      "height": "chest",
-     "az": 20,
+     "az": 0,
      "move": "push"
     },
     {
@@ -986,15 +1281,26 @@
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": -15,
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w7",
-     "on": "bo",
+     "at": "w6",
+     "on": {
+      "x": 6,
+      "y": 2
+     },
      "size": "medium",
-     "height": "high",
-     "az": 40,
+     "height": "ground",
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 20,
      "move": "push"
     }
    ],
@@ -1063,31 +1369,59 @@
      "who": "bo",
      "do": "shock",
      "at": "w6"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "terror",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "shock",
+     "at": "w5"
+    },
+    {
+     "who": "neighbour",
+     "do": "jump",
+     "dx": 0,
+     "dy": 0.8,
+     "height": 3.4,
+     "at": "w2"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": "prop:town_bin",
-     "size": "medium",
-     "height": "chest",
-     "az": 20,
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
      "move": "push"
     },
     {
      "at": "w3",
-     "on": "bo",
+     "on": "neighbour",
      "size": "close",
      "height": "chest",
-     "az": -25,
+     "az": 15,
      "move": "push"
     },
     {
      "at": "w5",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w7",
      "on": "prop:town_bin",
-     "size": "wide",
-     "height": "ground",
-     "az": 0,
+     "size": "medium",
+     "height": "chest",
+     "az": 20,
      "move": "push"
     }
    ],
@@ -1148,6 +1482,12 @@
      "who": "bo",
      "do": "nod",
      "at": "w5"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "grin",
+     "at": "w5"
     }
    ],
    "shots": [
@@ -1168,7 +1508,15 @@
      "move": "push"
     },
     {
-     "at": "w6",
+     "at": "w5",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -15,
+     "move": "push"
+    },
+    {
+     "at": "w7",
      "on": "prop:town_bin",
      "size": "wide",
      "height": "chest",
@@ -1234,6 +1582,12 @@
      "who": "bo",
      "do": "shock",
      "at": "w7"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "shock",
+     "at": "w7"
     }
    ],
    "shots": [
@@ -1246,15 +1600,23 @@
      "move": "push"
     },
     {
-     "at": "w4",
-     "on": "bo",
+     "at": "w3",
+     "on": "prop:town_lid",
      "size": "close",
      "height": "chest",
-     "az": -20,
+     "az": -15,
      "move": "push"
     },
     {
-     "at": "w8",
+     "at": "w6",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w10",
      "on": "prop:town_bin",
      "size": "wide",
      "height": "ground",
@@ -1330,6 +1692,12 @@
       6
      ],
      "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w2"
     }
    ],
    "shots": [
@@ -1351,10 +1719,18 @@
     },
     {
      "at": "w5",
-     "on": "bo",
+     "on": "prop:town_bin",
      "size": "close",
+     "height": "ground",
+     "az": 10,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "bo",
+     "size": "xclose",
      "height": "chest",
-     "az": 30,
+     "az": 25,
      "move": "push"
     }
    ],
@@ -1410,7 +1786,7 @@
       ]
      ],
      "speed": 9,
-     "scale": 4,
+     "scale": 3.2,
      "style": "gatekeeper:reach"
     }
    ],
@@ -1446,6 +1822,12 @@
      "who": "bo",
      "do": "hop",
      "at": "w10"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "angry",
+     "at": "w2"
     }
    ],
    "shots": [
@@ -1454,23 +1836,31 @@
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": 20,
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w4",
+     "at": "w3",
      "on": "bo",
      "size": "close",
-     "height": "chest",
-     "az": -25,
+     "height": "ground",
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w9",
-     "on": "bo",
-     "size": "wide",
+     "at": "w6",
+     "on": "prop:town_bin",
+     "size": "close",
      "height": "ground",
-     "az": 35,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -25,
      "move": "push"
     }
    ],
@@ -1522,6 +1912,18 @@
       8
      ],
      "at": "w2"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "angry",
+     "at": "w5"
     }
    ],
    "shots": [
@@ -1530,7 +1932,7 @@
      "on": "neighbour",
      "size": "medium",
      "height": "chest",
-     "az": 25,
+     "az": 20,
      "move": "push"
     },
     {
@@ -1542,11 +1944,19 @@
      "move": "push"
     },
     {
-     "at": "w7",
-     "on": "bo",
-     "size": "wide",
+     "at": "w6",
+     "on": "neighbour",
+     "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 25,
      "move": "push"
     }
    ],
@@ -1606,6 +2016,18 @@
       8
      ],
      "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "angry",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "angry",
+     "at": "w8"
     }
    ],
    "shots": [
@@ -1614,23 +2036,31 @@
      "on": "bo",
      "size": "medium",
      "height": "ground",
+     "az": 10,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "bo",
+     "size": "wide",
+     "height": "high",
+     "az": -25,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
      "az": 20,
      "move": "push"
     },
     {
-     "at": "w4",
+     "at": "w9",
      "on": "bo",
-     "size": "wide",
-     "height": "high",
-     "az": -30,
-     "move": "pull"
-    },
-    {
-     "at": "w8",
-     "on": "bo",
-     "size": "medium",
+     "size": "xclose",
      "height": "chest",
-     "az": 0,
+     "az": -15,
      "move": "push"
     }
    ],
@@ -1701,6 +2131,12 @@
      "who": "bo",
      "do": "fall",
      "at": "w7"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "pain",
+     "at": "w6"
     }
    ],
    "shots": [
@@ -1708,24 +2144,32 @@
      "at": "w0",
      "on": "bo",
      "size": "wide",
-     "height": "chest",
+     "height": "ground",
      "az": 0,
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w4",
      "on": "bo",
      "size": "medium",
      "height": "ground",
-     "az": -15,
+     "az": -25,
      "move": "push"
     },
     {
-     "at": "w9",
-     "on": "bo",
+     "at": "w7",
+     "on": "prop:town_lid",
      "size": "close",
      "height": "ground",
-     "az": 15,
+     "az": 30,
+     "move": "push"
+    },
+    {
+     "at": "w10",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
      "move": "push"
     }
    ],
@@ -1784,6 +2228,18 @@
      "who": "bo",
      "do": "fall",
      "at": "w0"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w7"
     }
    ],
    "shots": [
@@ -1791,24 +2247,35 @@
      "at": "w0",
      "on": "bo",
      "size": "medium",
-     "height": "ground",
-     "az": 20,
+     "height": "high",
+     "az": 15,
      "move": "push"
     },
     {
      "at": "w4",
-     "on": "bo",
+     "on": {
+      "x": 3,
+      "y": 6
+     },
      "size": "wide",
      "height": "high",
-     "az": -30,
-     "move": "pull"
+     "az": 0,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "bo",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
     },
     {
      "at": "w8",
      "on": "bo",
-     "size": "medium",
+     "size": "xclose",
      "height": "chest",
-     "az": 0,
+     "az": 25,
      "move": "push"
     }
    ],
@@ -1869,31 +2336,51 @@
      "do": "turn",
      "yaw": 250,
      "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "shock",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w9"
     }
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "prop:town_van",
-     "size": "wide",
-     "height": "chest",
-     "az": 0,
-     "move": "push"
-    },
-    {
-     "at": "w5",
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": 20,
+     "az": 40,
      "move": "push"
     },
     {
-     "at": "w9",
+     "at": "w3",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 40,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "prop:town_van",
+     "size": "wide",
+     "height": "chest",
+     "az": 10,
+     "move": "push"
+    },
+    {
+     "at": "w10",
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": -25,
+     "az": 40,
      "move": "push"
     }
    ],
@@ -1926,7 +2413,14 @@
      ]
     }
    ],
-   "look": "night"
+   "look": "night",
+   "sfx": [
+    [
+     "ice_jingle",
+     "w2",
+     0.8
+    ]
+   ]
   },
   {
    "text": "Hóa ra bố tôi đã nhờ bác bán kem bật chiếc loa lớn nhất của mình.",
@@ -1962,6 +2456,24 @@
       2
      ],
      "at": "w9"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "grin",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w10"
+    },
+    {
+     "who": "vendor",
+     "do": "face",
+     "face": "happy",
+     "at": "w13"
     }
    ],
    "shots": [
@@ -1970,11 +2482,11 @@
      "on": "dad",
      "size": "medium",
      "height": "chest",
-     "az": 0,
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w4",
      "on": "prop:town_van",
      "size": "wide",
      "height": "chest",
@@ -1982,19 +2494,27 @@
      "move": "push"
     },
     {
-     "at": "w10",
+     "at": "w9",
      "on": "bo",
      "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w14",
+     "at": "w12",
      "on": "vendor",
-     "size": "medium",
+     "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w15",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 15,
      "move": "push"
     }
    ],
@@ -2013,7 +2533,14 @@
      "yaw": 90
     }
    ],
-   "look": "night"
+   "look": "night",
+   "sfx": [
+    [
+     "ice_jingle",
+     "w1",
+     0.5
+    ]
+   ]
   },
   {
    "text": "Tôi lập tức chạy tới rồi nhảy lên xe.",
@@ -2042,6 +2569,18 @@
      "dy": 1.5,
      "height": 2.6,
      "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w2"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "grin",
+     "at": "w8"
     }
    ],
    "shots": [
@@ -2054,7 +2593,7 @@
      "move": "push"
     },
     {
-     "at": "w4",
+     "at": "w3",
      "on": "bo",
      "size": "wide",
      "height": "chest",
@@ -2062,11 +2601,19 @@
      "move": "push"
     },
     {
-     "at": "w7",
-     "on": "bo",
-     "size": "medium",
+     "at": "w6",
+     "on": "prop:town_van",
+     "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
+     "size": "close",
+     "height": "high",
+     "az": 20,
      "move": "push"
     }
    ],
@@ -2085,7 +2632,14 @@
      "yaw": 0
     }
    ],
-   "look": "night"
+   "look": "night",
+   "sfx": [
+    [
+     "hit_soft",
+     "w7",
+     0.7
+    ]
+   ]
   },
   {
    "text": "Cả thị trấn mở cửa nhìn chúng tôi lái chiếc xe bán kem đi qua từng con phố, phía sau là một con quái vật cao bằng ba tầng nhà.",
@@ -2112,6 +2666,18 @@
      "who": "dad",
      "do": "nod",
      "at": "w12"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w8"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "grin",
+     "at": "w16"
     }
    ],
    "shots": [
@@ -2124,7 +2690,7 @@
      "move": "push"
     },
     {
-     "at": "w8",
+     "at": "w7",
      "on": "bo",
      "size": "medium",
      "height": "chest",
@@ -2132,7 +2698,7 @@
      "move": "push"
     },
     {
-     "at": "w15",
+     "at": "w12",
      "on": "bo",
      "size": "close",
      "height": "chest",
@@ -2140,10 +2706,10 @@
      "move": "push"
     },
     {
-     "at": "w20",
+     "at": "w18",
      "on": {
       "x": 18,
-      "y": 18
+      "y": 16
      },
      "size": "wide",
      "height": "high",
@@ -2151,10 +2717,10 @@
      "move": "push"
     },
     {
-     "at": "w24",
+     "at": "w22",
      "on": "bo",
-     "size": "wide",
-     "height": "high",
+     "size": "xclose",
+     "height": "chest",
      "az": 30,
      "move": "push"
     }
@@ -2210,7 +2776,7 @@
       ]
      ],
      "speed": 6,
-     "scale": 4,
+     "scale": 3.2,
      "style": "gatekeeper:reach"
     }
    ],
@@ -2241,13 +2807,25 @@
      "who": "bo",
      "do": "nod",
      "at": "w8"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "talk",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "worried",
+     "at": "w5"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": "dad",
-     "size": "medium",
+     "size": "close",
      "height": "chest",
      "az": 20,
      "move": "push"
@@ -2263,9 +2841,17 @@
     {
      "at": "w7",
      "on": "dad",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
-     "az": 0,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 25,
      "move": "push"
     }
    ],
@@ -2311,6 +2897,18 @@
      "who": "bo",
      "do": "shock",
      "at": "w15"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "terror",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w6"
     }
    ],
    "shots": [
@@ -2319,31 +2917,42 @@
      "on": "prop:town_van",
      "size": "medium",
      "height": "chest",
-     "az": 20,
+     "az": 10,
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w4",
      "on": "dad",
+     "size": "close",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w8",
+     "on": "bo",
      "size": "close",
      "height": "chest",
      "az": -25,
      "move": "push"
     },
     {
-     "at": "w9",
-     "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 30,
+     "at": "w12",
+     "on": {
+      "x": 14,
+      "y": 12
+     },
+     "size": "wide",
+     "height": "high",
+     "az": 0,
      "move": "push"
     },
     {
-     "at": "w14",
-     "on": "prop:town_van",
-     "size": "wide",
-     "height": "ground",
-     "az": 0,
+     "at": "w16",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 15,
      "move": "push"
     }
    ],
@@ -2415,34 +3024,54 @@
      "who": "dad",
      "do": "shock",
      "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w1"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "terror",
+     "at": "w4"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": {
-      "x": 2,
-      "y": 15
+      "x": 8,
+      "y": 10
      },
      "size": "wide",
      "height": "ground",
-     "az": 180,
+     "az": 0,
      "move": "push"
     },
     {
-     "at": "w2",
+     "at": "w1",
      "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": 20,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w3",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -20,
      "move": "push"
     },
     {
      "at": "w4",
      "on": "dad",
      "size": "medium",
-     "height": "high",
-     "az": -25,
+     "height": "chest",
+     "az": 10,
      "move": "push"
     }
    ],
@@ -2522,6 +3151,18 @@
      "who": "dad",
      "do": "wave",
      "at": "w10"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "grin",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w8"
     }
    ],
    "shots": [
@@ -2534,27 +3175,27 @@
      "move": "push"
     },
     {
-     "at": "w5",
-     "on": "dad",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
+     "at": "w4",
+     "on": "prop:town_car",
+     "size": "close",
+     "height": "ground",
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w9",
-     "on": "prop:town_car",
+     "at": "w8",
+     "on": "dad",
      "size": "medium",
-     "height": "ground",
-     "az": 0,
+     "height": "chest",
+     "az": 15,
      "move": "push"
     },
     {
      "at": "w12",
      "on": "bo",
-     "size": "close",
+     "size": "xclose",
      "height": "chest",
-     "az": 0,
+     "az": 20,
      "move": "push"
     }
    ],
@@ -2711,7 +3352,24 @@
      ]
     }
    ],
-   "look": "night"
+   "look": "night",
+   "sfx": [
+    [
+     "car_horn",
+     "w2",
+     0.9
+    ],
+    [
+     "car_horn",
+     "w6",
+     0.8
+    ],
+    [
+     "car_horn",
+     "w10",
+     0.9
+    ]
+   ]
   },
   {
    "text": "Mọi người liên tục bấm còi từ những vị trí khác nhau khiến con quái vật quay cuồng, không biết phải đuổi theo ai.",
@@ -2742,6 +3400,18 @@
       0
      ],
      "at": "w4"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "grin",
+     "at": "w2"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "joy",
+     "at": "w14"
     }
    ],
    "shots": [
@@ -2754,27 +3424,35 @@
      "move": "push"
     },
     {
-     "at": "w7",
+     "at": "w4",
      "on": "prop:town_car",
-     "size": "wide",
-     "height": "chest",
-     "az": -20,
+     "size": "medium",
+     "height": "ground",
+     "az": 20,
      "move": "push"
     },
     {
-     "at": "w13",
+     "at": "w9",
      "on": "dad",
-     "size": "medium",
+     "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": -15,
      "move": "push"
     },
     {
-     "at": "w19",
+     "at": "w14",
      "on": "bo",
-     "size": "medium",
+     "size": "xclose",
      "height": "chest",
      "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w18",
+     "on": "prop:town_car",
+     "size": "wide",
+     "height": "ground",
+     "az": 0,
      "move": "push"
     }
    ],
@@ -2857,19 +3535,24 @@
    ],
    "sfx": [
     [
-     "bus_pass",
-     "w4",
-     0.45
+     "car_horn",
+     "w2",
+     0.9
     ],
     [
-     "bus_pass",
-     "w9",
-     0.45
+     "car_horn",
+     "w8",
+     0.8
     ],
     [
-     "bus_pass",
-     "w15",
-     0.5
+     "car_horn",
+     "w13",
+     0.9
+    ],
+    [
+     "car_horn",
+     "w17",
+     0.7
     ]
    ],
    "look": "night"
@@ -2899,6 +3582,18 @@
      "who": "dad",
      "do": "shock",
      "at": "w10"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "terror",
+     "at": "w1"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "happy",
+     "at": "w9"
     }
    ],
    "shots": [
@@ -2906,43 +3601,43 @@
      "at": "w0",
      "on": "bo",
      "size": "wide",
-     "height": "chest",
-     "az": 0,
+     "height": "high",
+     "az": 10,
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w4",
      "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "move": "pull"
-    },
-    {
-     "at": "w9",
-     "on": "dad",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
+     "size": "close",
+     "height": "high",
+     "az": -20,
      "move": "push"
     },
     {
-     "at": "w12",
+     "at": "w8",
+     "on": "dad",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w11",
      "on": {
-      "x": 2,
-      "y": 19
+      "x": 10,
+      "y": 14
      },
      "size": "medium",
      "height": "high",
-     "az": 180,
-     "move": "hold"
+     "az": 0,
+     "move": "push"
     },
     {
-     "at": "w12",
+     "at": "w14",
      "on": "bo",
-     "size": "wide",
+     "size": "xclose",
      "height": "high",
-     "az": 20,
+     "az": 15,
      "move": "push"
     }
    ],
@@ -3012,34 +3707,46 @@
      "who": "bo",
      "do": "nod",
      "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "joy",
+     "at": "w8"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": {
-      "x": 2,
-      "y": 19
+      "x": 10,
+      "y": 12
      },
-     "size": "wide",
-     "height": "chest",
-     "az": 180,
-     "move": "pull"
-    },
-    {
-     "at": "w0",
-     "on": "bo",
      "size": "wide",
      "height": "chest",
      "az": 0,
      "move": "push"
     },
     {
-     "at": "w5",
+     "at": "w3",
      "on": "bo",
      "size": "medium",
-     "height": "chest",
-     "az": 0,
+     "height": "high",
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w6",
+     "on": "bo",
+     "size": "close",
+     "height": "high",
+     "az": -20,
      "move": "push"
     },
     {
@@ -3047,7 +3754,7 @@
      "on": "dad",
      "size": "close",
      "height": "chest",
-     "az": 0,
+     "az": 20,
      "move": "push"
     }
    ],
@@ -3124,15 +3831,27 @@
      "who": "neighbour",
      "do": "wave",
      "at": "w6"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "happy",
+     "at": "w2"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "happy",
+     "at": "w7"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": "bo",
-     "size": "wide",
+     "size": "medium",
      "height": "chest",
-     "az": 25,
+     "az": 15,
      "move": "push"
     },
     {
@@ -3140,23 +3859,31 @@
      "on": "neighbour",
      "size": "medium",
      "height": "chest",
-     "az": -25,
+     "az": 20,
      "move": "push"
     },
     {
-     "at": "w7",
+     "at": "w6",
      "on": "bo",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
-     "move": "push"
-    },
-    {
-     "at": "w10",
-     "on": "dad",
      "size": "close",
      "height": "chest",
-     "az": 30,
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w9",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": 25,
+     "move": "push"
+    },
+    {
+     "at": "w11",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": 15,
      "move": "push"
     }
    ],
@@ -3205,31 +3932,51 @@
      "who": "bo",
      "do": "nod",
      "at": "w13"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "smug",
+     "at": "w1"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "smug",
+     "at": "w6"
     }
    ],
    "shots": [
     {
      "at": "w0",
      "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": 10,
+     "move": "push"
+    },
+    {
+     "at": "w4",
+     "on": "bo",
      "size": "medium",
+     "height": "chest",
+     "az": -15,
+     "move": "push"
+    },
+    {
+     "at": "w7",
+     "on": "neighbour",
+     "size": "xclose",
      "height": "chest",
      "az": 20,
      "move": "push"
     },
     {
-     "at": "w5",
-     "on": "neighbour",
-     "size": "close",
-     "height": "chest",
-     "az": -25,
-     "move": "push"
-    },
-    {
      "at": "w10",
      "on": "bo",
-     "size": "medium",
+     "size": "close",
      "height": "chest",
-     "az": 30,
+     "az": 25,
      "move": "push"
     }
    ],
@@ -3264,23 +4011,43 @@
      "who": "bo",
      "do": "nod",
      "at": "w3"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "blank",
+     "at": "w1"
+    },
+    {
+     "who": "dad",
+     "do": "face",
+     "face": "sus",
+     "at": "w2"
     }
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "neighbour",
+     "on": "bo",
      "size": "medium",
      "height": "chest",
-     "az": 20,
+     "az": 15,
+     "move": "push"
+    },
+    {
+     "at": "w2",
+     "on": "dad",
+     "size": "medium",
+     "height": "chest",
+     "az": -20,
      "move": "push"
     },
     {
      "at": "w3",
      "on": "bo",
-     "size": "close",
+     "size": "xclose",
      "height": "chest",
-     "az": -20,
+     "az": 25,
      "move": "push"
     }
    ],
@@ -3324,39 +4091,73 @@
       6
      ],
      "at": "w12"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "cry",
+     "at": "w4"
+    },
+    {
+     "who": "neighbour",
+     "do": "face",
+     "face": "happy",
+     "at": "w10"
+    },
+    {
+     "who": "bo",
+     "do": "face",
+     "face": "happy",
+     "at": "w12"
     }
    ],
    "shots": [
     {
      "at": "w0",
-     "on": "prop:town_bin",
+     "on": "prop:town_bin_gift",
      "size": "medium",
      "height": "chest",
      "az": 20,
      "move": "push"
     },
     {
-     "at": "w4",
-     "on": "prop:town_bin",
+     "at": "w3",
+     "on": "prop:town_bin_gift",
      "size": "close",
      "height": "chest",
      "az": -25,
      "move": "push"
     },
     {
-     "at": "w9",
-     "on": "neighbour",
-     "size": "medium",
-     "height": "chest",
-     "az": 0,
+     "at": "w6",
+     "on": "prop:town_bin_gift",
+     "size": "close",
+     "height": "ground",
+     "az": 15,
      "move": "push"
     },
     {
-     "at": "w13",
-     "on": "prop:town_bin",
+     "at": "w9",
+     "on": "neighbour",
+     "size": "close",
+     "height": "chest",
+     "az": 20,
+     "move": "push"
+    },
+    {
+     "at": "w12",
+     "on": "bo",
+     "size": "xclose",
+     "height": "chest",
+     "az": -20,
+     "move": "push"
+    },
+    {
+     "at": "w15",
+     "on": "prop:town_bin_gift",
      "size": "wide",
      "height": "chest",
-     "az": 30,
+     "az": 0,
      "move": "push"
     }
    ],
@@ -3366,20 +4167,11 @@
    ],
    "props": [
     {
-     "prop": "town_bin",
+     "prop": "town_bin_gift",
      "pos": [
       3,
       5,
       0
-     ],
-     "yaw": 20
-    },
-    {
-     "prop": "town_lid",
-     "pos": [
-      3,
-      5,
-      3.72
      ],
      "yaw": 20
     }
