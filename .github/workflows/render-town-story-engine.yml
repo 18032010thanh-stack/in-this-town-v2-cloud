@@ -118,6 +118,17 @@ jobs:
             grep -v '^[[:space:]]*$' "$RUNNER_TEMP/prepare.log" | tail -n 14 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           exit "$status"
+      - name: Publish the prepare log when it fails
+        # the run log needs a token to read, so a public release carries the reason instead (deleted on success)
+        if: always() && steps.gate.outputs.stage != 'final' && steps.prepare.outputs.ok != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! -s "$RUNNER_TEMP/prepare.log" ]]; then exit 0; fi
+          tail -n 140 "$RUNNER_TEMP/prepare.log" > "$RUNNER_TEMP/tail.txt"
+          if grep -qE '^0 problem\(s\)$' "$RUNNER_TEMP/prepare.log" && ! grep -q 'Traceback' "$RUNNER_TEMP/prepare.log"; then exit 0; fi
+          gh release delete town-story-debug --yes --cleanup-tag 2>/dev/null || true
+          gh release create town-story-debug --title "prepare log" --notes-file "$RUNNER_TEMP/tail.txt" 2>/dev/null || true
       - name: Publish the Check report
         if: always() && steps.gate.outputs.stage != 'final'
         run: |
