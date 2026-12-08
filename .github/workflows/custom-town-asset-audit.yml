@@ -1,0 +1,92 @@
+name: Custom Town public asset audit
+on:
+  push:
+    branches: [custom-town-v1]
+    paths: [.github/workflows/custom-town-asset-audit.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [street, nature]
+    steps:
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version
+      - name: Download pinned public CC0 models
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          mkdir -p inputs evidence
+          python3 - <<'PY'
+          import urllib.request, hashlib, os, pathlib, json
+          rev="e5bd31ec8b339b25d66dd5816a21dd517bd1ae87"
+          groups={
+            "street":[("car-kit/sedan","bcae84827ec41907f7f8ac8a314fa670cd372da1"),("city-kit-roads/light-curved","fbe00e66616a20b0edc3b8b36039bec1dbc5953a"),("city-kit-roads/road-sign-street","9a396210dd01ea14cb34525109cbd88aba84da6b"),("furniture-kit/bench","7897dd0652ad3c6e94ae1dbdbbfc6180dab6b4e8"),("furniture-kit/trashcan","7c7d381cd693c9ffcc37a520750f5eb6de56f462")],
+            "nature":[("nature-kit/tree-default","f47828217006ceb71f2df2d37bfb361b44935344"),("nature-kit/tree-detailed","fb9d3a9b6d3b5dac19a6dbfd5c617ae07bab74b6"),("nature-kit/plant-bush","11055bbb53a36b6b294eeffc4aabc73214faabed"),("nature-kit/flower-reda","89495cb808c26764598a5aff812848ea4054154a")]
+          }
+          manifest=[]
+          for path,expected in groups[os.environ["GROUP"]]:
+              url=f"https://raw.githubusercontent.com/Hidencod/tge-assets/{rev}/packs/{path}.glb"
+              with urllib.request.urlopen(url,timeout=45) as f: data=f.read()
+              actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+              assert actual==expected,(path,actual)
+              name=path.split("/")[-1]
+              pathlib.Path("inputs",name+".glb").write_bytes(data)
+              manifest.append({"name":name,"source":url,"git_blob_sha":actual,"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data),"license":"CC0-1.0, Kenney"})
+          pathlib.Path("evidence/sources.json").write_text(json.dumps(manifest,indent=2))
+          PY
+      - name: Inspect and render asset samples
+        run: |
+          cat > /tmp/audit.py <<'PY'
+          import bpy, json, pathlib, math
+          from mathutils import Vector
+          out=pathlib.Path("evidence").resolve()
+          records=[]
+          for path in sorted(pathlib.Path("inputs").glob("*.glb")):
+              bpy.ops.wm.read_factory_settings(use_empty=True)
+              bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
+              bpy.context.view_layer.update()
+              meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
+              assert meshes, path.name
+              points=[o.matrix_world @ Vector(v) for o in meshes for v in o.bound_box]
+              lo=Vector(tuple(min(p[k] for p in points) for k in range(3)))
+              hi=Vector(tuple(max(p[k] for p in points) for k in range(3)))
+              center=(lo+hi)*0.5
+              extent=max(hi-lo)
+              assert extent>0
+              record={"name":path.stem,"world_min":list(lo),"world_max":list(hi),"size_xyz":list(hi-lo),"units":"unscaled Blender imported GLB units","objects":[{"name":o.name,"materials":[m.name for m in o.data.materials if m],"vertices":len(o.data.vertices)} for o in meshes],"images":[{"name":i.name,"size":list(i.size)} for i in bpy.data.images if i.size[0]>0]}
+              records.append(record)
+              bpy.ops.mesh.primitive_plane_add(size=extent*8,location=(center.x,center.y,lo.z-extent*.015))
+              floor=bpy.context.object
+              mat=bpy.data.materials.new("Audit neutral backdrop");mat.diffuse_color=(.27,.29,.32,1);floor.data.materials.append(mat)
+              bpy.ops.object.camera_add(location=center+Vector((1.8,-2.4,1.5))*extent)
+              cam=bpy.context.object
+              cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
+              cam.data.type="ORTHO";cam.data.ortho_scale=extent*1.8;cam.data.clip_end=extent*100+100
+              scene=bpy.context.scene;scene.camera=cam;scene.world=bpy.data.worlds.new("Audit world");scene.world.color=(.25,.25,.25)
+              scene.render.engine="CYCLES";scene.cycles.samples=16;scene.cycles.use_denoising=True
+              for offset,power,size in [((1,-2,3),1300,2),((-2,1,2),650,2)]:
+                  bpy.ops.object.light_add(type="AREA",location=center+Vector(offset)*extent)
+                  light=bpy.context.object;light.data.energy=power*extent*extent;light.data.shape="DISK";light.data.size=extent*size
+                  light.rotation_euler=(center-light.location).to_track_quat("-Z","Y").to_euler()
+              scene.render.resolution_x=480;scene.render.resolution_y=480;scene.render.resolution_percentage=100
+              scene.render.image_settings.file_format="PNG";scene.render.filepath=str(out/(path.stem+".png"))
+              bpy.ops.render.render(write_still=True)
+              (out/"dimensions.json").write_text(json.dumps(records,indent=2))
+          PY
+          blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-asset-audit-${{ matrix.group }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7
