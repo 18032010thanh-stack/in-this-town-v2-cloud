@@ -1,4 +1,4 @@
-name: Custom Town public asset audit
+name: Custom Town replacement asset audit
 on:
   push:
     branches: [custom-town-v1]
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [street, nature]
+        group: [foliage, props]
     steps:
       - name: Install Blender
         run: |
@@ -29,20 +29,41 @@ jobs:
           mkdir -p inputs evidence
           python3 - <<'PY'
           import urllib.request, hashlib, os, pathlib, json
-          rev="e5bd31ec8b339b25d66dd5816a21dd517bd1ae87"
-          groups={
-            "street":[("car-kit/sedan","bcae84827ec41907f7f8ac8a314fa670cd372da1"),("city-kit-roads/light-curved","fbe00e66616a20b0edc3b8b36039bec1dbc5953a"),("city-kit-roads/road-sign-street","9a396210dd01ea14cb34525109cbd88aba84da6b"),("furniture-kit/bench","7897dd0652ad3c6e94ae1dbdbbfc6180dab6b4e8"),("furniture-kit/trashcan","7c7d381cd693c9ffcc37a520750f5eb6de56f462")],
-            "nature":[("nature-kit/tree-default","f47828217006ceb71f2df2d37bfb361b44935344"),("nature-kit/tree-detailed","fb9d3a9b6d3b5dac19a6dbfd5c617ae07bab74b6"),("nature-kit/plant-bush","11055bbb53a36b6b294eeffc4aabc73214faabed"),("nature-kit/flower-reda","89495cb808c26764598a5aff812848ea4054154a")]
-          }
           manifest=[]
-          for path,expected in groups[os.environ["GROUP"]]:
-              url=f"https://raw.githubusercontent.com/Hidencod/tge-assets/{rev}/packs/{path}.glb"
-              with urllib.request.urlopen(url,timeout=45) as f: data=f.read()
-              actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
-              assert actual==expected,(path,actual)
-              name=path.split("/")[-1]
-              pathlib.Path("inputs",name+".glb").write_bytes(data)
-              manifest.append({"name":name,"source":url,"git_blob_sha":actual,"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data),"license":"CC0-1.0, Kenney"})
+          def get(url):
+              req=urllib.request.Request(url,headers={"User-Agent":"CustomTownAssetAudit/1.0"})
+              with urllib.request.urlopen(req,timeout=90) as f: return f.read()
+          if os.environ["GROUP"]=="foliage":
+              rev="0c41526d8d4130c37c15e219c2c3737fa8cb4ad8"
+              for name,expected in [("tree1","80bd662cc51f983986f4e201463dc3a729a6cd4a"),("tree2","0197de65879eb650247c8d56ac52da34489938cb"),("tree3","828786b4bdb5224a8b3672f5e5d6cebe1c65bd93"),("bush","84b4153c17e988a658e56d4093b0028d1b034c3f")]:
+                  url=f"https://raw.githubusercontent.com/anshaneja5/skyline-run/{rev}/public/assets/models/{name}.glb"
+                  data=get(url)
+                  actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+                  assert actual==expected,(name,actual)
+                  pathlib.Path("inputs",name+".glb").write_bytes(data)
+                  manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"git_blob_sha":actual,"license":"CC0-1.0 Quaternius","bytes":len(data)})
+          else:
+              from urllib.parse import urlparse
+              for name in ["painted_wooden_bench","small_plastic_torch"]:
+                  try:
+                      api=f"https://api.polyhaven.com/files/{name}"
+                      files=json.loads(get(api))
+                      entry=files["gltf"]["1k"]["gltf"]
+                      base=pathlib.Path("inputs",name);base.mkdir()
+                      def save(url,dest,expected=None):
+                          assert urlparse(url).hostname=="dl.polyhaven.org",url
+                          data=get(url)
+                          if expected: assert hashlib.md5(data).hexdigest()==expected
+                          dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(data)
+                          return {"url":url,"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
+                      records=[save(entry["url"],base/(name+".gltf"),entry.get("md5"))]
+                      for rel,info in entry.get("include",{}).items():
+                          dest=base/rel
+                          assert dest.resolve().is_relative_to(base.resolve()),rel
+                          records.append(save(info["url"],dest,info.get("md5")))
+                      manifest.append({"name":name,"source":api,"license":"CC0-1.0 Poly Haven","files":records})
+                  except Exception as e:
+                      manifest.append({"name":name,"error":str(e)})
           pathlib.Path("evidence/sources.json").write_text(json.dumps(manifest,indent=2))
           PY
       - name: Inspect and render asset samples
@@ -52,7 +73,7 @@ jobs:
           from mathutils import Vector
           out=pathlib.Path("evidence").resolve()
           records=[]
-          for path in sorted(pathlib.Path("inputs").glob("*.glb")):
+          for path in sorted(p for p in pathlib.Path("inputs").rglob("*") if p.suffix in (".glb",".gltf")):
               bpy.ops.wm.read_factory_settings(use_empty=True)
               bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
               bpy.context.view_layer.update()
@@ -73,9 +94,9 @@ jobs:
               cam=bpy.context.object
               cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
               cam.data.type="ORTHO";cam.data.ortho_scale=extent*1.8;cam.data.clip_end=extent*100+100
-              scene=bpy.context.scene;scene.camera=cam;scene.world=bpy.data.worlds.new("Audit world");scene.world.color=(.25,.25,.25)
-              scene.render.engine="CYCLES";scene.cycles.samples=16;scene.cycles.use_denoising=True
-              for offset,power,size in [((1,-2,3),1300,2),((-2,1,2),650,2)]:
+              scene=bpy.context.scene;scene.camera=cam;scene.world=bpy.data.worlds.new("Audit world");scene.world.use_nodes=True;scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value=.35
+              scene.render.engine="CYCLES";scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.view_settings.view_transform="AgX";scene.view_settings.exposure=-0.5
+              for offset,power,size in [((1,-2,3),180,2),((-2,1,2),90,2)]:
                   bpy.ops.object.light_add(type="AREA",location=center+Vector(offset)*extent)
                   light=bpy.context.object;light.data.energy=power*extent*extent;light.data.shape="DISK";light.data.size=extent*size
                   light.rotation_euler=(center-light.location).to_track_quat("-Z","Y").to_euler()
@@ -83,6 +104,7 @@ jobs:
               scene.render.image_settings.file_format="PNG";scene.render.filepath=str(out/(path.stem+".png"))
               bpy.ops.render.render(write_still=True)
               (out/"dimensions.json").write_text(json.dumps(records,indent=2))
+          assert records, "No candidate imported"
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
       - uses: actions/upload-artifact@v4
