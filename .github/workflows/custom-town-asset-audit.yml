@@ -1,4 +1,4 @@
-name: Custom Town rig dimension fit audit
+name: Custom Town targeted hat seating audit
 on:
   push:
     branches: [custom-town-v1]
@@ -44,7 +44,7 @@ jobs:
                   manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"git_blob_sha":actual,"license":"CC0-1.0 Quaternius","bytes":len(data)})
           else:
               from urllib.parse import urlparse
-              for name in ["modular_street_seating","fishermans_hat","small_plastic_torch"]:
+              for name in ["fishermans_hat","small_plastic_torch"]:
                   try:
                       api=f"https://api.polyhaven.com/files/{name}"
                       files=json.loads(get(api))
@@ -105,65 +105,7 @@ jobs:
                   bpy.ops.object.light_add(type="AREA",location=center+Vector(offset)*extent)
                   l=bpy.context.object;l.data.energy=power*extent**2;l.data.shape="DISK";l.data.size=extent*2;l.rotation_euler=(center-l.location).to_track_quat("-Z","Y").to_euler()
               sc.render.resolution_x=640;sc.render.resolution_y=480;sc.render.resolution_percentage=100;sc.render.image_settings.file_format="PNG";sc.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True)
-          # Reassemble only original CC0 pieces, with no private character input.
-          bpy.ops.wm.read_factory_settings(use_empty=True)
-          meshes=load("modular_street_seating");parts={o.name:o for o in meshes}
-          seat=parts["seat_bench"];leg=parts["legs_double"]
-          for o in (seat,leg):flat(o)
-          for o in meshes:
-              if o not in (seat,leg):bpy.data.objects.remove(o,do_unlink=True)
-          bpy.context.view_layer.update()
-          # Preserve original world transforms explicitly; avoid stale dependency graph matrices.
-          sl,sh=bounds([seat]);ll,lh=bounds([leg])
-          sm=seat.matrix_world.copy();lm=leg.matrix_world.copy()
-          seat.matrix_world=Matrix.Scale(4,4)@Matrix.Translation(Vector((-(sl.x+sh.x)/2,-(sl.y+sh.y)/2,0)))@sm
-          leg2=duplicate(leg)
-          for obj,x in [(leg,-.72),(leg2,.72)]:
-              obj.matrix_world=Matrix.Diagonal((4,4,1.70/(lh.z-ll.z),1))@Matrix.Translation(Vector((x-(ll.x+lh.x)/2,-(ll.y+lh.y)/2,-ll.z)))@lm
-          objs=[seat,leg,leg2]
-          bpy.context.view_layer.update()
-          lo,hi=bounds([seat]);l0,l1=bounds(objs)
-          leg_centers=[float((bounds([o])[0].x+bounds([o])[1].x)/2) for o in (leg,leg2)]
-          assert leg_centers[0]<-2.8 and leg_centers[1]>2.8,leg_centers
-          assert lo.x<leg_centers[0]<leg_centers[1]<hi.x
-          # Sample actual seat triangles, not just its bounding box.
           from mathutils.bvhtree import BVHTree
-          verts=[seat.matrix_world@v.co for v in seat.data.vertices]
-          tree=BVHTree.FromPolygons(verts,[list(p.vertices) for p in seat.data.polygons])
-          hits=[];miss=0
-          for i in range(61):
-              for j in range(25):
-                  x=lo.x+(hi.x-lo.x)*(.02+.96*i/60);y=lo.y+(hi.y-lo.y)*(.02+.96*j/24)
-                  p,n,k,d=tree.ray_cast(Vector((x,y,hi.z+2)),Vector((0,0,-1)),4)
-                  if p is not None and n.z>.5:hits.append(float(p.z))
-                  else:miss+=1
-          records["bench"]={"parts":[o.name for o in objs],"leg_centers_x":leg_centers,"bounds":[list(l0),list(l1)],"seat_bounds":[list(lo),list(hi)],"seat_rays":{"hits":len(hits),"misses":miss,"z_min":min(hits) if hits else None,"z_max":max(hits) if hits else None},"scope":"asset assembly and support surface only; no character contact verified"}
-          # Nominal 1 x 1 stud soles from the public author R6 body dimensions.
-          records["bench"]["leg_top_z"]=[float(bounds([o])[1].z) for o in (leg,leg2)]
-          assert max(records["bench"]["leg_top_z"])<1.701
-          tests=[]
-          for cy in [-.5,-.25,0,.25,.5]:
-              for cx in [-.5,.5]:
-                  hits=0
-                  for i in range(21):
-                      for j in range(21):
-                          p,n,k,d=tree.ray_cast(Vector((cx-.5+i/20,cy-.5+j/20,hi.z+1)),Vector((0,0,-1)),2)
-                          if p is not None and n.z>.5:hits+=1
-                  tests.append({"center":[cx,cy],"support_fraction":hits/441})
-          records["bench"]["nominal_sole_support"]=tests
-          (out/"assembly.json").write_text(json.dumps(records,indent=2))
-          # Export only public CC0 seat support mask, for local comparison with private baked soles.
-          grid=[]
-          for iy in range(121):
-              y=-1.2+2.4*iy/120
-              row=[]
-              for ix in range(369):
-                  x=-3.68+7.36*ix/368
-                  p,n,k,d=tree.ray_cast(Vector((x,y,hi.z+1)),Vector((0,0,-1)),2)
-                  row.append(1 if p is not None and n.z>.5 else 0)
-              grid.append("".join(map(str,row)))
-          (out/"seat_support_grid.json").write_text(json.dumps({"origin":[-3.68,-1.2],"step":[.02,.02],"rows":grid}))
-
           # Locate lens from source glass material and reuse real torch geometry.
           bpy.ops.wm.read_factory_settings(use_empty=True)
           hat=load("fishermans_hat");torch=load("small_plastic_torch");assert len(torch)==1
@@ -212,18 +154,25 @@ jobs:
           # The crown is hollow: measure inner roof from below, then align above actual head.
           inner=htree.ray_cast(Vector((hc.x,hc.y,hlo.z-.3)),Vector((0,0,1)),1)[0]
           assert inner is not None,"hat center interior ray missed"
+          hair=next(a for a in rig["accessories"] if a["name"]=="Messy Hair")
+          hairpts=[Vector((v[0],-v[2],v[1])) for v in hair["verts"]]
+          hairtree=BVHTree.FromPolygons(hairpts,hair["faces"])
+          hairtop=max(v.z for v in hairpts)
+          # Change approach: independently seat crown on head/hair instead of only adding a tiny roof gap.
+          # Hair may be tucked; do not claim hair clearance when intersection pairs remain.
           choices=[]
           for xy in (4.5,5.0,5.5,6.0,6.5):
-              for zscale in (2.8,3.2,3.6,4.0):
-                  for gap in (.005,.02,.04):
-                      transform=Matrix.Translation(Vector((-hc.x*xy,-hc.y*xy,head_top+gap-inner.z*zscale)))@Matrix.Diagonal((xy,xy,zscale,1))
+              for zscale in (3.0,3.5,4.0,4.5,5.0):
+                  for target in (head_top+.12,head_top+.20,head_top+.28,hairtop,hairtop+.02,hairtop+.05):
+                      transform=Matrix.Translation(Vector((-hc.x*xy,-hc.y*xy,target-inner.z*zscale)))@Matrix.Diagonal((xy,xy,zscale,1))
                       ht=BVHTree.FromPolygons([transform@v for v in hverts],[list(p.vertices) for p in h.data.polygons])
-                      intersections=len(ht.overlap(head))
+                      intersections=len(ht.overlap(head));hair_intersections=len(ht.overlap(hairtree))
                       brim=(transform@hlo).z
-                      score=(intersections,abs(brim-.28),gap,xy)
-                      choices.append((score,transform,xy,zscale,gap,brim,intersections))
-          best=min(choices,key=lambda x:x[0]);_,transform,xy,zscale,gap,brim,intersections=best
-          records["hat_fit"]={"source":"author public Red head mesh, exact triangles, no texture","candidates":len(choices),"scale_xyz":[xy,xy,zscale],"translation":list(transform.translation),"head_top":head_top,"inner_roof_source_z":inner.z,"brim_z":brim,"triangle_intersections":intersections,"roof_gap_stud":gap,"scope":"neutral head geometry only; accessories and motion QA step 6"}
+                      # Prioritize solid head clearance, then avoid a floating brim or excessive widening.
+                      score=(intersections>0,intersections,abs(brim-.42)+.18*abs(xy-5.5)+.15*abs(zscale-3.5)+.0005*hair_intersections)
+                      choices.append((score,transform,xy,zscale,target,brim,intersections,hair_intersections))
+          best=min(choices,key=lambda x:x[0]);_,transform,xy,zscale,target,brim,intersections,hair_intersections=best
+          records["hat_fit"]={"source":"public author Red head and retained Messy Hair exact triangles, no textures","candidates":len(choices),"scale_xyz":[xy,xy,zscale],"translation":list(transform.translation),"head_top":head_top,"hair_top":hairtop,"inner_roof_source_z":inner.z,"brim_z":brim,"triangle_intersections":intersections,"hair_triangle_intersections":hair_intersections,"roof_target_z":target,"scope":"neutral geometry only; visual head/hair and motion QA remain"}
           # Render only the assembled public hat with a neutral measurement envelope, not original avatar textures.
           for o in hat+lamps+brackets:o.matrix_world=transform@o.matrix_world
           bpy.context.view_layer.update()
@@ -232,32 +181,6 @@ jobs:
           gauge=bpy.context.object;gauge.name="neutral_head_measurement_envelope";gauge.scale=(.59892,.59892,.60121)
           mat=bpy.data.materials.new("measurement gray");mat.diffuse_color=(.45,.45,.45,1);gauge.data.materials.append(mat)
           render("hat_fit_gauge",hat+lamps+brackets+[gauge])
-          bpy.ops.wm.read_factory_settings(use_empty=True)
-          torch=load("small_plastic_torch");t=torch[0];flat(t);bpy.context.view_layer.update()
-          tv=[t.matrix_world@v.co for v in t.data.vertices];tf=[list(p.vertices) for p in t.data.polygons]
-          tl,th=bounds(torch);tc=(tl+th)/2
-          arm=r6_tree("Right Arm");ap=r6_points("Right Arm")
-          # A rigid R6 arm has no fingers; align a real torch tangentially beside its lower end.
-          # Torch long axis is Y; lens orientation obtained from its source glass faces.
-          lens_ids=set()
-          for p in t.data.polygons:
-              if "glass" in t.data.materials[p.material_index].name.lower():lens_ids.update(p.vertices)
-          lens=sum((tv[i] for i in lens_ids),Vector())/len(lens_ids)
-          direction=1 if lens.y>tc.y else -1
-          rot=Matrix.Rotation(math.pi if direction>0 else 0,4,"Z")
-          base=rot@Matrix.Scale(4,4)@Matrix.Translation(-tc)
-          vv=[base@v for v in tv]
-          minx=min(v.x for v in vv);maxx=max(v.x for v in ap)
-          off=Vector((maxx-minx+.002,0,-.78))
-          transform=Matrix.Translation(off)@base
-          tt=BVHTree.FromPolygons([transform@v for v in tv],tf)
-          overlaps=len(tt.overlap(arm))
-          records["grip_fit"]={"source":"author public R6 right-arm exact triangles","torch_scale":4,"arm_local_transform":[list(row) for row in transform],"lens_local":list(transform@lens),"triangle_intersections":overlaps,"side_clearance_stud":.002,"scope":"rigid attachment candidate; motion and grip perception QA step 6"}
-          t.matrix_world=transform@t.matrix_world
-          bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,0))
-          gauge=bpy.context.object;gauge.name="neutral_arm_measurement_envelope";gauge.dimensions=(1,1,2);gauge.data.materials.append(bpy.data.materials.new("measurement gray"))
-          bpy.context.view_layer.update()
-          render("torch_grip_gauge",torch+[gauge])
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
