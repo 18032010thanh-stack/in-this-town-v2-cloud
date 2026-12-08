@@ -1,4 +1,4 @@
-name: Custom Town architecture build
+name: Custom Town architecture R2 facade repair
 on:
   push:
     branches: [custom-town-v1]
@@ -72,12 +72,12 @@ jobs:
             # curb ramps rise from road to sidewalk within the crossing ends
             for side in (-1,1):
              ex=x0 if side==-1 else x1;inner=ex+side*2
-             mesh(q["id"]+"_RAMP"+str(side),[(ex,y0,0.012),(ex,y1,0.012),(inner,y1,.25),(inner,y0,.25)],[(0,1,2,3)],"concrete")
+             mesh(q["id"]+"_RAMP"+str(side),[(ex,y0,.25),(ex,y1,.25),(inner,y1,.012),(inner,y0,.012)],[(0,1,2,3)],"concrete")
            else:
             for j in range(1,int(d),3):box(q["id"]+"_"+str(j),[(x0+x1)/2,y0+j,.007],[w*.8,1.1,.009],"paint")
             for side in (-1,1):
              ey=y0 if side==-1 else y1;inner=ey+side*2
-             mesh(q["id"]+"_RAMP"+str(side),[(x0,ey,.012),(x1,ey,.012),(x1,inner,.25),(x0,inner,.25)],[(0,1,2,3)],"concrete")
+             mesh(q["id"]+"_RAMP"+str(side),[(x0,ey,.25),(x1,ey,.25),(x1,inner,.012),(x0,inner,.012)],[(0,1,2,3)],"concrete")
           for y in (0,120):
            for x in range(-134,335,11):
             if min(abs(x-t) for t in (0,120,240))>18:box(f"LANE_H_{x}_{y}",[x,y,.012],[5,.16,.012],"paint")
@@ -96,7 +96,7 @@ jobs:
            # Local front is -Y, transform retains exact global bounding rectangle.
            ang={"S":0,"N":math.pi,"W":-math.pi/2,"E":math.pi/2}[B["front"]]
            w,d=(D,W) if B["front"] in ("W","E") else (W,D)
-           T=Matrix.Translation((x,y,.05))@Matrix.Rotation(ang,4,"Z")
+           T=Matrix.Translation((x,y,-.05))@Matrix.Rotation(ang,4,"Z")
            wall="wall"+str(i%6);roof="roof"+str(i%4);g=kind not in ["modern_flat","townhouse","shop","cafe"]
            base=.4;rh=min(4,H*.22) if g else .65;h=H-rh-base-.2
            def Bx(suffix,center,size,m):return box(n+"_"+suffix,center,size,m,r,T)
@@ -139,9 +139,9 @@ jobs:
             Bx("DOOR_TRIM",[doorx,front-.04,.4],[2.55,.18,5.2],"trim");Bx("DOOR",[doorx,front-.16,.45],[2.15,.18,4.85],"door")
             for q in [-1,1]:
              wx=q*w*.28
-             if kind=="gable_L" and q==1:wx=-w*.39
+             if kind=="gable_L":wx=-w*.36 if q==-1 else w*.04
              if kind=="courtyard":wx=q*w*.15
-             window("F"+str(q),wx,front,2.7,min(2.9,w*.18),2.5)
+             window("F"+str(q),wx,front,2.7,min(2.6,w*.14),2.5)
             if kind in ["two_storey","townhouse"]:
              for q in [-1,0,1]:window("UP"+str(q),q*w*.29,front,h*.59,2.5,2.7)
             if kind=="modern_flat":
@@ -153,6 +153,28 @@ jobs:
             if kind not in ["gable_L","courtyard","modern_flat"]:
              for q in [-1,1]:
               Bx("BACK_FRAME"+str(q),[q*w*.26,d/2+.035,2.7],[3.1,.15,2.9],"trim");Bx("BACK_GLASS"+str(q),[q*w*.26,d/2+.13,2.88],[2.75,.08,2.5],"glass")
+           # Detail actual exposed faces of irregular house volumes.
+           if kind in ["gable_L","courtyard","modern_flat"]:
+            if kind=="courtyard":
+             for q in [-1,1]:
+              window("WING_FRONT"+str(q),q*w*.35,-d*.5,2.7,min(2.8,w*.16),2.5)
+            for q in [-1,1]:
+             for v in [-.25,.23]:
+              sx=q*w*.5
+              if kind=="gable_L" and q==1 and v>.16:sx=w*.2
+              window("OUTER"+str(q)+str(v),sx,v*d,2.7,2.6,2.5,side=q)
+            rearw=w*.7 if kind=="gable_L" else w; rearx=-w*.15 if kind=="gable_L" else 0
+            for q in [-1,1]:
+             Bx("BACK_TRIM"+str(q),[rearx+q*rearw*.25,d*.5+.06,2.6],[3,.15,2.85],"trim")
+             Bx("BACK_WINDOW"+str(q),[rearx+q*rearw*.25,d*.5+.17,2.78],[2.65,.08,2.5],"glass")
+           if kind not in ["shop","cafe"]:
+            Bx("ENTRY_STEP",[doorx,front-.55,.03],[3.6,1.1,.39],"foundation")
+            Bx("DOOR_HANDLE",[doorx+.72,front-.28,2.65],[.18,.13,.2],"steel")
+           else:
+            # Generic fictional business text, not branded asset.
+            crv=bpy.data.curves.new(n+"_SIGN_TEXT","FONT");crv.body="CAFE" if kind=="cafe" else ("MARKET" if i%2 else "CORNER SHOP")
+            crv.align_x="CENTER";crv.align_y="CENTER";crv.size=1.05;crv.extrude=.012
+            ob=bpy.data.objects.new(n+"_SIGN_TEXT",crv);C[r].objects.link(ob);ob.matrix_world=T@Matrix.Translation((0,front-.36,8.12))@Matrix.Rotation(math.pi/2,4,"X");ob.data.materials.append(M["paint"])
           for i,B in enumerate(D["buildings"]):house(B,i)
           for o in D["shelters"]:
            x,y,z=o["center"];w,d,h=o["size"];r=o["region"]
@@ -180,6 +202,7 @@ jobs:
           for o in cams:
            S.camera=o;S.render.filepath=str(out/(o.name+".png"));bpy.ops.render.render(write_still=True)
           PY
+          python3 -m py_compile build_architecture.py
           blender -b -t 4 --python-exit-code 1 --python build_architecture.py
           cp architecture_config.json build_architecture.py evidence/
       - uses: actions/upload-artifact@v4
