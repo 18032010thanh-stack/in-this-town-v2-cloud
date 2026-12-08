@@ -1,4 +1,4 @@
-name: Custom Town corrected assembly audit
+name: Custom Town functional geometry and light audit
 on:
   push:
     branches: [custom-town-v1]
@@ -64,6 +64,11 @@ jobs:
                       manifest.append({"name":name,"source":api,"license":"CC0-1.0 Poly Haven","files":records})
                   except Exception as e:
                       manifest.append({"name":name,"error":str(e)})
+          for name,expected in [("car-kit/sedan","bcae84827ec41907f7f8ac8a314fa670cd372da1"),("city-kit-roads/light-curved","fbe00e66616a20b0edc3b8b36039bec1dbc5953a")]:
+              url=f"https://raw.githubusercontent.com/Hidencod/tge-assets/e5bd31ec8b339b25d66dd5816a21dd517bd1ae87/packs/{name}.glb"
+              data=get(url);actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest();assert actual==expected
+              dest=pathlib.Path("inputs",name.split("/")[-1]);dest.mkdir();(dest/"model.glb").write_bytes(data)
+              manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"license":"CC0-1.0 Kenney"})
           pathlib.Path("evidence/sources.json").write_text(json.dumps(manifest,indent=2))
           PY
       - name: Inspect and render asset samples
@@ -75,7 +80,7 @@ jobs:
           from mathutils import Matrix
           records={}
           def load(name):
-              path=next(pathlib.Path("inputs",name).glob("*.gltf"))
+              path=next(p for p in pathlib.Path("inputs",name).iterdir() if p.suffix in (".gltf",".glb"))
               old=set(bpy.context.scene.objects)
               bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
               bpy.context.view_layer.update()
@@ -114,7 +119,7 @@ jobs:
           seat.matrix_world=Matrix.Scale(4,4)@Matrix.Translation(Vector((-(sl.x+sh.x)/2,-(sl.y+sh.y)/2,0)))@sm
           leg2=duplicate(leg)
           for obj,x in [(leg,-.72),(leg2,.72)]:
-              obj.matrix_world=Matrix.Scale(4,4)@Matrix.Translation(Vector((x-(ll.x+lh.x)/2,-(ll.y+lh.y)/2,-ll.z)))@lm
+              obj.matrix_world=Matrix.Diagonal((4,4,1.70/(lh.z-ll.z),1))@Matrix.Translation(Vector((x-(ll.x+lh.x)/2,-(ll.y+lh.y)/2,-ll.z)))@lm
           objs=[seat,leg,leg2]
           bpy.context.view_layer.update()
           lo,hi=bounds([seat]);l0,l1=bounds(objs)
@@ -133,6 +138,19 @@ jobs:
                   if p is not None and n.z>.5:hits.append(float(p.z))
                   else:miss+=1
           records["bench"]={"parts":[o.name for o in objs],"leg_centers_x":leg_centers,"bounds":[list(l0),list(l1)],"seat_bounds":[list(lo),list(hi)],"seat_rays":{"hits":len(hits),"misses":miss,"z_min":min(hits) if hits else None,"z_max":max(hits) if hits else None},"scope":"asset assembly and support surface only; no character contact verified"}
+          # Nominal 1 x 1 stud soles from the public author R6 body dimensions.
+          records["bench"]["leg_top_z"]=[float(bounds([o])[1].z) for o in (leg,leg2)]
+          assert max(records["bench"]["leg_top_z"])<1.701
+          tests=[]
+          for cy in [-.5,-.25,0,.25,.5]:
+              for cx in [-.5,.5]:
+                  hits=0
+                  for i in range(21):
+                      for j in range(21):
+                          p,n,k,d=tree.ray_cast(Vector((cx-.5+i/20,cy-.5+j/20,hi.z+1)),Vector((0,0,-1)),2)
+                          if p is not None and n.z>.5:hits+=1
+                  tests.append({"center":[cx,cy],"support_fraction":hits/441})
+          records["bench"]["nominal_sole_support"]=tests
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
           render("bench_assembled",objs)
           # Locate lens from source glass material and reuse real torch geometry.
@@ -173,7 +191,56 @@ jobs:
           bpy.context.view_layer.update()
           records["hat"]={"lamp_count":len(lamps),"torch_scale":.4,"lens_material_vertices":len(lens_ids),"mounts":mounts,"hat_bounds":[list(hlo),list(hhi)],"scope":"crown bbox clearance and structural mount ray checked; character head fit and live beams not yet validated"}
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
+          # Actual lens anchors, independent spotlights, no character material.
+          for i,m in enumerate(mounts):
+              direction=Vector(m["direction"])
+              pos=Vector(m["lens"])+direction*.003
+              bpy.ops.object.light_add(type="SPOT",location=pos)
+              light=bpy.context.object;light.name=f"lens_light_{i}"
+              light.rotation_euler=(direction+Vector((0,0,-.35))).to_track_quat("-Z","Y").to_euler()
+              light.data.energy=1.2;light.data.spot_size=math.radians(35);light.data.spot_blend=.3;light.data.shadow_soft_size=.002
+          records["hat"]["active_light_count"]=4
+          records["hat"]["head_width_source_stud"]=1.19784
+          records["hat"]["scope"]="CC0 assembly and functional spot sources; character fit not rendered"
           render("hat_four_lamps",hat+lamps+brackets)
+          # Determine front direction of sedan by front wheel positions; ray to actual body.
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          car=load("sedan");body=next(o for o in car if o.name=="body")
+          cl,ch=bounds(car)
+          front=[o for o in car if "wheel-front" in o.name]
+          rear=[o for o in car if "wheel-back" in o.name]
+          assert len(front)==len(rear)==2
+          fy=sum(o.matrix_world.translation.y for o in front)/2;ry=sum(o.matrix_world.translation.y for o in rear)/2
+          sign=1 if fy>ry else -1
+          bt=BVHTree.FromPolygons([body.matrix_world@v.co for v in body.data.vertices],[list(p.vertices) for p in body.data.polygons])
+          # Candidate headlamp anchor grid on front body; find outermost frontal surface, not a claimed lens.
+          anchors=[]
+          for x in [-.48,.48]:
+              opts=[]
+              for z in [.52,.58,.64,.70,.76]:
+                  p,n,k,d=bt.ray_cast(Vector((x,(ch.y if sign>0 else cl.y)+sign,z)),Vector((0,-sign,0)),4)
+                  if p is not None and n.y*sign>.5:opts.append((p,n))
+              assert opts,"no frontal body hit"
+              p,n=max(opts,key=lambda a:a[0].y*sign)
+              pos=p+Vector((0,sign*.025,0))
+              bpy.ops.object.light_add(type="SPOT",location=pos)
+              light=bpy.context.object;light.name=f"front_light_{len(anchors)}";light.rotation_euler=Vector((0,sign,-.16)).to_track_quat("-Z","Y").to_euler()
+              light.data.energy=65;light.data.spot_size=math.radians(32);light.data.spot_blend=.4;light.data.shadow_soft_size=.02
+              anchors.append({"position":list(pos),"surface":list(p),"normal":list(n)})
+          records["sedan"]={"front_axis_y":sign,"candidate_anchors":anchors,"scope":"front mesh surface hit; lens color/actual headlight alignment still requires visual QA"}
+          render("sedan_lights",car)
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          pole=load("light-curved");pl,ph=bounds(pole)
+          # Sample underside of curved lamp head near the end of its arm.
+          ob=pole[0];pt=BVHTree.FromPolygons([ob.matrix_world@v.co for v in ob.data.vertices],[list(p.vertices) for p in ob.data.polygons])
+          py=ph.y-.02 if abs(ph.y)>abs(pl.y) else pl.y+.02
+          hit,n,k,d=pt.ray_cast(Vector(((pl.x+ph.x)/2,py,ph.z+.2)),Vector((0,0,-1)),1)
+          assert hit is not None,"lamp head ray missed"
+          anchor=Vector((hit.x,hit.y,hit.z-.035))
+          bpy.ops.object.light_add(type="SPOT",location=anchor);light=bpy.context.object;light.name="street_light_candidate";light.rotation_euler=(0,0,0);light.data.energy=25;light.data.spot_size=math.radians(65);light.data.spot_blend=.45
+          records["street_lamp"]={"candidate_anchor":list(anchor),"scope":"top ray to lamp geometry, underside offset provisional"}
+          render("street_lamp_light",pole)
+          (out/"assembly.json").write_text(json.dumps(records,indent=2))
           
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
