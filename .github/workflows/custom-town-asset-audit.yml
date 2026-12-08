@@ -1,4 +1,4 @@
-name: Custom Town outdoor seating and hat audit
+name: Custom Town selected asset assembly audit
 on:
   push:
     branches: [custom-town-v1]
@@ -44,7 +44,7 @@ jobs:
                   manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"git_blob_sha":actual,"license":"CC0-1.0 Quaternius","bytes":len(data)})
           else:
               from urllib.parse import urlparse
-              for name in ["modular_street_seating","fishermans_hat"]:
+              for name in ["modular_street_seating","fishermans_hat","small_plastic_torch"]:
                   try:
                       api=f"https://api.polyhaven.com/files/{name}"
                       files=json.loads(get(api))
@@ -72,40 +72,91 @@ jobs:
           import bpy, json, pathlib, math
           from mathutils import Vector
           out=pathlib.Path("evidence").resolve()
-          records=[]
-          for path in sorted(p for p in pathlib.Path("inputs").rglob("*") if p.suffix in (".glb",".gltf")):
-              bpy.ops.wm.read_factory_settings(use_empty=True)
+          from mathutils import Matrix
+          records={}
+          def load(name):
+              path=next(pathlib.Path("inputs",name).glob("*.gltf"))
+              old=set(bpy.context.scene.objects)
               bpy.ops.import_scene.gltf(filepath=str(path.resolve()))
               bpy.context.view_layer.update()
-              meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]
-              assert meshes, path.name
-              points=[o.matrix_world @ Vector(v) for o in meshes for v in o.bound_box]
-              lo=Vector(tuple(min(p[k] for p in points) for k in range(3)))
-              hi=Vector(tuple(max(p[k] for p in points) for k in range(3)))
-              center=(lo+hi)*0.5
-              extent=max(hi-lo)
-              assert extent>0
-              record={"name":path.stem,"world_min":list(lo),"world_max":list(hi),"size_xyz":list(hi-lo),"units":"unscaled Blender imported GLB units","objects":[{"name":o.name,"materials":[m.name for m in o.data.materials if m],"vertices":len(o.data.vertices)} for o in meshes],"images":[{"name":i.name,"size":list(i.size)} for i in bpy.data.images if i.size[0]>0]}
-              record["mesh_bounds"]=[{"name":o.name,"min":[min((o.matrix_world @ Vector(v))[k] for v in o.bound_box) for k in range(3)],"max":[max((o.matrix_world @ Vector(v))[k] for v in o.bound_box) for k in range(3)]} for o in meshes]
-              records.append(record)
-              bpy.ops.mesh.primitive_plane_add(size=extent*8,location=(center.x,center.y,lo.z-extent*.015))
-              floor=bpy.context.object
-              mat=bpy.data.materials.new("Audit neutral backdrop");mat.diffuse_color=(.27,.29,.32,1);floor.data.materials.append(mat)
-              bpy.ops.object.camera_add(location=center+Vector((1.8,-2.4,1.5))*extent)
-              cam=bpy.context.object
-              cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
-              cam.data.type="ORTHO";cam.data.ortho_scale=extent*1.8;cam.data.clip_end=extent*100+100
-              scene=bpy.context.scene;scene.camera=cam;scene.world=bpy.data.worlds.new("Audit world");scene.world.use_nodes=True;scene.world.node_tree.nodes.get("Background").inputs["Strength"].default_value=.35
-              scene.render.engine="CYCLES";scene.cycles.samples=24;scene.cycles.use_denoising=True;scene.view_settings.view_transform="AgX";scene.view_settings.exposure=-0.5
-              for offset,power,size in [((1,-2,3),180,2),((-2,1,2),90,2)]:
+              return [o for o in bpy.context.scene.objects if o not in old and o.type=="MESH"]
+          def bounds(objs):
+              ps=[o.matrix_world@Vector(v) for o in objs for v in o.bound_box]
+              return [Vector(tuple(fn(p[k] for p in ps) for k in range(3))) for fn in (min,max)]
+          def flat(o):
+              m=o.matrix_world.copy();o.parent=None;o.matrix_world=m
+          def duplicate(o):
+              d=o.copy();d.data=o.data.copy();bpy.context.collection.objects.link(d);return d
+          def render(name,objs):
+              lo,hi=bounds(objs);center=(lo+hi)*.5;extent=max(hi-lo)
+              bpy.ops.mesh.primitive_plane_add(size=extent*8,location=(center.x,center.y,lo.z-extent*.01))
+              floor=bpy.context.object;m=bpy.data.materials.new("neutral");m.diffuse_color=(.24,.26,.28,1);floor.data.materials.append(m)
+              bpy.ops.object.camera_add(location=center+Vector((1.5,-2.5,1.4))*extent)
+              cam=bpy.context.object;cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler();cam.data.type="ORTHO";cam.data.ortho_scale=extent*1.65;cam.data.clip_end=extent*100+100
+              sc=bpy.context.scene;sc.camera=cam;sc.world=bpy.data.worlds.new("neutral world");sc.world.use_nodes=True;sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value=.4
+              sc.render.engine="CYCLES";sc.cycles.samples=24;sc.cycles.use_denoising=True
+              sc.view_settings.view_transform="AgX";sc.view_settings.exposure=-.5
+              for offset,power in [((1,-2,3),180),((-2,1,2),90)]:
                   bpy.ops.object.light_add(type="AREA",location=center+Vector(offset)*extent)
-                  light=bpy.context.object;light.data.energy=power*extent*extent;light.data.shape="DISK";light.data.size=extent*size
-                  light.rotation_euler=(center-light.location).to_track_quat("-Z","Y").to_euler()
-              scene.render.resolution_x=480;scene.render.resolution_y=480;scene.render.resolution_percentage=100
-              scene.render.image_settings.file_format="PNG";scene.render.filepath=str(out/(path.stem+".png"))
-              bpy.ops.render.render(write_still=True)
-              (out/"dimensions.json").write_text(json.dumps(records,indent=2))
-          assert records, "No candidate imported"
+                  l=bpy.context.object;l.data.energy=power*extent**2;l.data.shape="DISK";l.data.size=extent*2;l.rotation_euler=(center-l.location).to_track_quat("-Z","Y").to_euler()
+              sc.render.resolution_x=640;sc.render.resolution_y=480;sc.render.resolution_percentage=100;sc.render.image_settings.file_format="PNG";sc.render.filepath=str(out/(name+".png"));bpy.ops.render.render(write_still=True)
+          # Reassemble only original CC0 pieces, with no private character input.
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          meshes=load("modular_street_seating");parts={o.name:o for o in meshes}
+          seat=parts["seat_bench"];leg=parts["legs_double"]
+          for o in (seat,leg):flat(o)
+          for o in meshes:
+              if o not in (seat,leg):bpy.data.objects.remove(o,do_unlink=True)
+          bpy.context.view_layer.update()
+          lo,hi=bounds([seat]);seat.location.x-=(lo.x+hi.x)/2
+          lo,hi=bounds([leg]);leg.location.x-=(lo.x+hi.x)/2+.72
+          leg2=duplicate(leg);leg2.location.x+=1.44
+          objs=[seat,leg,leg2]
+          for o in objs:o.matrix_world=Matrix.Scale(4,4)@o.matrix_world
+          bpy.context.view_layer.update()
+          lo,hi=bounds([seat]);l0,l1=bounds(objs)
+          # Sample actual seat triangles, not just its bounding box.
+          from mathutils.bvhtree import BVHTree
+          verts=[seat.matrix_world@v.co for v in seat.data.vertices]
+          tree=BVHTree.FromPolygons(verts,[list(p.vertices) for p in seat.data.polygons])
+          hits=[];miss=0
+          for i in range(61):
+              for j in range(25):
+                  x=lo.x+(hi.x-lo.x)*(.02+.96*i/60);y=lo.y+(hi.y-lo.y)*(.02+.96*j/24)
+                  p,n,k,d=tree.ray_cast(Vector((x,y,hi.z+2)),Vector((0,0,-1)),4)
+                  if p is not None and n.z>.5:hits.append(float(p.z))
+                  else:miss+=1
+          records["bench"]={"parts":[o.name for o in objs],"bounds":[list(l0),list(l1)],"seat_bounds":[list(lo),list(hi)],"seat_rays":{"hits":len(hits),"misses":miss,"z_min":min(hits) if hits else None,"z_max":max(hits) if hits else None},"scope":"asset assembly and support surface only; no character contact verified"}
+          (out/"assembly.json").write_text(json.dumps(records,indent=2))
+          render("bench_assembled",objs)
+          # Locate lens from source glass material and reuse real torch geometry.
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          hat=load("fishermans_hat");torch=load("small_plastic_torch");assert len(torch)==1
+          h=hat[0];t=torch[0];flat(h);flat(t)
+          bpy.context.view_layer.update()
+          lens_ids=set()
+          for p in t.data.polygons:
+              if "glass" in t.data.materials[p.material_index].name.lower():lens_ids.update(p.vertices)
+          assert lens_ids,"source lens material missing"
+          lens=sum((t.matrix_world@t.data.vertices[i].co for i in lens_ids),Vector())/len(lens_ids)
+          lo,hi=bounds([t]);tc=(lo+hi)/2
+          axis=lens-tc;axis.z=0;assert axis.length>.001;axis.normalize()
+          hlo,hhi=bounds(hat);hc=(hlo+hhi)/2
+          mounts=[];lamps=[]
+          for i in range(4):
+              angle=i*math.pi/2;direction=Vector((math.cos(angle),math.sin(angle),0))
+              rotation=Matrix.Rotation(math.atan2(direction.y,direction.x)-math.atan2(axis.y,axis.x),4,"Z")
+              d=duplicate(t);target=Vector((hc.x,hc.y,hhi.z-.018))+direction*.105
+              transform=Matrix.Translation(target)@rotation@Matrix.Scale(.40,4)@Matrix.Translation(-tc)
+              d.matrix_world=transform@t.matrix_world
+              mounts.append({"lens":list(transform@lens),"direction":list(direction)})
+              lamps.append(d)
+          bpy.data.objects.remove(t,do_unlink=True)
+          bpy.context.view_layer.update()
+          records["hat"]={"lamp_count":len(lamps),"torch_scale":.4,"lens_material_vertices":len(lens_ids),"mounts":mounts,"hat_bounds":[list(hlo),list(hhi)],"scope":"visual assembly candidate only; mounting collision, head fit and live beams not yet validated"}
+          (out/"assembly.json").write_text(json.dumps(records,indent=2))
+          render("hat_four_lamps",hat+lamps)
+          
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
       - uses: actions/upload-artifact@v4
