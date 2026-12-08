@@ -1,4 +1,4 @@
-name: Custom Town functional geometry and light audit
+name: Custom Town rig dimension fit audit
 on:
   push:
     branches: [custom-town-v1]
@@ -64,11 +64,11 @@ jobs:
                       manifest.append({"name":name,"source":api,"license":"CC0-1.0 Poly Haven","files":records})
                   except Exception as e:
                       manifest.append({"name":name,"error":str(e)})
-          for name,expected in [("car-kit/sedan","bcae84827ec41907f7f8ac8a314fa670cd372da1"),("city-kit-roads/light-curved","fbe00e66616a20b0edc3b8b36039bec1dbc5953a")]:
-              url=f"https://raw.githubusercontent.com/Hidencod/tge-assets/e5bd31ec8b339b25d66dd5816a21dd517bd1ae87/packs/{name}.glb"
-              data=get(url);actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest();assert actual==expected
-              dest=pathlib.Path("inputs",name.split("/")[-1]);dest.mkdir();(dest/"model.glb").write_bytes(data)
-              manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"license":"CC0-1.0 Kenney"})
+          url="https://raw.githubusercontent.com/CocajolaOffical/town-story-engine/709befbdfc002d8065014fffa1e86fe174f5b930/assets/avatars_classic/red/avatar.json"
+          data=get(url);actual=hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
+          assert actual=="e68bde4dfe025332414743cc0a0cbc0aaaa2a6fb"
+          pathlib.Path("inputs/red_avatar.json").write_bytes(data)
+          manifest.append({"name":"author public rig geometry","source":url,"git_blob_sha":actual,"scope":"transient numeric fit analysis; no textures or raw rig uploaded"})
           pathlib.Path("evidence/sources.json").write_text(json.dumps(manifest,indent=2))
           PY
       - name: Inspect and render asset samples
@@ -152,7 +152,18 @@ jobs:
                   tests.append({"center":[cx,cy],"support_fraction":hits/441})
           records["bench"]["nominal_sole_support"]=tests
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
-          render("bench_assembled",objs)
+          # Export only public CC0 seat support mask, for local comparison with private baked soles.
+          grid=[]
+          for iy in range(121):
+              y=-1.2+2.4*iy/120
+              row=[]
+              for ix in range(369):
+                  x=-3.68+7.36*ix/368
+                  p,n,k,d=tree.ray_cast(Vector((x,y,hi.z+1)),Vector((0,0,-1)),2)
+                  row.append(1 if p is not None and n.z>.5 else 0)
+              grid.append("".join(map(str,row)))
+          (out/"seat_support_grid.json").write_text(json.dumps({"origin":[-3.68,-1.2],"step":[.02,.02],"rows":grid}))
+
           # Locate lens from source glass material and reuse real torch geometry.
           bpy.ops.wm.read_factory_settings(use_empty=True)
           hat=load("fishermans_hat");torch=load("small_plastic_torch");assert len(torch)==1
@@ -191,57 +202,63 @@ jobs:
           bpy.context.view_layer.update()
           records["hat"]={"lamp_count":len(lamps),"torch_scale":.4,"lens_material_vertices":len(lens_ids),"mounts":mounts,"hat_bounds":[list(hlo),list(hhi)],"scope":"crown bbox clearance and structural mount ray checked; character head fit and live beams not yet validated"}
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
-          # Actual lens anchors, independent spotlights, no character material.
-          for i,m in enumerate(mounts):
-              direction=Vector(m["direction"])
-              pos=Vector(m["lens"])+direction*.003
-              bpy.ops.object.light_add(type="SPOT",location=pos)
-              light=bpy.context.object;light.name=f"lens_light_{i}"
-              light.rotation_euler=(direction+Vector((0,0,-.35))).to_track_quat("-Z","Y").to_euler()
-              light.data.energy=1.2;light.data.spot_size=math.radians(35);light.data.spot_blend=.3;light.data.shadow_soft_size=.002
-          records["hat"]["active_light_count"]=4
-          records["hat"]["head_width_source_stud"]=1.19784
-          records["hat"]["scope"]="CC0 assembly and functional spot sources; character fit not rendered"
-          render("hat_four_lamps",hat+lamps+brackets)
-          # Determine front direction of sedan by front wheel positions; ray to actual body.
+          rig=json.loads(pathlib.Path("inputs/red_avatar.json").read_text())
+          def r6_points(name):
+              return [Vector((v[0],-v[2],v[1])) for v in rig["parts"][name]["verts"]]
+          def r6_tree(name):
+              p=rig["parts"][name]
+              return BVHTree.FromPolygons(r6_points(name),p["faces"])
+          head=r6_tree("Head");hp=r6_points("Head");head_top=max(v.z for v in hp)
+          # The crown is hollow: measure inner roof from below, then align above actual head.
+          inner=htree.ray_cast(Vector((hc.x,hc.y,hlo.z-.3)),Vector((0,0,1)),1)[0]
+          assert inner is not None,"hat center interior ray missed"
+          choices=[]
+          for xy in (4.5,5.0,5.5,6.0,6.5):
+              for zscale in (2.8,3.2,3.6,4.0):
+                  for gap in (.005,.02,.04):
+                      transform=Matrix.Translation(Vector((-hc.x*xy,-hc.y*xy,head_top+gap-inner.z*zscale)))@Matrix.Diagonal((xy,xy,zscale,1))
+                      ht=BVHTree.FromPolygons([transform@v for v in hverts],[list(p.vertices) for p in h.data.polygons])
+                      intersections=len(ht.overlap(head))
+                      brim=(transform@hlo).z
+                      score=(intersections,abs(brim-.28),gap,xy)
+                      choices.append((score,transform,xy,zscale,gap,brim,intersections))
+          best=min(choices,key=lambda x:x[0]);_,transform,xy,zscale,gap,brim,intersections=best
+          records["hat_fit"]={"source":"author public Red head mesh, exact triangles, no texture","candidates":len(choices),"scale_xyz":[xy,xy,zscale],"translation":list(transform.translation),"head_top":head_top,"inner_roof_source_z":inner.z,"brim_z":brim,"triangle_intersections":intersections,"roof_gap_stud":gap,"scope":"neutral head geometry only; accessories and motion QA step 6"}
+          # Render only the assembled public hat with a neutral measurement envelope, not original avatar textures.
+          for o in hat+lamps+brackets:o.matrix_world=transform@o.matrix_world
+          bpy.context.view_layer.update()
+          # Actual mesh contact is measured above; visualization uses a simple head bounding ellipsoid, not character asset.
+          bpy.ops.mesh.primitive_uv_sphere_add(segments=32,ring_count=16,radius=1,location=(0,0,0))
+          gauge=bpy.context.object;gauge.name="neutral_head_measurement_envelope";gauge.scale=(.59892,.59892,.60121)
+          mat=bpy.data.materials.new("measurement gray");mat.diffuse_color=(.45,.45,.45,1);gauge.data.materials.append(mat)
+          render("hat_fit_gauge",hat+lamps+brackets+[gauge])
           bpy.ops.wm.read_factory_settings(use_empty=True)
-          car=load("sedan");body=next(o for o in car if o.name=="body")
-          cl,ch=bounds(car)
-          front=[o for o in car if "wheel-front" in o.name]
-          rear=[o for o in car if "wheel-back" in o.name]
-          assert len(front)==len(rear)==2
-          fy=sum(o.matrix_world.translation.y for o in front)/2;ry=sum(o.matrix_world.translation.y for o in rear)/2
-          sign=1 if fy>ry else -1
-          bt=BVHTree.FromPolygons([body.matrix_world@v.co for v in body.data.vertices],[list(p.vertices) for p in body.data.polygons])
-          # Candidate headlamp anchor grid on front body; find outermost frontal surface, not a claimed lens.
-          anchors=[]
-          for x in [-.48,.48]:
-              opts=[]
-              for z in [.52,.58,.64,.70,.76]:
-                  p,n,k,d=bt.ray_cast(Vector((x,(ch.y if sign>0 else cl.y)+sign,z)),Vector((0,-sign,0)),4)
-                  if p is not None and n.y*sign>.5:opts.append((p,n))
-              assert opts,"no frontal body hit"
-              p,n=max(opts,key=lambda a:a[0].y*sign)
-              pos=p+Vector((0,sign*.025,0))
-              bpy.ops.object.light_add(type="SPOT",location=pos)
-              light=bpy.context.object;light.name=f"front_light_{len(anchors)}";light.rotation_euler=Vector((0,sign,-.16)).to_track_quat("-Z","Y").to_euler()
-              light.data.energy=65;light.data.spot_size=math.radians(32);light.data.spot_blend=.4;light.data.shadow_soft_size=.02
-              anchors.append({"position":list(pos),"surface":list(p),"normal":list(n)})
-          records["sedan"]={"front_axis_y":sign,"candidate_anchors":anchors,"scope":"front mesh surface hit; lens color/actual headlight alignment still requires visual QA"}
-          render("sedan_lights",car)
-          bpy.ops.wm.read_factory_settings(use_empty=True)
-          pole=load("light-curved");pl,ph=bounds(pole)
-          # Sample underside of curved lamp head near the end of its arm.
-          ob=pole[0];pt=BVHTree.FromPolygons([ob.matrix_world@v.co for v in ob.data.vertices],[list(p.vertices) for p in ob.data.polygons])
-          py=ph.y-.02 if abs(ph.y)>abs(pl.y) else pl.y+.02
-          hit,n,k,d=pt.ray_cast(Vector(((pl.x+ph.x)/2,py,ph.z+.2)),Vector((0,0,-1)),1)
-          assert hit is not None,"lamp head ray missed"
-          anchor=Vector((hit.x,hit.y,hit.z-.035))
-          bpy.ops.object.light_add(type="SPOT",location=anchor);light=bpy.context.object;light.name="street_light_candidate";light.rotation_euler=(0,0,0);light.data.energy=25;light.data.spot_size=math.radians(65);light.data.spot_blend=.45
-          records["street_lamp"]={"candidate_anchor":list(anchor),"scope":"top ray to lamp geometry, underside offset provisional"}
-          render("street_lamp_light",pole)
+          torch=load("small_plastic_torch");t=torch[0];flat(t);bpy.context.view_layer.update()
+          tv=[t.matrix_world@v.co for v in t.data.vertices];tf=[list(p.vertices) for p in t.data.polygons]
+          tl,th=bounds(torch);tc=(tl+th)/2
+          arm=r6_tree("Right Arm");ap=r6_points("Right Arm")
+          # A rigid R6 arm has no fingers; align a real torch tangentially beside its lower end.
+          # Torch long axis is Y; lens orientation obtained from its source glass faces.
+          lens_ids=set()
+          for p in t.data.polygons:
+              if "glass" in t.data.materials[p.material_index].name.lower():lens_ids.update(p.vertices)
+          lens=sum((tv[i] for i in lens_ids),Vector())/len(lens_ids)
+          direction=1 if lens.y>tc.y else -1
+          rot=Matrix.Rotation(math.pi if direction>0 else 0,4,"Z")
+          base=rot@Matrix.Scale(4,4)@Matrix.Translation(-tc)
+          vv=[base@v for v in tv]
+          minx=min(v.x for v in vv);maxx=max(v.x for v in ap)
+          off=Vector((maxx-minx+.002,0,-.78))
+          transform=Matrix.Translation(off)@base
+          tt=BVHTree.FromPolygons([transform@v for v in tv],tf)
+          overlaps=len(tt.overlap(arm))
+          records["grip_fit"]={"source":"author public R6 right-arm exact triangles","torch_scale":4,"arm_local_transform":[list(row) for row in transform],"lens_local":list(transform@lens),"triangle_intersections":overlaps,"side_clearance_stud":.002,"scope":"rigid attachment candidate; motion and grip perception QA step 6"}
+          t.matrix_world=transform@t.matrix_world
+          bpy.ops.mesh.primitive_cube_add(size=1,location=(0,0,0))
+          gauge=bpy.context.object;gauge.name="neutral_arm_measurement_envelope";gauge.dimensions=(1,1,2);gauge.data.materials.append(bpy.data.materials.new("measurement gray"))
+          bpy.context.view_layer.update()
+          render("torch_grip_gauge",torch+[gauge])
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
-          
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
       - uses: actions/upload-artifact@v4
