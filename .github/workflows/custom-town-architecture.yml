@@ -1,0 +1,191 @@
+name: Custom Town architecture build
+on:
+  push:
+    branches: [custom-town-v1]
+    paths: [.github/workflows/custom-town-architecture.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  architecture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Install pinned Blender
+        run: |
+          curl -fL --retry 3 --retry-all-errors --max-time 240 https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-4.2.0-linux-x64" >> "$GITHUB_PATH"
+      - name: Build unified architecture
+        run: |
+          cat > architecture_config.json <<'JSON'
+          {"bounds":[-140,-100,340,180],"roads":[{"outer":[[340,-10],[250,-10],[250,-100],[230,-100],[230,-10],[130,-10],[130,-100],[110,-100],[110,-10],[10,-10],[10,-100],[-10,-100],[-10,-10],[-140,-10],[-140,10],[-10,10],[-10,110],[-140,110],[-140,130],[-10,130],[-10,180],[10,180],[10,130],[110,130],[110,180],[130,180],[130,130],[230,130],[230,180],[250,180],[250,130],[340,130],[340,110],[250,110],[250,10],[340,10],[340,-10]],"holes":[[[10,10],[110,10],[110,110],[10,110],[10,10]],[[230,10],[230,110],[130,110],[130,10],[230,10]]]}],"walkways":[{"outer":[[-140,-10],[-20,-10],[-10,-10],[-10,-20],[-10,-100],[-20,-100],[-20,-20],[-140,-20],[-140,-10]],"holes":[]},{"outer":[[110,-10],[110,-20],[110,-100],[100,-100],[100,-20],[20,-20],[20,-100],[10,-100],[10,-20],[10,-10],[20,-10],[100,-10],[110,-10]],"holes":[]},{"outer":[[-20,110],[-10,110],[-10,100],[-10,20],[-10,10],[-20,10],[-140,10],[-140,20],[-100,20],[-100,75],[-30,75],[-30,40],[-20,40],[-20,100],[-140,100],[-140,110],[-20,110]],"holes":[]},{"outer":[[-10,140],[-10,130],[-20,130],[-140,130],[-140,140],[-20,140],[-20,180],[-10,180],[-10,140]],"holes":[]},{"outer":[[110,180],[110,140],[110,130],[100,130],[20,130],[10,130],[10,140],[10,180],[20,180],[20,140],[100,140],[100,180],[110,180]],"holes":[]},{"outer":[[140,-100],[130,-100],[130,-20],[130,-10],[140,-10],[220,-10],[230,-10],[230,-20],[230,-100],[220,-100],[220,-20],[140,-20],[140,-100]],"holes":[]},{"outer":[[250,-20],[250,-10],[260,-10],[340,-10],[340,-20],[260,-20],[260,-100],[250,-100],[250,-20]],"holes":[]},{"outer":[[20,110],[100,110],[110,110],[110,100],[110,20],[110,10],[100,10],[20,10],[10,10],[10,20],[10,100],[10,110],[20,110]],"holes":[[[90,20],[90,23],[40,23],[40,20],[90,20]],[[23,100],[20,100],[20,41],[23,41],[23,100]],[[76,85],[38,85],[38,41],[40,41],[76,41],[76,85]]]},{"outer":[[230,100],[230,80],[230,70],[230,30],[230,20],[230,10],[220,10],[140,10],[130,10],[130,20],[130,100],[130,110],[140,110],[220,110],[230,110],[230,100]],"holes":[[[220,80],[220,100],[140,100],[140,80],[210,80],[220,80]],[[140,70],[140,30],[160,30],[160,70],[140,70]]]},{"outer":[[340,10],[260,10],[250,10],[250,20],[250,100],[250,110],[260,110],[340,110],[340,100],[260,100],[260,20],[340,20],[340,10]],"holes":[]},{"outer":[[230,180],[230,140],[230,130],[220,130],[140,130],[130,130],[130,140],[130,180],[140,180],[140,140],[220,140],[220,180],[230,180]],"holes":[]},{"outer":[[260,130],[250,130],[250,140],[250,180],[260,180],[260,140],[340,140],[340,130],[260,130]],"holes":[]}],"crosswalks":[{"id":"X01","rect":[-10,12,10,20]},{"id":"X02","rect":[110,10,130,20]},{"id":"X03","rect":[110,100,130,110]},{"id":"X04","rect":[230,46,250,56]},{"id":"X05","rect":[-20,-10,-10,10]},{"id":"X06","rect":[130,110,140,130]},{"id":"X07","rect":[-10,100,10,110]}],"buildings":[{"id":"H00_00","kind":"cottage","center":[-124,-45,0],"size":[18,17,12],"front":"N","region":"R01"},{"id":"H00_01","kind":"two_storey","center":[-94,-45,0],"size":[20,19,19],"front":"N","region":"R01"},{"id":"H00_02","kind":"gable_L","center":[-64,-45,0],"size":[22,18,15],"front":"N","region":"R01"},{"id":"H00_03","kind":"modern_flat","center":[-34,-45,0],"size":[20,18,16],"front":"N","region":"R01"},{"id":"H01_00","kind":"gable_L","center":[-124,-82,0],"size":[22,18,15],"front":"N","region":"R01"},{"id":"H01_01","kind":"modern_flat","center":[-94,-82,0],"size":[20,18,16],"front":"N","region":"R01"},{"id":"H01_02","kind":"courtyard","center":[-64,-82,0],"size":[22,20,13],"front":"N","region":"R01"},{"id":"H01_03","kind":"townhouse","center":[-34,-82,0],"size":[17,18,18],"front":"N","region":"R01"},{"id":"H02_00","kind":"courtyard","center":[33,-48,0],"size":[22,20,13],"front":"N","region":"BACKGROUND"},{"id":"H02_01","kind":"townhouse","center":[63,-48,0],"size":[17,18,18],"front":"N","region":"BACKGROUND"},{"id":"H02_02","kind":"cottage","center":[87,-48,0],"size":[18,17,12],"front":"N","region":"BACKGROUND"},{"id":"H02_03","kind":"two_storey","center":[153,-48,0],"size":[20,19,19],"front":"N","region":"BACKGROUND"},{"id":"H02_04","kind":"gable_L","center":[183,-48,0],"size":[22,18,15],"front":"N","region":"BACKGROUND"},{"id":"H02_05","kind":"modern_flat","center":[207,-48,0],"size":[20,18,16],"front":"N","region":"BACKGROUND"},{"id":"H02_06","kind":"courtyard","center":[273,-48,0],"size":[22,20,13],"front":"N","region":"BACKGROUND"},{"id":"H02_07","kind":"townhouse","center":[303,-48,0],"size":[17,18,18],"front":"N","region":"BACKGROUND"},{"id":"H02_08","kind":"cottage","center":[328,-48,0],"size":[18,17,12],"front":"N","region":"BACKGROUND"},{"id":"H03_00","kind":"cottage","center":[33,-82,0],"size":[18,17,12],"front":"N","region":"BACKGROUND"},{"id":"H03_01","kind":"two_storey","center":[63,-82,0],"size":[20,19,19],"front":"N","region":"BACKGROUND"},{"id":"H03_02","kind":"gable_L","center":[87,-82,0],"size":[22,18,15],"front":"N","region":"BACKGROUND"},{"id":"H03_03","kind":"modern_flat","center":[153,-82,0],"size":[20,18,16],"front":"N","region":"BACKGROUND"},{"id":"H03_04","kind":"courtyard","center":[183,-82,0],"size":[22,20,13],"front":"N","region":"BACKGROUND"},{"id":"H03_05","kind":"townhouse","center":[207,-82,0],"size":[17,18,18],"front":"N","region":"BACKGROUND"},{"id":"H03_06","kind":"cottage","center":[273,-82,0],"size":[18,17,12],"front":"N","region":"BACKGROUND"},{"id":"H03_07","kind":"two_storey","center":[303,-82,0],"size":[20,19,19],"front":"N","region":"BACKGROUND"},{"id":"H03_08","kind":"gable_L","center":[328,-82,0],"size":[18,18,15],"front":"N","region":"BACKGROUND"},{"id":"H04_00","kind":"gable_L","center":[-124,155,0],"size":[22,18,15],"front":"S","region":"BACKGROUND"},{"id":"H04_01","kind":"modern_flat","center":[-94,155,0],"size":[20,18,16],"front":"S","region":"BACKGROUND"},{"id":"H04_02","kind":"courtyard","center":[-64,155,0],"size":[22,20,13],"front":"S","region":"BACKGROUND"},{"id":"H04_03","kind":"townhouse","center":[-34,155,0],"size":[17,18,18],"front":"S","region":"BACKGROUND"},{"id":"H04_04","kind":"cottage","center":[33,155,0],"size":[18,17,12],"front":"S","region":"BACKGROUND"},{"id":"H04_05","kind":"two_storey","center":[63,155,0],"size":[20,19,19],"front":"S","region":"BACKGROUND"},{"id":"H04_06","kind":"gable_L","center":[87,155,0],"size":[22,18,15],"front":"S","region":"BACKGROUND"},{"id":"H04_07","kind":"modern_flat","center":[153,155,0],"size":[20,18,16],"front":"S","region":"BACKGROUND"},{"id":"H04_08","kind":"courtyard","center":[183,155,0],"size":[22,20,13],"front":"S","region":"BACKGROUND"},{"id":"H04_09","kind":"townhouse","center":[207,155,0],"size":[17,18,18],"front":"S","region":"BACKGROUND"},{"id":"H04_10","kind":"cottage","center":[273,155,0],"size":[18,17,12],"front":"S","region":"BACKGROUND"},{"id":"H04_11","kind":"two_storey","center":[303,155,0],"size":[20,19,19],"front":"S","region":"BACKGROUND"},{"id":"H04_12","kind":"gable_L","center":[328,155,0],"size":[18,18,15],"front":"S","region":"BACKGROUND"},{"id":"H05_00","kind":"courtyard","center":[273,45,0],"size":[22,20,13],"front":"W","region":"BACKGROUND"},{"id":"H05_01","kind":"townhouse","center":[303,45,0],"size":[17,18,18],"front":"W","region":"BACKGROUND"},{"id":"H05_02","kind":"cottage","center":[328,45,0],"size":[18,17,12],"front":"W","region":"BACKGROUND"},{"id":"H06_00","kind":"cottage","center":[273,82,0],"size":[18,17,12],"front":"W","region":"BACKGROUND"},{"id":"H06_01","kind":"two_storey","center":[303,82,0],"size":[20,19,19],"front":"W","region":"BACKGROUND"},{"id":"H06_02","kind":"gable_L","center":[328,82,0],"size":[18,18,15],"front":"W","region":"BACKGROUND"},{"id":"H07_00","kind":"gable_L","center":[-124,45,0],"size":[22,18,15],"front":"E","region":"BACKGROUND"},{"id":"H08_00","kind":"courtyard","center":[-124,89,0],"size":[22,20,13],"front":"S","region":"BACKGROUND"},{"id":"H08_01","kind":"townhouse","center":[-94,89,0],"size":[17,18,18],"front":"S","region":"BACKGROUND"},{"id":"H08_02","kind":"cottage","center":[-64,89,0],"size":[18,17,12],"front":"S","region":"BACKGROUND"},{"id":"H08_03","kind":"two_storey","center":[-34,89,0],"size":[20,19,19],"front":"S","region":"BACKGROUND"},{"id":"C01","kind":"shop","center":[151,90,0],"size":[20,16,14],"front":"S","region":"R10"},{"id":"C02","kind":"cafe","center":[174,90,0],"size":[20,16,16],"front":"S","region":"R10"},{"id":"C03","kind":"shop","center":[198,90,0],"size":[20,16,14],"front":"S","region":"R10"}],"shelters":[{"id":"BUS_SHELTER","center":[150,25,0.25],"size":[14,5,9],"region":"R07"}]}
+          JSON
+          cat > build_architecture.py <<'PY'
+          import bpy, json, math, pathlib, collections, hashlib
+          from mathutils import Vector, Matrix
+          bpy.ops.wm.read_factory_settings(use_empty=True)
+          D=json.loads(pathlib.Path("architecture_config.json").read_text())
+          out=pathlib.Path("evidence").resolve();out.mkdir(exist_ok=True)
+          S=bpy.context.scene
+          M={}
+          def mat(n,c,rough=.72,metal=0):
+           m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True
+           p=m.node_tree.nodes.get("Principled BSDF");p.inputs["Base Color"].default_value=(*c,1);p.inputs["Roughness"].default_value=rough;p.inputs["Metallic"].default_value=metal;M[n]=m
+          mat("grass",(.19,.34,.125));mat("asphalt",(.058,.068,.08));mat("concrete",(.52,.54,.54));mat("paint",(.89,.88,.75));mat("curb",(.67,.66,.62));mat("glass",(.14,.25,.33),.16,.18);mat("trim",(.83,.78,.68));mat("door",(.23,.12,.066));mat("steel",(.16,.19,.22),.35,.4);mat("wood",(.34,.19,.09));mat("foundation",(.39,.38,.35))
+          for i,c in enumerate([(.64,.36,.22),(.72,.65,.45),(.48,.57,.60),(.79,.73,.63),(.42,.56,.38),(.65,.48,.39)]):mat("wall"+str(i),c)
+          for i,c in enumerate([(.20,.22,.25),(.35,.16,.10),(.26,.29,.31),(.36,.29,.22)]):mat("roof"+str(i),c)
+          for i,c in enumerate([(.36,.13,.075),(.15,.28,.34),(.28,.39,.18)]):mat("awning"+str(i),c)
+          root=bpy.data.collections.new("TOWN_ARCHITECTURE");S.collection.children.link(root)
+          C={}
+          for name in ["GLOBAL","BACKGROUND"]+["R%02d"%i for i in range(1,12)]:
+           c=bpy.data.collections.new("REGION_"+name);root.children.link(c);C[name]=c
+          def mesh(n,vs,fs,material,region="GLOBAL"):
+           me=bpy.data.meshes.new(n);me.from_pydata(vs,[],fs);me.update();o=bpy.data.objects.new(n,me);C[region].objects.link(o);o.data.materials.append(M[material]);return o
+          def box(n,c,s,material,region="GLOBAL",transform=None):
+           x,y,z=c;w,d,h=s
+           assert min(s)>0,(n,s)
+           vs=[Vector((x+a*w/2,y+b*d/2,z+t*h)) for t in (0,1) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))]
+           if transform:vs=[transform@v for v in vs]
+           return mesh(n,vs,[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],material,region)
+          def inside(p,ring):
+           x,y=p;hit=False
+           for a,b in zip(ring,ring[1:]+ring[:1]):
+            if (a[1]>y)!=(b[1]>y) and x < (b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]:hit=not hit
+           return hit
+          def paving(name,polys,z,thick,material):
+           count=0
+           for p in polys:
+            rings=[p["outer"]]+p["holes"];xs=sorted({x for ring in rings for x,y in ring});ys=sorted({y for ring in rings for x,y in ring})
+            for a,b in zip(xs,xs[1:]):
+             for c,d in zip(ys,ys[1:]):
+              pt=((a+b)/2,(c+d)/2)
+              if inside(pt,rings[0]) and not any(inside(pt,h) for h in rings[1:]):
+               box(f"{name}_{count}",[pt[0],pt[1],z-thick],[b-a,d-c,thick],material);count+=1
+           return count
+          a,b,c,d=D["bounds"];box("LAND",[(a+c)/2,(b+d)/2,-.8],[c-a,d-b,.75],"grass")
+          roads=paving("ROAD",D["roads"],0,.09,"asphalt");walks=paving("SIDEWALK",D["walkways"],.25,.3,"concrete")
+          for q in D["crosswalks"]:
+           x0,y0,x1,y1=q["rect"];w=x1-x0;d=y1-y0
+           if w>d:
+            for j in range(1,int(w),3):box(q["id"]+"_"+str(j),[x0+j,(y0+y1)/2,.007],[1.1,d*.8,.009],"paint")
+            # curb ramps rise from road to sidewalk within the crossing ends
+            for side in (-1,1):
+             ex=x0 if side==-1 else x1;inner=ex+side*2
+             mesh(q["id"]+"_RAMP"+str(side),[(ex,y0,0.012),(ex,y1,0.012),(inner,y1,.25),(inner,y0,.25)],[(0,1,2,3)],"concrete")
+           else:
+            for j in range(1,int(d),3):box(q["id"]+"_"+str(j),[(x0+x1)/2,y0+j,.007],[w*.8,1.1,.009],"paint")
+            for side in (-1,1):
+             ey=y0 if side==-1 else y1;inner=ey+side*2
+             mesh(q["id"]+"_RAMP"+str(side),[(x0,ey,.012),(x1,ey,.012),(x1,inner,.25),(x0,inner,.25)],[(0,1,2,3)],"concrete")
+          for y in (0,120):
+           for x in range(-134,335,11):
+            if min(abs(x-t) for t in (0,120,240))>18:box(f"LANE_H_{x}_{y}",[x,y,.012],[5,.16,.012],"paint")
+          for x in (0,120,240):
+           for y in range(-94,176,11):
+            if min(abs(y-t) for t in (0,120))>18:box(f"LANE_V_{x}_{y}",[x,y,.012],[.16,5,.012],"paint")
+          def gable(n,x,y,w,d,z,rise,wall,roof,region,T):
+           # gable walls and two thick roof slopes; no overhang beyond reserved footprint.
+           v=[(-w/2,-d/2,z),(w/2,-d/2,z),(0,-d/2,z+rise),(-w/2,d/2,z),(w/2,d/2,z),(0,d/2,z+rise)]
+           v=[T@Vector((a+x,b+y,c)) for a,b,c in v]
+           mesh(n+"_GABLE",v,[(0,1,2),(5,4,3),(0,3,4,1),(0,2,5,3),(2,1,4,5)],wall,region)
+           v2=[T@Vector((a+x,b+y,c+.075)) for a,b,c in [(-w/2,-d/2,z),(0,-d/2,z+rise),(0,d/2,z+rise),(-w/2,d/2,z),(w/2,-d/2,z),(w/2,d/2,z)]]
+           mesh(n+"_ROOF",v2,[(0,1,2,3),(1,4,5,2)],roof,region)
+          def house(B,i):
+           n=B["id"];x,y,z=B["center"];W,D,H=B["size"];kind=B["kind"];r=B["region"]
+           # Local front is -Y, transform retains exact global bounding rectangle.
+           ang={"S":0,"N":math.pi,"W":-math.pi/2,"E":math.pi/2}[B["front"]]
+           w,d=(D,W) if B["front"] in ("W","E") else (W,D)
+           T=Matrix.Translation((x,y,.05))@Matrix.Rotation(ang,4,"Z")
+           wall="wall"+str(i%6);roof="roof"+str(i%4);g=kind not in ["modern_flat","townhouse","shop","cafe"]
+           base=.4;rh=min(4,H*.22) if g else .65;h=H-rh-base-.2
+           def Bx(suffix,center,size,m):return box(n+"_"+suffix,center,size,m,r,T)
+           Bx("PLINTH",[0,0,0],[w,d,base],"foundation")
+           # Main architectural volume variations.
+           if kind=="gable_L":
+            Bx("MAIN",[-w*.15,0,base],[w*.7,d,h],wall);Bx("WING",[w*.35,-d*.17,base],[w*.3,d*.66,h*.77],wall)
+            gable(n+"_MAIN",-w*.15,0,w*.7,d,base+h,rh,wall,roof,r,T)
+            Bx("WING_ROOF",[w*.35,-d*.17,base+h*.77],[w*.3,d*.66,.45],roof)
+           elif kind=="courtyard":
+            Bx("REAR",[0,d*.2,base],[w,d*.6,h],wall)
+            Bx("LEFT",[-w*.35,-d*.3,base],[w*.3,d*.4,h*.85],wall);Bx("RIGHT",[w*.35,-d*.3,base],[w*.3,d*.4,h*.85],wall)
+            gable(n+"_REAR",0,d*.2,w,d*.6,base+h,rh,wall,roof,r,T)
+            for q in [-1,1]:Bx("WING_ROOF"+str(q),[q*w*.35,-d*.3,base+h*.85],[w*.3,d*.4,.4],roof)
+           elif kind=="modern_flat":
+            Bx("LOWER",[0,0,base],[w,d,h*.56],wall);Bx("UPPER",[w*.14,d*.12,base+h*.56],[w*.72,d*.76,h*.44],wall)
+            Bx("ROOF_LOW",[-w*.36,0,base+h*.56],[w*.28,d,.35],roof);Bx("ROOF_TOP",[w*.14,d*.12,base+h],[w*.72,d*.76,.5],roof)
+           else:
+            Bx("WALL",[0,0,base],[w,d,h],wall)
+            if g:gable(n,0,0,w,d,base+h,rh,wall,roof,r,T)
+            else:Bx("FLAT_ROOF",[0,0,base+h],[w,d,.55],roof)
+           # Facade detailing: framed window panels on the actual wall, building front entrances, commercial glazing.
+           front=-d/2
+           if kind=="courtyard":front=-d*.1
+           def window(tag,xx,yy,zz,ww,hh,side=0):
+            if side==0:
+             Bx("FRAME_"+tag,[xx,yy-.045,zz],[ww+.36,.15,hh+.36],"trim");Bx("GLASS_"+tag,[xx,yy-.15,zz+.18],[ww,.08,hh],"glass")
+             Bx("MULLION_"+tag,[xx,yy-.22,zz+.18],[.11,.08,hh],"trim")
+            else:
+             Bx("FRAME_"+tag,[xx+side*.045,yy,zz],[.15,ww+.36,hh+.36],"trim");Bx("GLASS_"+tag,[xx+side*.15,yy,zz+.18],[.08,ww,hh],"glass")
+           if kind in ("shop","cafe"):
+            for q in [-1,1]:window("SHOP"+str(q),q*w*.28,front,1.1,w*.36,min(6,h*.58))
+            Bx("DOOR",[0,front-.12,.42],[2.5,.25,5.6],"glass")
+            Bx("SIGN",[0,front-.16,7.4],[w*.84,.35,1.6],"awning"+str(i%3))
+            # Cantilever awning does not extend into pedestrian travel lane.
+            Bx("AWNING",[0,front-.65,6.4],[w*.93,1.3,.28],"awning"+str(i%3))
+           else:
+            # Place door at main volume, not on a missing wing.
+            doorx=-w*.15 if kind=="gable_L" else 0
+            Bx("DOOR_TRIM",[doorx,front-.04,.4],[2.55,.18,5.2],"trim");Bx("DOOR",[doorx,front-.16,.45],[2.15,.18,4.85],"door")
+            for q in [-1,1]:
+             wx=q*w*.28
+             if kind=="gable_L" and q==1:wx=-w*.39
+             if kind=="courtyard":wx=q*w*.15
+             window("F"+str(q),wx,front,2.7,min(2.9,w*.18),2.5)
+            if kind in ["two_storey","townhouse"]:
+             for q in [-1,0,1]:window("UP"+str(q),q*w*.29,front,h*.59,2.5,2.7)
+            if kind=="modern_flat":
+             for q in [-1,1]:window("UP"+str(q),w*.14+q*w*.17,-d*.26,h*.68,2.8,2.5)
+            if kind not in ["gable_L","courtyard","modern_flat"]:
+             for q in [-1,1]:
+              for v in [-.22,.22]:window("SIDE"+str(q)+str(v),q*w*.5,v*d,2.7,2.5,2.5,side=q)
+            # Back facade and upper windows supply useful reverse camera views.
+            if kind not in ["gable_L","courtyard","modern_flat"]:
+             for q in [-1,1]:
+              Bx("BACK_FRAME"+str(q),[q*w*.26,d/2+.035,2.7],[3.1,.15,2.9],"trim");Bx("BACK_GLASS"+str(q),[q*w*.26,d/2+.13,2.88],[2.75,.08,2.5],"glass")
+          for i,B in enumerate(D["buildings"]):house(B,i)
+          for o in D["shelters"]:
+           x,y,z=o["center"];w,d,h=o["size"];r=o["region"]
+           for q in (-1,1):
+            for k in (-1,1):box(o["id"]+f"_POST{q}{k}",[x+q*(w/2-.35),y+k*(d/2-.3),z],[.35,.35,h-.4],"steel",r)
+           box(o["id"]+"_ROOF",[x,y,z+h-.4],[w,d,.4],"steel",r)
+           box(o["id"]+"_BACK",[x,y+d/2-.17,z+1],[w-.8,.16,h-1.7],"glass",r)
+           # bench and signs are selected assets to be placed during step 5.
+          assert roads>0 and walks>0 and len(D["buildings"])==53
+          S.world=bpy.data.worlds.new("DAY_WORLD");S.world.use_nodes=True;S.world.node_tree.nodes["Background"].inputs["Color"].default_value=(.63,.73,.92,1);S.world.node_tree.nodes["Background"].inputs["Strength"].default_value=.42
+          bpy.ops.object.light_add(type="SUN",rotation=(math.radians(27),math.radians(-25),math.radians(-25)));bpy.context.object.data.energy=2.0;bpy.context.object.data.angle=.12
+          S.render.engine="CYCLES";S.cycles.samples=16;S.cycles.use_denoising=True;S.view_settings.view_transform="AgX"
+          S.render.resolution_x=960;S.render.resolution_y=720;S.render.resolution_percentage=100
+          S.unit_settings.system="NONE"
+          S["design_scope"]="Architecture only; landscape and imported props deferred";S["unit"]="stud = Blender unit";S["road_z"]=0.;S["sidewalk_z"]=.25
+          def cam(n,pos,target,scale=None):
+           bpy.ops.object.camera_add(location=pos);o=bpy.context.object;o.name=n;o.rotation_euler=(Vector(target)-o.location).to_track_quat("-Z","Y").to_euler();o.data.clip_end=2000
+           if scale:o.data.type="ORTHO";o.data.ortho_scale=scale
+           else:o.data.lens=32
+           return o
+          cams=[cam("ARCH_OVERVIEW",(405,-365,430),(100,40,0),555),cam("ARCH_RESIDENTIAL",(-98,5,8),(-55,-40,8)),cam("ARCH_COMMERCIAL",(177,35,8),(178,91,7))]
+          S.camera=cams[0];bpy.ops.wm.save_as_mainfile(filepath=str(out/"TOWN_ARCHITECTURE.blend"))
+          receipt={"buildings":len(D["buildings"]),"building_types":dict(collections.Counter(b["kind"] for b in D["buildings"])),"road_cells":roads,"walkway_cells":walks,"shelters":len(D["shelters"]),"collections":{k:len(v.objects) for k,v in C.items()},"mesh_objects":sum(o.type=="MESH" for o in S.objects),"config_sha256":hashlib.sha256(pathlib.Path("architecture_config.json").read_bytes()).hexdigest(),"scope":"architecture only; no imported landscape, rigs or cinematic shots"}
+          (out/"ARCHITECTURE_RECEIPT.json").write_text(json.dumps(receipt,indent=2))
+          for o in cams:
+           S.camera=o;S.render.filepath=str(out/(o.name+".png"));bpy.ops.render.render(write_still=True)
+          PY
+          blender -b -t 4 --python-exit-code 1 --python build_architecture.py
+          cp architecture_config.json build_architecture.py evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: custom-town-architecture
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 7
