@@ -17,9 +17,11 @@ jobs:
     steps:
       - name: Install Blender
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y blender python3-numpy
-          blender --version
+          version=4.2.0
+          curl -fL --retry 3 --max-time 240 https://download.blender.org/release/Blender4.2/blender-${version}-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          tar -xJf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-${version}-linux-x64" >> "$GITHUB_PATH"
+          /tmp/blender-${version}-linux-x64/blender --version
       - name: Download pinned public CC0 models
         env:
           GROUP: ${{ matrix.group }}
@@ -82,7 +84,7 @@ jobs:
               bpy.ops.render.render(write_still=True)
               (out/"dimensions.json").write_text(json.dumps(records,indent=2))
           PY
-          blender -b -t 4 --python-use-system-env --python-exit-code 1 --python /tmp/audit.py
+          blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
