@@ -18,7 +18,7 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
           blender --version
       - name: Download pinned public CC0 models
         env:
@@ -82,7 +82,7 @@ jobs:
               bpy.ops.render.render(write_still=True)
               (out/"dimensions.json").write_text(json.dumps(records,indent=2))
           PY
-          blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
+          blender -b -t 4 --python-use-system-env --python-exit-code 1 --python /tmp/audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
