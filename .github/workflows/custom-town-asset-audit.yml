@@ -1,4 +1,4 @@
-name: Custom Town selected asset assembly audit
+name: Custom Town corrected assembly audit
 on:
   push:
     branches: [custom-town-v1]
@@ -108,13 +108,19 @@ jobs:
           for o in meshes:
               if o not in (seat,leg):bpy.data.objects.remove(o,do_unlink=True)
           bpy.context.view_layer.update()
-          lo,hi=bounds([seat]);seat.location.x-=(lo.x+hi.x)/2
-          lo,hi=bounds([leg]);leg.location.x-=(lo.x+hi.x)/2+.72
-          leg2=duplicate(leg);leg2.location.x+=1.44
+          # Preserve original world transforms explicitly; avoid stale dependency graph matrices.
+          sl,sh=bounds([seat]);ll,lh=bounds([leg])
+          sm=seat.matrix_world.copy();lm=leg.matrix_world.copy()
+          seat.matrix_world=Matrix.Scale(4,4)@Matrix.Translation(Vector((-(sl.x+sh.x)/2,-(sl.y+sh.y)/2,0)))@sm
+          leg2=duplicate(leg)
+          for obj,x in [(leg,-.72),(leg2,.72)]:
+              obj.matrix_world=Matrix.Scale(4,4)@Matrix.Translation(Vector((x-(ll.x+lh.x)/2,-(ll.y+lh.y)/2,-ll.z)))@lm
           objs=[seat,leg,leg2]
-          for o in objs:o.matrix_world=Matrix.Scale(4,4)@o.matrix_world
           bpy.context.view_layer.update()
           lo,hi=bounds([seat]);l0,l1=bounds(objs)
+          leg_centers=[float((bounds([o])[0].x+bounds([o])[1].x)/2) for o in (leg,leg2)]
+          assert leg_centers[0]<-2.8 and leg_centers[1]>2.8,leg_centers
+          assert lo.x<leg_centers[0]<leg_centers[1]<hi.x
           # Sample actual seat triangles, not just its bounding box.
           from mathutils.bvhtree import BVHTree
           verts=[seat.matrix_world@v.co for v in seat.data.vertices]
@@ -126,7 +132,7 @@ jobs:
                   p,n,k,d=tree.ray_cast(Vector((x,y,hi.z+2)),Vector((0,0,-1)),4)
                   if p is not None and n.z>.5:hits.append(float(p.z))
                   else:miss+=1
-          records["bench"]={"parts":[o.name for o in objs],"bounds":[list(l0),list(l1)],"seat_bounds":[list(lo),list(hi)],"seat_rays":{"hits":len(hits),"misses":miss,"z_min":min(hits) if hits else None,"z_max":max(hits) if hits else None},"scope":"asset assembly and support surface only; no character contact verified"}
+          records["bench"]={"parts":[o.name for o in objs],"leg_centers_x":leg_centers,"bounds":[list(l0),list(l1)],"seat_bounds":[list(lo),list(hi)],"seat_rays":{"hits":len(hits),"misses":miss,"z_min":min(hits) if hits else None,"z_max":max(hits) if hits else None},"scope":"asset assembly and support surface only; no character contact verified"}
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
           render("bench_assembled",objs)
           # Locate lens from source glass material and reuse real torch geometry.
@@ -142,20 +148,32 @@ jobs:
           lo,hi=bounds([t]);tc=(lo+hi)/2
           axis=lens-tc;axis.z=0;assert axis.length>.001;axis.normalize()
           hlo,hhi=bounds(hat);hc=(hlo+hhi)/2
-          mounts=[];lamps=[]
+          mounts=[];lamps=[];brackets=[]
+          # Keep lamps above the actual crown; add only structural mounting feet.
+          hverts=[h.matrix_world@v.co for v in h.data.vertices]
+          htree=BVHTree.FromPolygons(hverts,[list(p.vertices) for p in h.data.polygons])
+          mountmat=bpy.data.materials.new("Mount hardware");mountmat.diffuse_color=(.055,.065,.065,1)
           for i in range(4):
               angle=i*math.pi/2;direction=Vector((math.cos(angle),math.sin(angle),0))
               rotation=Matrix.Rotation(math.atan2(direction.y,direction.x)-math.atan2(axis.y,axis.x),4,"Z")
-              d=duplicate(t);target=Vector((hc.x,hc.y,hhi.z-.018))+direction*.105
+              d=duplicate(t);target=Vector((hc.x,hc.y,hhi.z+.016))+direction*.095
               transform=Matrix.Translation(target)@rotation@Matrix.Scale(.40,4)@Matrix.Translation(-tc)
               d.matrix_world=transform@t.matrix_world
-              mounts.append({"lens":list(transform@lens),"direction":list(direction)})
+              bpy.context.view_layer.update()
+              dlo,dhi=bounds([d]);assert dlo.z>hhi.z
+              foot=Vector((hc.x,hc.y,hhi.z+.2))+direction*.070
+              hit,n,idx,dist=htree.ray_cast(foot,Vector((0,0,-1)),.5)
+              assert hit is not None,"mount surface absent"
+              top=dlo.z+.004;bottom=hit.z-.003
+              bpy.ops.mesh.primitive_cube_add(size=1,location=(foot.x,foot.y,(top+bottom)/2))
+              bracket=bpy.context.object;bracket.name=f"lamp_mount_{i}";bracket.dimensions=(.026,.026,top-bottom);bracket.data.materials.append(mountmat);brackets.append(bracket)
+              mounts.append({"lens":list(transform@lens),"direction":list(direction),"lamp_bottom_z":float(dlo.z),"crown_contact_z":float(hit.z),"bracket_height":float(top-bottom)})
               lamps.append(d)
           bpy.data.objects.remove(t,do_unlink=True)
           bpy.context.view_layer.update()
-          records["hat"]={"lamp_count":len(lamps),"torch_scale":.4,"lens_material_vertices":len(lens_ids),"mounts":mounts,"hat_bounds":[list(hlo),list(hhi)],"scope":"visual assembly candidate only; mounting collision, head fit and live beams not yet validated"}
+          records["hat"]={"lamp_count":len(lamps),"torch_scale":.4,"lens_material_vertices":len(lens_ids),"mounts":mounts,"hat_bounds":[list(hlo),list(hhi)],"scope":"crown bbox clearance and structural mount ray checked; character head fit and live beams not yet validated"}
           (out/"assembly.json").write_text(json.dumps(records,indent=2))
-          render("hat_four_lamps",hat+lamps)
+          render("hat_four_lamps",hat+lamps+brackets)
           
           PY
           blender -b -t 4 --python-exit-code 1 --python /tmp/audit.py
