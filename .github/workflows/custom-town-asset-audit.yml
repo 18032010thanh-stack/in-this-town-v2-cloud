@@ -1,4 +1,4 @@
-name: Custom Town replacement asset audit
+name: Custom Town outdoor seating and hat audit
 on:
   push:
     branches: [custom-town-v1]
@@ -13,12 +13,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [foliage, props]
+        group: [props]
     steps:
       - name: Install Blender
         run: |
           version=4.2.0
-          curl -fL --retry 3 --max-time 240 https://download.blender.org/release/Blender4.2/blender-${version}-linux-x64.tar.xz -o /tmp/blender.tar.xz
+          curl -fL --retry 3 --retry-all-errors --max-time 240 https://download.blender.org/release/Blender4.2/blender-${version}-linux-x64.tar.xz -o /tmp/blender.tar.xz
           tar -xJf /tmp/blender.tar.xz -C /tmp
           echo "/tmp/blender-${version}-linux-x64" >> "$GITHUB_PATH"
           /tmp/blender-${version}-linux-x64/blender --version
@@ -44,7 +44,7 @@ jobs:
                   manifest.append({"name":name,"source":url,"sha256":hashlib.sha256(data).hexdigest(),"git_blob_sha":actual,"license":"CC0-1.0 Quaternius","bytes":len(data)})
           else:
               from urllib.parse import urlparse
-              for name in ["painted_wooden_bench","small_plastic_torch"]:
+              for name in ["modular_street_seating","fishermans_hat"]:
                   try:
                       api=f"https://api.polyhaven.com/files/{name}"
                       files=json.loads(get(api))
@@ -86,6 +86,7 @@ jobs:
               extent=max(hi-lo)
               assert extent>0
               record={"name":path.stem,"world_min":list(lo),"world_max":list(hi),"size_xyz":list(hi-lo),"units":"unscaled Blender imported GLB units","objects":[{"name":o.name,"materials":[m.name for m in o.data.materials if m],"vertices":len(o.data.vertices)} for o in meshes],"images":[{"name":i.name,"size":list(i.size)} for i in bpy.data.images if i.size[0]>0]}
+              record["mesh_bounds"]=[{"name":o.name,"min":[min((o.matrix_world @ Vector(v))[k] for v in o.bound_box) for k in range(3)],"max":[max((o.matrix_world @ Vector(v))[k] for v in o.bound_box) for k in range(3)]} for o in meshes]
               records.append(record)
               bpy.ops.mesh.primitive_plane_add(size=extent*8,location=(center.x,center.y,lo.z-extent*.015))
               floor=bpy.context.object
