@@ -1,0 +1,130 @@
+name: SUB V2 Blender render
+
+on:
+  push:
+    branches: [render-sub-v2]
+    paths:
+      - '.github/workflows/sub-v2-github-render.yml'
+      - 'render-input/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sub-v2-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender 4.3.2 and render utilities
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y curl ffmpeg python3-numpy python3-pil
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Reconstruct the uploaded project archive
+        run: |
+          set -euo pipefail
+          cat render-input/SUB_V2_Blender.zip.part-* > "$RUNNER_TEMP/SUB_V2_Blender.zip"
+          unzip -q "$RUNNER_TEMP/SUB_V2_Blender.zip" -d "$GITHUB_WORKSPACE"
+      - name: Run the project data check
+        working-directory: Sub-V2
+        run: |
+          set -euo pipefail
+          blender --version | head -n 2
+          blender -b --factory-startup --python-exit-code 1 -P run_blender.py -- check
+      - name: Prepare display assets and READY Blender project
+        working-directory: Sub-V2
+        run: blender -b --factory-startup --python-exit-code 1 -P run_blender.py -- prepare --width 720 --device CPU
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sub-v2-ready-blend
+          path: Sub-V2/build/READY.blend
+          retention-days: 2
+          if-no-files-found: error
+
+  render:
+    needs: [prepare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender 4.3.2 and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y curl ffmpeg
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Reconstruct project and restore prepared Blender file
+        run: |
+          set -euo pipefail
+          cat render-input/SUB_V2_Blender.zip.part-* > "$RUNNER_TEMP/SUB_V2_Blender.zip"
+          unzip -q "$RUNNER_TEMP/SUB_V2_Blender.zip" -d "$GITHUB_WORKSPACE"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sub-v2-ready-blend
+          path: Sub-V2/build
+      - name: Render frames ${{ matrix.part }} of 8
+        working-directory: Sub-V2
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          set -euo pipefail
+          START=$((PART * 126))
+          END=$((START + 125))
+          if (( END > 1003 )); then END=1003; fi
+          blender -b --factory-startup --python-exit-code 1 -P run_blender.py -- frames --project build/READY.blend --from-frame "$START" --to-frame "$END" --width 720 --device CPU
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sub-v2-frames-${{ matrix.part }}
+          path: Sub-V2/build/frames720
+          retention-days: 2
+          if-no-files-found: error
+
+  assemble:
+    needs: [render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender, FFmpeg and audio assembly dependency
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y curl ffmpeg python3-numpy python3-pil
+          curl -fL --retry 3 https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz -o "$RUNNER_TEMP/blender.tar.xz"
+          tar -xf "$RUNNER_TEMP/blender.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/blender-4.3.2-linux-x64" >> "$GITHUB_PATH"
+      - name: Reconstruct the project source
+        run: |
+          set -euo pipefail
+          cat render-input/SUB_V2_Blender.zip.part-* > "$RUNNER_TEMP/SUB_V2_Blender.zip"
+          unzip -q "$RUNNER_TEMP/SUB_V2_Blender.zip" -d "$GITHUB_WORKSPACE"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sub-v2-frames-*
+          merge-multiple: true
+          path: Sub-V2/build/frames720
+      - name: Assemble, encode and verify the final MP4
+        working-directory: Sub-V2
+        run: blender -b --factory-startup --python-exit-code 1 -P run_blender.py -- assemble --width 720
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SUB_V2_720x1280_mp4
+          path: Sub-V2/output/SUB_V2_720x1280.mp4
+          retention-days: 7
+          if-no-files-found: error
