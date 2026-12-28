@@ -1,0 +1,44 @@
+name: EP02 native BlockRig geometry-only still QA
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase2/geometry-proof.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-allshot-proof, cancel-in-progress: false}
+jobs:
+  stills:
+    strategy:
+      fail-fast: false
+      matrix: {part: [0]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with: {node-version: '22.16.0'}
+      - run: bash production/ep02/phase2/blockrig-batch.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-blockrig-geometry-part-${{ matrix.part }}
+          path: receipt/*.jpg
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ep02-blockrig-geometry-sha-${{ matrix.part }}
+          path: receipt/SHA256SUMS
+          retention-days: 7

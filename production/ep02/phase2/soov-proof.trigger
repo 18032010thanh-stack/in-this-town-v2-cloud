@@ -1,1 +1,1 @@
-EP02 still gate: first of four full-length still groups. No motion or audio, public proof-only.
+Rerun the two rejected window stills and complete pending 18 SoovWrld native proof stills. Fix native rig helper import. No motion.

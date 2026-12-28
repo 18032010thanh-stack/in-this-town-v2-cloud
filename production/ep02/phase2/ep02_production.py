@@ -6,6 +6,7 @@ import bpy,numpy as np
 from mathutils import Vector as V,Euler,Quaternion
 from math import sin,cos,tau,pi
 import film as F
+from rig import insert_bone_keyframe
 assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2'
 CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
@@ -144,7 +145,11 @@ def stage(f):
  def shot(pos,target,lens=42,fstop=3.0,roll=-1.5):return V(pos),V(target),lens,fstop,roll
  v=shot((3.55,-15.05,3.74),(.70,-1.45,2.90),37,3.1)
  if key in ('01a','01b'):
-  see(window,True);ball.location=(-4.55,2.7-1.7*(1-p),3.1 if key=='01a' else max(.82,3.1-3.3*p));v=shot((-.8,-7.8,3.85),(-4.65,3.70,3.0),42,3.2)
+  see(window,True)
+  # Reverse shot inside the yard: camera sits on the yard side of fence, avoids foreground planks.
+  window.location=(-4.6,6.0,.12)
+  ball.location=(-4.55,5.1-.32*(1-p),3.1 if key=='01a' else max(.82,3.1-3.3*p))
+  v=shot((-4.5,2.12,3.15),(-4.6,5.72,2.55),24,4.8,-.5)
  elif key=='01c':
   hero((-.48,-1.97,.14),10,14,F.biped(yaw=10,lean=-5,pitch=9,l=(-13,9,0),r=(-10,8,0),lk=9,rk=8))
   ball.location=(-1.8,1.5+1.95*E(p,.2,.7),.84);v=shot((2.7,-12.6,3.9),(-.3,.7,2.9),39)

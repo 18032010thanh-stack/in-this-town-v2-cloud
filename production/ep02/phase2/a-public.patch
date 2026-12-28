@@ -1,0 +1,897 @@
+--- a/src/world/assets.ts
++++ b/src/world/assets.ts
+@@ -9,6 +9,8 @@
+ export const ASSETS: AssetList = {
+   skies: { day: "hdri/day.hdr", storm: "hdri/storm.hdr" },
+   models: {
++    yardHouse:"kenney/city-kit-suburban/building-type-a.glb",schoolVan:"kenney/car-kit/van.glb",
++    yardGate:"kenney/nature-kit/fence_gate.glb",yardFence:"kenney/nature-kit/fence_planksDouble.glb",
+     palm:"kenney/nature-kit/tree_palmDetailedTall.glb",
+     sport:"kenney/car-kit/sedan-sports.glb",
+     ...Object.fromEntries(["radio","speakerSmall","plantSmall3","speaker","lampRoundTable","cabinetBedDrawer","pillowLong","rugRounded","plantSmall2","bookcaseOpen"].map(n=>[n,"kenney/furniture-kit/"+n+".glb"])),
+--- a/src/Video.tsx
++++ b/src/Video.tsx
+@@ -1,325 +1,54 @@
+-// The video: a ThreeCanvas with the city, the cast and the camera; the shot's weather (rain, lightning);
+-// glitch cuts, scanlines and a vignette; captions; narration and music; the debug overlay when { debug: true }.
+-import { useEffect, useMemo, useState } from "react";
+-import { AbsoluteFill, useCurrentFrame, useVideoConfig, delayRender, continueRender, cancelRender } from "remotion";
+-import {audience,filmFans,liveFeed,phoneCut} from "./world/Fans";
+-import {ShotTransition} from "blockrig/remotion";
+-import {reviewShot, shotFinish} from "./direction/cinematic";
+-import {AfterShow} from "./direction/AfterShow";
+-import {encore} from "./direction/cues.js";
+-import {angles} from "./direction/CrowdSurf";
+-import {particleBurst,V} from "blockrig/video";
+-import { motionSample, type WeatherReview } from "blockrig/video";
+-import { useCaptionLayout } from "blockrig/remotion";
+-import { captionFont } from "./kit/Captions";
+-import { ThreeCanvas } from "@remotion/three";
+-import { useFrame, useThree } from "@react-three/fiber";
+-import * as THREE from "three";
+-import { CAPTION_TOP, Captions, Soundtrack, Vignette, Scanlines, GlitchCut, LightningFlash, DebugOverlay, useAssetLibrary, type AssetLibrary } from "./kit";
+-import { ASSETS } from "./world/assets";
+-import { useRobloxCast, type RobloxCast } from "./cast/roblox";
+-import { createProbe, loadRapier } from "./kit/collide";
+-import { usePost, POST_DEFAULTS } from "./kit/post";
+-import { T, WIN_BPM, daylightAt, weatherAt, cinema, direction } from "./story";
+-import { buildCast, refineCast } from "./cast/characters";
+-import { stillwater } from "./world/Stillwater";
+-import { poseEcho, fabricFinish, contactShadows, localReflection, renderQuality, type RenderQuality } from "blockrig/video";
+-import { PX, STREET } from "./world/layout";
+-import { shieldShock } from "./world/Volley";
+-import { buildWorld } from "./world/World";
+-import { perform } from "./direction/performance";
+-import { gust, rimHit, impact, rush, echoHit } from "./direction/Finale";
+-import { eyeFlare } from "./direction/Impact";
+-import { cameraFor, insertAt } from "./direction/camera";
+-import { shotAccent, applyCamera, guardShot, rigSubject, shotClock, victoryCrown, heroAura, eclipseAura, smooth, humanScale, subjectLights } from "blockrig/video";
++// EP02 adopts the actual original CTF world, R15 cast, camera protections and cinematic finish.
++// Story-specific direction and props are confined to episode/Production.ts.
++import {useEffect,useMemo,useState} from 'react';
++import {AbsoluteFill,useCurrentFrame,useVideoConfig,delayRender,continueRender,cancelRender} from 'remotion';
++import {ThreeCanvas} from '@remotion/three';import {useThree} from '@react-three/fiber';import * as THREE from 'three';
++import {motionSample,rigSubject,guardShot,applyCamera,contactShadows,renderQuality,fabricFinish,humanScale,subjectLights,shotClock,smooth,type RenderQuality} from 'blockrig/video';
++import {usePost,POST_DEFAULTS} from './kit/post';import {useAssetLibrary,type AssetLibrary,Captions,Vignette,DebugOverlay} from './kit';
++import {useCaptionLayout} from 'blockrig/remotion';import {captionFont} from './kit/Captions';
++import {T,daylightAt,weatherAt,wordsOf} from './story';
++import {ASSETS} from './world/assets';import {buildWorld} from './world/World';
++import {buildCast,refineCast} from './cast/characters';import {useRobloxCast,type RobloxCast} from './cast/roblox';
+ 
+-// In wide shots the crowd fills the lower third. Use the same band for the captions and the staging check.
+-const runCaptions = T.CAPTIONS.filter(c => c.shot === "s09");
+-const ending = T.CAPTIONS.filter(c => c.shot === "s14");
+-function captionTop(id: string, time: number) {
+-  if (id === "s19" || id === "s21") return .746;
+-  if (id === "s10" || id === "s13") return 0.74; // clear the hands at the terminal and the crouch before the jump
+-  // As he passes the barrier the professionals enter from the top. Change bands only between phrases.
+-  if (id === "s09") return time >= runCaptions[1]?.start && time < runCaptions[2]?.start ? .628 : .085;
+-  if (id === "s20") return .13;
+-  if (id === "s14" && time >= ending[2]?.start) return 0.1;
+-  return ["s05", "s07", "s08", "s12"].includes(id) ? 0.14 : CAPTION_TOP;
++import {createProbe,loadRapier} from './kit/collide';import {reviewShot,shotFinish} from './direction/cinematic';
++import {buildEpisode,stage,beatAt} from './episode/Production';import {retitleBoard} from './episode/Field';
++export type VideoProps={debug?:boolean,roblox?:boolean,post?:boolean,quality?:RenderQuality,collide?:boolean};
++const worldState=()=>({keys:[],attackTime:-1,receipt:0,sql:0,schoolGlitch:0,alarm:0,flicker:0,shatter:0,sources:[],drones:0,dronesFall:0,vaultOpen:0,reveal:-1,heroRank:'hidden' as const,screen:0,screenReveal:0,streetSource:0});
++function Scene({lib,rb,privateFaces,rapier,captionBoxes,quality,post}:any){
++ const frame=useCurrentFrame(),t=frame/T.FPS,{shot,p,local}=T.shotAt(t),beat=beatAt(t);
++ const {camera,scene,gl}=useThree() as any;
++ const budget=useMemo(()=>renderQuality(quality),[quality]),fx=usePost({...POST_DEFAULTS,...budget.post,grade:.32,vignette:0},post!==false);
++ const cast=useMemo(()=>{const c=buildCast(rb);const denim=lib.pbr('fabric',{repeat:[2,2]});for(const a of [c.hero,...c.pros])fabricFinish(a.rig,denim,{strength:.64});return c},[lib,rb,privateFaces]);
++ const world=useMemo(()=>buildWorld(gl,scene,lib,humanScale(cast.hero.rig),{...budget.shadows,transmission:{skin:cast.all.flatMap(({rig})=>[rig.parts.Head,rig.parts.LeftHand,rig.parts.RightHand].filter(Boolean))}}),[gl,scene,lib,cast,budget]);
++ const ep=useMemo(()=>buildEpisode(lib),[lib]);useEffect(()=>()=>world.dispose(),[world]);const contacts=useMemo(()=>contactShadows(cast.all.map(q=>q.rig)),[cast]);useEffect(()=>()=>contacts.dispose(),[contacts]);
++ const light=useMemo(()=>subjectLights(scene,{rimColour:'#41e8ff'}),[scene]);useEffect(()=>()=>light.dispose(),[light]);let S=stage(ep,cast,t);
++ const people=()=>S.subjects.map(a=>a.rig.object);
++ const subjects=()=>S.subjects.filter(a=>!['01c','08a'].includes(beat.id)||a===cast.hero).map(a=>rigSubject(a.rig,a.name));
++ // Native auto-direction and collision-safe camera reused. Shots intentionally wide for world reveals and bus.
++ const view=guardShot('ep02:'+beat.id+':'+!!privateFaces,(t-beat.start)/beat.duration,q=>{
++   const sec=beat.start+Math.min(beat.duration-1/T.FPS,Math.max(0,q*beat.duration));S=stage(ep,cast,sec);
++   return {cam:S.view,opts:{protectLens:true,solids:[ep.root,world.root],people:people(),faces:subjects()}};
++ },{samples:12});
++ S=stage(ep,cast,t);applyCamera(camera,{...view,fps:T.FPS},frame);camera.updateMatrixWorld(true);refineCast(cast,camera,shot.id);
++ const clock=shotClock(shot,local),finish=shotFinish(shot,local);
++ const weather=weatherAt(shot,p),daylight=daylightAt(shot,p);
++ world.update(worldState(),clock,S.focus,{gloss:finish.gloss,weather,daylight,storm:false,local,camera,rigs:cast.all.map(a=>a.rig),people:people(),traffic:-1});
++ retitleBoard(world.root);gl.toneMappingExposure*=finish.exposure;
++ const f=subjects();fx?.set({dof:['04a','07b','07c','07d'].includes(beat.id)?0:finish.focus(1.9),splitTone:.31,grade:.32,bloom:POST_DEFAULTS.bloom});fx?.focus(S.focus,camera,f.map(s=>s.head));fx?.film({look:'sunlight',strength:1,pulse:0});
++ light.update(camera,f.length?f.map(s=>s.head):[S.focus],{night:false,strength:.52});contacts.update({ground:(x:number,z:number)=>Math.max(0,Math.min(5.4,-(z??0)*.135))+(Math.abs(x)>6?.245:.025)});
++ reviewShot(frame,camera,subjects,captionBoxes);
++ const probe=useMemo(()=>rapier?createProbe(rapier,ep.root):null,[rapier,ep]);useEffect(()=>()=>probe?.free(),[probe]);
++ if(probe){const ps=S.subjects;console.log('COLLIDE '+JSON.stringify({frame,shot:beat.id,motion:motionSample(camera,ps,{angle:beat.id,hands:[]}),weather:[],issues:probe.check(camera,ps,{captionBoxes})}));}
++ return <><primitive object={world.root}/><primitive object={ep.root}/><primitive object={contacts.root}/>{cast.all.map(a=><primitive key={a.name} object={a.rig.object}/>)}</>;
+ }
+-
+-// collide: log staging problems per frame (npm run collide)
+-// roblox: Roblox hair and faces (the default once downloaded: Roblox allows its items in videos)
+-export type VideoProps = { debug?: boolean; collide?: boolean; roblox?: boolean; post?: boolean; quality?: RenderQuality };
+-
+-function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captionBoxes?: import("blockrig/video").CaptionBox[]; lib: AssetLibrary; rapier: any; rb: RobloxCast | null; post?: boolean; quality?: RenderQuality }) {
+-  const frame = useCurrentFrame(), time = frame / T.FPS;
+-  const budget = useMemo(() => renderQuality(quality), [quality]);
+-  const fx = usePost({ ...POST_DEFAULTS, ...budget.post, grade: 0.32, vignette: 0 }, post);
+-  const { camera, gl, scene } = useThree() as any;
+-  const cast = useMemo(() => {
+-    const actors = buildCast(rb);
+-    const denim = lib.pbr("fabric", { repeat: [2, 2] });
+-    for (const actor of [actors.hero, ...actors.pros]) {
+-      fabricFinish(actor.rig, denim, { strength: .64 });
+-    }
+-    return actors;
+-  }, [rb, lib]);
+-  const world = useMemo(() => buildWorld(gl, scene, lib, humanScale(cast.hero.rig), {
+-    ...budget.shadows,
+-    transmission: { skin: cast.all.flatMap(({ rig }) => [rig.parts.Head, rig.parts.LeftHand, rig.parts.RightHand].filter(Boolean)) },
+-  }), [gl, scene, lib, cast, budget]);
+-  const assetIssues = useMemo(() => rapier ? world.audit() : [], [world, rapier]);
+-  useEffect(() => () => world.dispose(), [world]);
+-  const contacts = useMemo(() => contactShadows(cast.all.map(q => q.rig)), [cast]);
+-  useEffect(() => () => contacts.dispose(), [contacts]);
+-  const wetFloor = useMemo(() => {
+-    const layer = localReflection({ width: 54, height: 46, resolution: quality === "draft" ? 192 : quality === "cinematic" || quality === "ultra" ? 640 : 448, blur: 1.16 });
+-    layer.mesh.rotation.x = -Math.PI/2;
+-    layer.mesh.position.set(PX, .023, 1);
+-    return layer;
+-  }, [quality]);
+-  useEffect(() => () => wetFloor.dispose(), [wetFloor]);
+-  const aura = useMemo(() => T.SHOTS.some(s => s.aura != null) ? heroAura({ bpm: WIN_BPM }) : null, []);
+-  useEffect(() => () => aura?.dispose(), [aura]);
+-  const { shot, local, p } = T.shotAt(time);
+-  const finish = shotFinish(shot,local);
+-  const flare = useMemo(eyeFlare, []);
+-  useEffect(() => () => flare.dispose(), [flare]);
+-  const finale = shot.id === "s15";
+-  const walk = finale && shot.location === "street";
+-  const surfing=walk && local>=encore.start;
+-  const field=useMemo(()=>audience(false,cast.hero.face),[cast]);
+-  useEffect(()=>()=>field.dispose(),[field]);
+-  const feed=useMemo(()=>liveFeed(cast.hero),[cast]);
+-  const phones=useMemo(()=>filmFans(cast.crowd.slice(4,12),feed.screen),[cast,feed]);
+-  useEffect(()=>()=>{phones.dispose();feed.dispose();},[phones,feed]);
+-  const paper=useMemo(()=>[-1,1].map(side=>particleBurst({count:170,speed:7.4,life:3.2,size:.126,seed:927+side,
+-    colors:["#ffb43c","#74fbed","#ffe08a","#fffadd"],spread:.58,up:7,
+-    acceleration:V(0,-10.4,0),delay:.66})),[]);
+-  useEffect(()=>()=>paper.forEach(burst=>burst.dispose()),[paper]);
+-  const beat = local * WIN_BPM / 60;
+-  const echo = useMemo(() => poseEcho(cast.hero.rig.object, {
+-    spacing:.115, depthBias:1.3, colors:["#ffe4a5","#78ddff"],
+-  }), [cast]);
+-  useEffect(() => () => echo.dispose(), [echo]);
+-  const moon = finale && shot.location === "moon", flying = finale && shot.location === "eclipse";
+-  const water = useMemo(() => moon ? stillwater(cast.hero.rig) : null, [moon, cast]);
+-  useEffect(() => () => water?.dispose(), [water]);
+-  const eclipse = useMemo(() => flying ? eclipseAura({ bpm: WIN_BPM }) : null, [flying]);
+-  useEffect(() => () => eclipse?.dispose(), [eclipse]);
+-  world.root.visible = !(moon || flying);
+-  const clock = shotClock(shot, local);
+-  const lights = useMemo(() => subjectLights(scene, { rimColour: "#41e8ff" }), [scene]);
+-  useEffect(() => () => lights.dispose(), [lights]);
+-  const groups = { hero: [cast.hero], baker: [cast.baker], kids: cast.kids, pros: cast.pros, crowd: cast.crowd };
+-  const featured = Object.keys(shot.faces).flatMap(key => groups[key as keyof typeof groups] ?? []);
+-  const subjects = () => featured.filter(c => c.rig.object.visible).map(c => rigSubject(c.rig, c.name));
+-  // guardShot samples the whole shot once, then poses the requested frame last.
+-  let pose!: ReturnType<typeof perform>;
+-  const chase = shot.id === "s09";
+-  const insert = insertAt(shot)/shot.dur;
+-  const view = guardShot("ctf:" + shot.id + ":" + shot.location + ":" + shot.dur + ":" + !!rb, p, q => {
+-    const at = q * shot.dur;
+-    pose = perform(shot, at, q, shotClock(shot, at), cast, !!rapier);
+-    const people = cast.all.map(c => c.rig.object).filter(o => o.visible);
+-    const base = cameraFor(shot, q, at, cast, world.screen);
+-    const cam = ["s02","s03","s04","s06","s08","s13"].includes(shot.id)
+-      ? shotAccent(shot,T.CAPTIONS,at).frame(base,shot.id==="s04"?1.65:1) : base;
+-    return { cam:finish.lens(cam), opts: { protectLens: chase || shot.id === "s01", solids: moon || flying ? [] : [world.root], people, faces: finale || shot.id==="s14" ? [] : (shot.id === "s08" || (shot.id === "s12" && q >= insert)) ? [rigSubject(cast.pros[2].rig)] : subjects() } };
+-  }, { samples: chase ? 32 : 12, cuts: walk ? angles.map(t=>t/shot.dur).filter(q=>q<1) : insert>0 && insert<1 ? [insert] : [] });
+-  applyCamera(camera, { ...view, fps: T.FPS }, Math.round(clock * T.FPS));
+-  camera.updateMatrixWorld(true);
+-  echo.update(local, walk ? .36*echoHit(local) : 0, t => {
+-    pose = perform(shot, t, t/shot.dur, shotClock(shot,t), cast);
+-  });
+-  refineCast(cast, camera, shot.id);
+-  field.update(surfing?local:-1,pose.confettiZ);
+-  phones.update(surfing?local:-1,pose.focus.clone().add(V(0,.68,0)));
+-  useFrame(()=>{
+-    if(surfing)feed.render(gl,scene,pose.focus.clone().add(V(0,.9,0)),false);
+-  },-2);
+-  paper.forEach((burst,i)=>{
+-    burst.root.position.set(i?3.95:-3.95,3.8,pose.confettiZ);
+-    burst.update(surfing ? local-encore.catch+.22-.1*i : -1);
+-  });
+-  const streak = walk ? rush(local) : 0;
+-  fx?.impact(walk ? {
+-    time:local, center:[.5,.57], lines:.72*streak, fringe:.6*streak, contrast:.81*impact(local),
+-  } : shot.id === "s07" ? shieldShock(camera, local) : undefined);
+-  aura?.update(shot.aura == null || !cast.hero.rig.object.visible ? -1 : local - shot.aura, {
+-    position: cast.hero.rig.object.position, camera,
+-    strength: cinema && !direction.shots[shot.id].locked && shot.aura != null ? smooth((local-shot.aura)/.14) : 1,
+-  });
+-  // Follow the subject of each angle, excluding off-camera bystanders and screen inserts.
+-  reviewShot(frame,camera,()=>{
+-    if (shot.id==="s11" || (surfing && phoneCut(local))) return [];
+-    if (shot.id==="s08" || (shot.id==="s12" && p>=insert)) return [rigSubject(cast.pros[2].rig,"lead pro")];
+-    if (shot.id==="s14" && p>=insert) return [rigSubject(cast.hero.rig,"hero")];
+-    return subjects();
+-  },captionBoxes);
+-  const heads = subjects().map(s => s.head);
+-  const focalPoints = shot.id === "s02" ? [...heads, world.receipt.getWorldPosition(new THREE.Vector3())] : heads;
+-  // Keep the text insert and the establishing shots sharp from edge to edge.
+-  fx?.set({ dof: ["s01", "s05", "s07", "s08", "s11", "s12", "s14"].includes(shot.id) ? 0 : finish.focus(2.2) });
+-  if (shot.id === "s10") {
+-    const key = pose.state.keys[0]?.target ?? pose.focus;
+-    fx?.focus(world.screen.getWorldPosition(new THREE.Vector3()), camera, [], {
+-      from: key, progress: (p - .62) / .23, range: 1.05,
+-    });
+-  } else fx?.focus(view.target, camera, surfing && phoneCut(local) ? [] : focalPoints);
+-  // Keep the same panorama through a shot, including the clearing rain in s12.
+-  const stress = shotAccent(shot,T.CAPTIONS,local).weight;
+-  const storm = weatherAt(shot, 0).rain > 0;
+-  const film = direction.shots[shot.id].film;
+-  const crown = useMemo(() => cinema?.film ? victoryCrown() : null, []);
+-  useEffect(() => () => crown?.dispose(), [crown]);
+-  // Lift off before the overhead shot. The raised fist carries the cut to the arena.
+-  if (crown) crown.update(walk && film?.crown ? local : -1, {
+-    camera, head:cast.hero.rig.jointPosition("Neck").add(new THREE.Vector3(0,.6,0)),
+-    strength:smooth(local/.26)*smooth((encore.leap+.48-local)/.45),
+-    pulse:Math.max(rimHit(local),finish.pulse),
+-  });
+-  fx?.film(film ? {
+-    look: shot.id==="s14" ? "triumph" : storm ? "storm" : film.look,
+-    strength: shot.id==="s10" ? .45 : 1, pulse:finish.pulse,
+-  } : undefined);
+-  fx?.set({ splitTone: storm ? .68 : walk ? .44 : .31, grade: storm ? .39 : .32 });
+-  const weatherReview: WeatherReview[] | undefined = rapier ? [] : undefined;
+-  world.update(pose.state, clock, pose.focus, { gloss:finish.gloss, audit: weatherReview, gust: walk ? gust(local) : 0, rigs: cast.all.map(c => c.rig), traffic: shot.id === "s01" ? local : -1, weather: weatherAt(shot, p), daylight: daylightAt(shot, p), storm: storm || moon || flying, local, camera, people: cast.all.map(q => q.rig.object) });
+-  gl.toneMappingExposure *= finish.exposure;
+-  const glass = useMemo(() => localReflection({ width: 2, height: 1.25, resolution: 512, blur: .8 }), []);
+-  useEffect(() => () => glass.dispose(), [glass]);
+-  const reflected = useMemo(() => [world.barriers,...cast.all.flatMap(q => q.laptop
+-    ? [q.rig.object,q.laptop] : [q.rig.object])], [cast,world]);
+-  const wet = weatherAt(shot,p).wet;
+-  contacts.root.visible = !(moon || flying);
+-  contacts.update({ground: x => x > PX - 65 ? .02 : Math.abs(x) > STREET.roadHalf ? .245 : .025});
+-  useFrame(() => {
+-    const floor = ["s05","s06","s07","s08","s09","s12"].includes(shot.id);
+-    wetFloor.update(gl,camera,reflected, {
+-      strength: floor ? (film ? .76 : .53) * wet * finish.gloss : 0, ripple: wet, puddles: wet * .86, seconds: clock,
+-    });
+-    // Keep text legible on the square-on reveal. Only the typing view catches the hands.
+-    world.screen.getWorldPosition(glass.mesh.position);
+-    world.screen.getWorldQuaternion(glass.mesh.quaternion);
+-    glass.mesh.translateZ(.003);
+-    glass.update(gl,camera,[cast.hero.rig.object],{strength: shot.id === "s10" ? .14 : 0});
+-  }, -1);
+-  const targets = shot.id === "s10" ? [pose.focus] : heads;
+-  water?.update(beat);
+-  flare.update(cast.hero.rig.head, moon || flying ? beat : -1);
+-  eclipse?.update(local, camera, {
+-    position: cast.hero.rig.jointPosition("Neck").add(new THREE.Vector3(0, -.44, 0)),
+-    spread: smooth((beat - 7.95) / 1.55) * (.96 + .04*Math.cos(beat*2.8)),
+-    halo: .6 * smooth((beat - 9.6) / 1.3),
+-    wave: smooth((beat - 8) / 1.31),
+-    lightning: beat >= 8 ? .94 * Math.exp(-2 * (beat-8)) : .05,
+-    fire: 0, yaw: cast.hero.rig.object.rotation.y, roll: view.roll,
+-  });
+-  if (moon || flying) {
+-    scene.backgroundIntensity = .036;
+-    scene.environmentIntensity = .08;
+-    fx?.set({ bloom: .56, dof: 0, vignette: .32 });
+-  } else fx?.set({ bloom: POST_DEFAULTS.bloom + (walk ? .15 * finish.pulse : 0), vignette: 0 });
+-  lights.update(camera, targets, { night: storm || moon || flying, rim: moon ? "#ff3022" : flying ? "#59d6ff" : walk ? "#ffd484" : undefined, strength: finish.fill * (moon || flying ? 1 : shot.id === "s10" ? .42 : storm ? .81 : .52) });
+-  lights.rim.intensity *= 1 + stress*.45 + finish.pulse*.36;
+-  if (walk) {
+-    // subjectLights resets the base intensities on every frame.
+-    lights.rim.intensity *= 1 + 6.2*rimHit(local);
+-    lights.key.intensity *= 1 + .21*rimHit(local);
+-  }
+-  const probe = useMemo(() => rapier ? createProbe(rapier, water?.root ?? eclipse?.root ?? world.root) : null, [rapier, world, water, eclipse, shot.id]);
+-  useEffect(() => () => probe?.free(), [probe]);
+-  if (probe) {
+-    const people = flying ? [{name: cast.hero.name, rig: cast.hero.rig, airborne: true}]
+-      : surfing && local>=encore.leap ? cast.all.map(c=>c===cast.hero ? {...c,airborne:true} : c) : cast.all;
+-    const motion=motionSample(camera,people,{
+-      angle:surfing ? "surf"+angles.filter(t=>t<=local).length : p>=insert ? "reverse" : "main",
+-      hands:[...pose.grips,...pose.state.keys.map(({side,target})=>({
+-        who:cast.hero.name,side,target,contact:new THREE.Vector3(0,-.15,-.49),
+-      }))],
+-    });
+-    console.log("COLLIDE " + JSON.stringify({ frame, shot:shot.id, motion, weather:weatherReview,
+-      issues:probe.check(camera,people,{captionBoxes}).concat(frame===0 ? assetIssues : []) }));
+-  }
+-  return (
+-    <>
+-      {water && <primitive object={water.root} />}
+-      {crown && <primitive object={crown.root} />}
+-      {eclipse && <primitive object={eclipse.root} />}
+-      <primitive object={feed.fill} />
+-      <primitive object={phones.root} />
+-      <primitive object={field.root} />
+-      {paper.map(burst=><primitive key={burst.root.uuid} object={burst.root} />)}
+-      <primitive object={echo.root} />
+-      <primitive object={flare.mesh} />
+-      <primitive object={contacts.root} />
+-      <primitive object={glass.mesh} />
+-      <primitive object={wetFloor.mesh} />
+-      {aura && <primitive object={aura.root} />}
+-      <primitive object={world.root} />
+-      <primitive object={cast.winner} />
+-      {cast.all.map(q => <group key={q.name}>
+-        <primitive object={q.rig.object} />
+-        <primitive object={q.tag} />
+-        {q.laptop && <primitive object={q.laptop} />}
+-      </group>)}
+-    </>
+-  );
+-}
+-
+-function Lightning() {
+-  const frame = useCurrentFrame(), { shot, local, p } = T.shotAt(frame / T.FPS);
+-  return <LightningFlash strikes={weatherAt(shot, p).lightning} local={local} />;
+-}
+-
+-/** Rapier for the collision check: undefined while loading, null when off. */
+-function useRapier(enabled: boolean) {
+-  const [r, setR] = useState<any>(enabled ? undefined : null);
+-  const [handle] = useState(() => (enabled ? delayRender("Loading Rapier") : null));
+-  useEffect(() => { if (handle !== null) loadRapier().then((x) => { setR(x); continueRender(handle); }).catch((e) => cancelRender(e)); }, [handle]);
+-  return r;
+-}
+-
+-export const Video: React.FC<VideoProps> = ({ debug, collide, roblox, post, quality }) => {
+-  const { width, height, fps } = useVideoConfig();
+-  const time = useCurrentFrame() / fps, { shot, local } = T.shotAt(time);
+-  const beat = shot.id === "s15" ? local * WIN_BPM / 60 : -1;
+-  const layout = useCaptionLayout(T, captionFont, { emphasis:true, top:shotFinish(shot,local).caption ?? (shot.id==="s12" && local>=insertAt(shot) ? .677 : captionTop(shot.id,time)),
+-    size: shot.id==="s09" ? 83 : undefined, holdHighlight:["s04","s12","s13","s21"].includes(shot.id) });
+-  const ink = beat >= 8 && beat < 8.06 && shot.location !== "street";
+-  const after=["s16","s17","s18","s19","s20","s21"].includes(shot.id);
+-  const iris = shot.id === "s14" ? smooth((local - shot.dur + 0.49) / 0.48) : 0;
+-  const lib = useAssetLibrary(ASSETS); // downloaded models and textures, loaded before the canvas mounts
+-  const rapier = useRapier(!!collide);
+-  const rb = useRobloxCast(!!roblox); // undefined while loading, null when off
+-  return (
+-    <AbsoluteFill style={{ background: "#060a1e" }}>
+-      <AbsoluteFill style={{ filter: ink ? "grayscale(1) contrast(4) invert(1)" : iris ? `grayscale(${iris}) contrast(${1 + iris * 0.5})` : undefined }}>
+-      {layout !== undefined && lib && rapier !== undefined && rb !== undefined && <ThreeCanvas key={quality ?? "high"} width={width} height={height} shadows dpr={1}
+-        gl={{ antialias: post === false, outputColorSpace: THREE.SRGBColorSpace, preserveDrawingBuffer: true }}
+-        camera={{ fov: 50, near: 0.05, far: 1200, position: [0, 10, 30] }}>
+-        {after ? <AfterShow captionBoxes={layout?.boxes} quality={quality} lib={lib} rapier={rapier} rb={rb} post={post !== false}/>
+-          : <Scene captionBoxes={layout?.boxes} quality={quality} lib={lib} rapier={rapier} rb={rb} post={post !== false} />}
+-      </ThreeCanvas>}
+-      </AbsoluteFill>
+-      {iris > 0 && <AbsoluteFill>
+-        {[true, false].map(top => <div key={String(top)} style={{ position: "absolute", width: "100%", height: iris * (top ? 403 : 885), background: "#03020c", ...(top ? { top: 0 } : { bottom: 0 }) }} />)}
+-      </AbsoluteFill>}
+-      <ShotTransition timeline={T} cues={[
+-        {to:T.SHOTS[0].id,kind:"flare",loop:true,before:.145,after:.19,colour:"#81deed",strength:.58},
+-        {to:"s16",kind:"flare",colour:"#b2e6ff",before:.15,after:.22,strength:.66},
+-        {to:"s17",kind:"flare",colour:"#ffd793",before:.32,after:.35,strength:.75},
+-        {to:"s18",kind:"blink",before:.17,after:.21,colour:"#141126"},
+-        {to:"s20",kind:"wipe",before:.14,after:.16,colour:"#102f44"},
+-      ]} />
+-      <Lightning />
+-      {shot.id === "s11" && <Scanlines alpha={0.025} />}
+-      <Vignette strength={0.26} />
+-      <GlitchCut timeline={T} shots={["s05", "s07", "s10", "s12"]} />
+-      <Captions captions={T.CAPTIONS} layout={layout} />
+-
+-      <Soundtrack timeline={T} />
+-      {debug ? <DebugOverlay timeline={T} /> : null}
+-    </AbsoluteFill>
+-  );
++function useRapier(enabled:boolean){const[r,setR]=useState<any>(enabled?undefined:null),[h]=useState(()=>enabled?delayRender('Loading Rapier'):null);useEffect(()=>{if(h!==null)loadRapier().then(x=>{setR(x);continueRender(h)}).catch(cancelRender)},[h]);return r;}
++export const Video:React.FC<VideoProps>=({debug,roblox,post,quality,collide})=>{
++ const{width,height}=useVideoConfig(),time=useCurrentFrame()/T.FPS,{shot}=T.shotAt(time);
++ const lib=useAssetLibrary(ASSETS),rb=useRobloxCast(!!roblox),faces=true,rapier=useRapier(!!collide);
++ const layout=useCaptionLayout(T,captionFont,{emphasis:true,top:.75,size:85});
++ return <AbsoluteFill style={{background:'#060a1e'}}>{lib&&rb!==undefined&&faces&&rapier!==undefined&&layout!==undefined&&<ThreeCanvas width={width} height={height} shadows dpr={1} gl={{antialias:post===false,outputColorSpace:THREE.SRGBColorSpace,preserveDrawingBuffer:true}} camera={{fov:50,near:.05,far:1200,position:[0,10,30]}}>
++ <Scene lib={lib} rb={rb} privateFaces={undefined} rapier={rapier} captionBoxes={layout?.boxes} quality={quality} post={post}/></ThreeCanvas>}
++ <Vignette strength={.26}/>
++ {/* Public geometry diagnostic: captions and face textures intentionally excluded. */}
++ {debug&&<DebugOverlay timeline={T}/>}</AbsoluteFill>
+ };
+--- a/src/Root.tsx
++++ b/src/Root.tsx
+@@ -16,6 +16,7 @@
+   <>
+     <Composition id="Story" component={Video} durationInFrames={TOTAL_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{ debug: false } as VideoProps} />
+     <Folder name="Debug">
++      <Composition id="EpisodeProof" component={Video} durationInFrames={TOTAL_FRAMES} fps={FPS} width={WIDTH} height={HEIGHT} defaultProps={{debug:false} as VideoProps} />
+       <Composition id="Shot" component={ShotView} fps={FPS} width={WIDTH} height={HEIGHT} durationInFrames={1}
+         defaultProps={{ shot: T.SHOTS[0].id, debug: true } as ShotProps}
+         calculateMetadata={({ props }) => { const s = T.byId(props.shot) ?? T.SHOTS[0]; return { durationInFrames: Math.max(1, s.endFrame - s.startFrame) }; }} />
+--- /dev/null
++++ b/src/episode/Field.ts
+@@ -0,0 +1,34 @@
++// Two story-only props, layered into the unmodified CTF town; all CTF cast, sky and materials retained.
++import * as THREE from "three";
++import type {AssetLibrary} from "../kit";
++export function field(lib:AssetLibrary){
++ const root=new THREE.Group();root.name="EP02 / last ball at Gấu's yard";
++ const gl=new THREE.SphereGeometry(.68,40,28);
++ // Classify directions by nearest centre of the 12 pentagons and 20 hexagons; a shared 3D panel recipe.
++ const phi=(1+Math.sqrt(5))/2, vs:THREE.Vector3[]=[];
++ for(const a of [-1,1])for(const c of [-phi,phi])for(const p of [[0,a,c],[a,c,0],[c,0,a]])vs.push(new THREE.Vector3(...p).normalize());
++ const pn=vs.slice();
++ for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(Math.max(vs[i].distanceTo(vs[j]),vs[j].distanceTo(vs[k]),vs[k].distanceTo(vs[i]))<1.07)pn.push(vs[i].clone().add(vs[j]).add(vs[k]).normalize());
++ const c=document.createElement('canvas');c.width=768;c.height=384;const ctx=c.getContext('2d')!,im=ctx.createImageData(768,384);const d=im.data;
++ for(let iy=0;iy<384;iy++){let lat=Math.PI*(iy+.5)/384;for(let ix=0;ix<768;ix++){const lon=2*Math.PI*(ix+.5)/768,x=Math.cos(lon)*Math.sin(lat),y=Math.cos(lat),z=Math.sin(lon)*Math.sin(lat);let a=-2,b=-2,k=0;for(let i=0;i<pn.length;i++){const p=pn[i],h=x*p.x+y*p.y+z*p.z;if(h>a){b=a;a=h;k=i;}else if(h>b)b=h}const v=k<12?[27,40,50]:[242,234,209],s=Math.min(1,.60+(a-b)*22),n=4*(iy*768+ix);d[n]=v[0]*s;d[n+1]=v[1]*s;d[n+2]=v[2]*s;d[n+3]=255;}}ctx.putImageData(im,0,0);
++ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
++ const ball=new THREE.Mesh(gl,new THREE.MeshStandardMaterial({map:tex,roughness:.56}));ball.name="Rô / last football";ball.castShadow=ball.receiveShadow=true;ball.position.set(-6.85,.925,1.95);ball.rotation.set(.13,.5,.1);root.add(ball);
++ for(let i=-2;i<=2;i++){const seg=lib.model(i===0?"yardGate":"yardFence",{width:4.20});seg.scale.y=2.45;seg.position.set(-10.7,.245,1.3+i*4.23);seg.rotation.y=Math.PI/2;root.add(seg);}
++ return root;
++}
++
++// Same CTF rooftop scoreboard, same geometry, light and authored canvas surface.
++// Only replace the CTF-world lettering with school/field directions for EP02.
++export function retitleBoard(root:THREE.Object3D){
++ root.traverse((q:any)=>{
++  if(!q.isMesh||q.position.x!==0||q.position.y!==45||q.position.z!==-166)return;
++  const mat=q.material,map=mat?.map;
++  if(!map?.userData?.redraw||map.userData.ep02Label)return;
++  map.userData.redraw((g:CanvasRenderingContext2D)=>{
++   g.fillStyle='#071729';g.fillRect(0,0,1024,640);g.fillStyle='#fcd95c';g.fillRect(42,47,16,76);
++   g.textAlign='left';g.textBaseline='middle';g.font='800 89px sans-serif';g.fillStyle='#ffde73';g.fillText('SÂN BÓNG',86,94);
++   g.fillStyle='#174247';g.fillRect(36,158,952,172);g.fillStyle='#e9f5f1';g.font='800 77px sans-serif';g.fillText('TRƯỜNG HỌC',88,247);
++   g.fillStyle='#9bc9d8';g.font='700 48px sans-serif';g.fillText('CỔNG SÂN   →',88,424);g.fillText('BỜ HỒ           ↓',88,532);
++  });map.userData.ep02Label=true;
++ });
++}
+--- /dev/null
++++ b/src/episode/Production.ts
+@@ -0,0 +1,92 @@
++import * as THREE from 'three';
++import {V, smooth,rng,poseAt, FEET, groundRig,lookAt,actingBeat,seedOf,reachHand,type Cam} from 'blockrig/video';
++import type {Cast,Person} from '../cast/characters';
++import {showExpression} from '../cast/reactions.js';
++import * as C from '../cast/clips';
++import type {AssetLibrary} from '../kit';
++import {field,retitleBoard} from './Field';
++import cues from './stage.json';
++const cl=(v:number)=>Math.min(1,Math.max(0,v)), E=(x:number,a:number,b:number)=>smooth(cl((x-a)/(b-a))),sy=(z:number)=>Math.max(0,Math.min(5.4,-z*.135));
++const cam=(p:number[],t:number[],fov=51):Cam=>({pos:V(...p as [number,number,number]),target:V(...t as [number,number,number]),fov,shake:0});
++const m=(color:string,roughness=.65)=>new THREE.MeshStandardMaterial({color,roughness});
++const col=(x:THREE.Object3D,s:boolean)=>{x.visible=s;};
++const g=(root:THREE.Object3D,name:string,p?:number[])=>{const g=new THREE.Group();g.name=name;if(p)g.position.set(p[0],p[1],p[2]);root.add(g);return g;};
++const box=(parent:THREE.Object3D,n:string,w:number,h:number,d:number,x:number,y:number,z:number,mat:THREE.Material)=>{const a=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);a.name=n;a.position.set(x,y,z);a.castShadow=a.receiveShadow=true;parent.add(a);return a;};
++function sign(parent:THREE.Object3D,lines:string[],x:number,y:number,z:number,width=3,height=1.5,rotation=0){
++ const c=document.createElement('canvas');c.width=768;c.height=384;const q=c.getContext('2d')!;q.fillStyle='#173e43';q.fillRect(0,0,768,384);q.textBaseline='middle';q.textAlign='center';q.fillStyle='#fff0b7';q.font='bold 69px sans-serif';
++ lines.forEach((u,i)=>q.fillText(u,384,384*(i+1)/(lines.length+1)));const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
++ const s=box(parent,'Episode sign',width,height,.10,x,y,z,new THREE.MeshStandardMaterial({map:tex,roughness:.5}));s.rotation.y=rotation;return s;
++}
++export type Beat=typeof cues[number];
++export function beatAt(time:number){const i=cues.findIndex(c=>time>=c.start&&time<c.end);return cues[i<0?cues.length-1:i]}
++export function buildEpisode(lib:AssetLibrary){
++ const root=g(new THREE.Group(),'EP02 production');const fieldRoot=field(lib);root.add(fieldRoot);
++ const ball=fieldRoot.children.find(x=>x.name==='Rô / last football') as THREE.Mesh;const gate=fieldRoot.children[3];const fence=fieldRoot.children.filter(x=>x!==ball);
++ const ramp=g(root,'Downhill extension');const asphalt=lib.pbr('asphalt',{repeat:[4,18]});const road=box(ramp,'Inclined road',11.3,.34,41,0,2.7,-20.2,asphalt);road.rotation.x=.133;
++ const walk=lib.pbr('concrete',{repeat:[2,16]});for(const side of [-1,1]){let p=box(ramp,'Slope sidewalk',2.9,.27,41,side*7.58,2.95,-20.15,walk);p.rotation.x=.133;}
++ const lake=g(root,'Lake boundary');let l=box(lake,'Lake dark water',42,.04,30,0,-.09,37,new THREE.MeshPhysicalMaterial({color:'#155e72',roughness:.12,metalness:.28,clearcoat:1}));box(lake,'Lake curb',11.8,.19,.35,0,.03,22,walk);for(let i=0;i<26;i++){let a=box(lake,'Sun ripples',.7+.28*(i%7),.002,.13,Math.cos(i*2.1)*12,-.058,24+(i%9)*1.8,m('#96cacc',.22));a.rotation.y=i*.09}
++ const bus=g(root,'Yellow school bus');const yellow=m('#f5ad20'),black=m('#25282a'),window=new THREE.MeshStandardMaterial({color:'#315c73',metalness:.19,roughness:.25}),cream=m('#f5e8c0');
++ const van=lib.model('schoolVan',{length:10.7});const inner=van.userData.inner;van.scale.set(1.08,1.05,1.);van.traverse((o:any)=>{if(o.isMesh&&o.name.includes('body'))o.material=yellow});bus.add(van);
++ // Keep Kenney van underframe and wheels; stretch body silhouette using added characteristic school bus window row.
++ const cab=box(bus,'Yellow long body',3.4,3.2,10.2,0,2.1,0,yellow);box(bus,'Roof cap',3.38,.45,10.24,0,3.88,0,yellow);box(bus,'Windscreen',2.84,1.1,.09,0,3.03,5.16,window);box(bus,'Rear window',2.68,.95,.08,0,3.03,-5.16,window);
++ for(const side of [-1,1]){for(let i=0;i<5;i++)box(bus,'Bus window',.08,1.08,1.48,side*1.724,3.1,-3.81+i*1.78,window);box(bus,'Black bus stripe',.08,.15,10.15,side*1.728,2.14,0,black);box(bus,'Step sill',.1,.24,1.6,side*1.81,1.0,3.8,black);}
++ sign(bus,['XE BUÝT'],0,3.78,5.18,2.69,.39);for(const side of [-1,1]){box(bus,'Headlamp',.40,.38,.12,side*1.18,1.52,5.18,cream);box(bus,'Tail lamp',.28,.47,.1,side*1.22,1.70,-5.18,m('#b52e22'))}
++ const house=lib.model('yardHouse',{height:8});house.position.set(-15.8,.245,3.8);house.rotation.y=Math.PI/2;root.add(house);
++ const crack=g(root,'Broken house window');const glass=m('#6aa4bc',.18),frame=m('#e9d6b0');
++ box(crack,'Window wood',.35,2.65,3.15,-10.91,4.05,2.7,frame);box(crack,'Window glass',.36,2.28,2.78,-10.69,4.05,2.7,glass);
++ for(let i=0;i<9;i++){const angle=.71*i+.19;const a=box(crack,'Radial crack',.014,.03,.7+.28*(i%3),-10.486,4.05+Math.sin(angle)*.38,2.7+Math.cos(angle)*.38,m('#102c37'));a.rotation.x=angle;}
++ const stock=g(root,'Retained balls');stock.position.set(-11.95,0,1.25);const geom=ball.geometry,mat=ball.material;
++ const balls:THREE.Mesh[]=[];const rand=rng(33622);
++ for(let i=0;i<144;i++){let a=new THREE.Mesh(geom,i%4===0?m('#da7c2d',.62):i%5===0?m('#77c6cf',.45):mat);a.name='Stored ball '+i;a.castShadow=a.receiveShadow=true;const scale=.68+rand()*.58;a.scale.setScalar(scale);a.userData.base=V(-1.5-rand()*9,.70+Math.floor(i/42)*1.10,-8+rand()*17);a.userData.phase=rand()*6.283;stock.add(a);balls.push(a)}
++ const count=g(root,'Yard counter');sign(count,['11.000+','312'], -9.72,3.6,3.1,2.6,2.4,Math.PI/2);
++ const shop=g(root,'Play shop crate');sign(shop,['ĐỒ CHƠI'], -10.4,4.5,-1.45,4.6,1.4,Math.PI/2);for(let i=0;i<4;i++){box(shop,'Display shelf',3,.24,1.8,-11.7,1.15+i*.75,-1.5,m('#815b39'));for(let k=0;k<4;k++){const a=new THREE.Mesh(geom,mat);a.scale.setScalar(.45);a.position.set(-12.7+k*.7,1.5+i*.75,-1.5);shop.add(a)}}
++ const cup=g(root,'Paper coffee cup');const cupMesh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.18,.62,24),cream);cup.add(cupMesh);let lid=new THREE.Mesh(new THREE.CylinderGeometry(.275,.275,.09,24),black);lid.position.y=.34;cup.add(lid);
++ const slipper=g(root,'Slippers');for(let x of [-.51,.51])box(slipper,'Felt slipper',.75,.33,1.25,x,.14,.2,m('#c59c99',.95));
++ return {root,fieldRoot,ball,fence,gate,ramp,lake,bus,crack,house,stock,balls,count,shop,cup,slipper};
++}
++type Scene=ReturnType<typeof buildEpisode>;
++function place(q:Person,x:number,z:number,ry:number,ground:number,expr:string,p:number,layer?:any){
++ const rig=q.rig;q.rig.object.visible=true;rig.object.position.set(x,ground,z);rig.object.rotation.set(0,ry,0);
++ poseAt(rig,[{clip:C.idle},...(layer?[{clip:layer,weight:.92}]:[])],p);actingBeat(rig,p,{seed:seedOf(q.name),clock:p,breath:.68,stance:.18});showExpression(q,expr);groundRig(rig,ground,FEET);rig.updateFace(0);
++}
++function walk(q:Person,x:number,z:number,ry:number,ground:number,d:number,expr:string,t:number){
++ place(q,x,z,ry,ground,expr,t);poseAt(q.rig,[C.steps.layer(q.rig,d)],t);C.steps.plant(q.rig,d,{ground,sway:.055});q.rig.updateFace(0);
++}
++export function stage(s:Scene,actors:Cast,t:number):{beat:Beat;view:Cam;focus:THREE.Vector3;subjects:Person[]}{
++ const q=beatAt(t);let p=cl((t-q.start)/q.duration),d=t-q.start;const {hero,baker,kids,crowd}=actors;const owner=crowd[3];for(const a of actors.all){a.rig.object.visible=false;a.tag.visible=false;if(a.laptop)a.laptop.visible=false;}actors.winner.visible=false;owner.rig.object.scale.setScalar(.72);
++ const {root,ball,bus,crack,house,stock,gate,cup,shop,count,ramp,lake,slipper}=s;
++ for(const o of [bus,crack,stock,cup,shop,count,slipper])col(o,false);
++ root.visible=true;ball.visible=true;ramp.visible=true;lake.visible=true;house.visible=true;for(const x of s.fence)x.visible=true;
++ gate.rotation.y=Math.PI/2;gate.position.set(-10.7,.245,1.3);ball.position.set(-6.85,.925,1.95);
++ bus.rotation.set(.132,Math.PI,0);bus.position.set(0,sy(-25)+.02,-25);bus.scale.setScalar(1);let view=cam([-4.35,3.65,12.96],[-8.65,2.43,-.30],55),focus=V(-7.62,2.42,.60);
++ function h(x=-7.9,z=.1,yaw=.52,expr='determined',layer?:any){place(hero,x,z,yaw,.245+sy(z),expr,d,layer);focus.copy(hero.rig.object.position).add(V(0,2.42,0));}
++ function setStock(flow=0,release=false){stock.visible=true;stock.position.set(-11.95,0,1.25);s.balls.forEach((a,i)=>{a.visible=true;const v=a.userData.base.clone();if(release){v.x+=flow*(10.8+(i%5)*.9);v.z+=flow*(11.4+(i%9)*.74);v.y=Math.max(.68,v.y*(1-flow)+.55*Math.abs(Math.sin(flow*7+i)));}a.position.copy(v);a.rotation.set(flow*6+i*.3,flow*3,i*.8);});}
++ function busAt(z:number,lift=0){bus.visible=true;bus.position.set(0,sy(z)+.02+lift,z);bus.rotation.set(z<-.5?.132:0,0,0);}
++ function toss(a:number,b:number,u:number){let r=E(u,a,b);ball.position.set(-6.85-6.15*r,.925+11.7*4*r*(1-r),1.95+1.1*r);ball.rotation.set(3*r,6*r,.2)}
++ switch(q.id){
++ case '01a':case '01b':crack.visible=true; ball.position.set(-10.07+(1-p)*4.5,4.03+(1-p)*.35,2.7);if(q.id==='01b')ball.position.set(-10.05,Math.max(.925,3.8-8*p),2.68);
++  view=cam([-4.7,4.45,7.6],[-10.7,3.55,2.70],48);focus.copy(ball.position);break;
++ case '01c': h(-7.7,1.2,.20,'sad',C.slump);place(owner,-12.3,1.9,-.5,.245,'angry',d);owner.rig.object.visible=p<.53; // elderly neighbor's face kept behind fence; his hand retrieves ball.
++  ball.position.set(-10.4-2.7*E(p,.15,.64),.925+.40*E(p,.15,.35),1.6);view=cam([-4.6,3.9,10.6],[-9.8,2.5,1.3],53);break;
++ case '02a':setStock();stock.position.set(-12,0,1.25);shop.visible=true;for(let i=0;i<s.balls.length;i++)s.balls[i].visible=i<36+100*E(p,.0,.8);view=cam([-3.9,9.8,12.5],[-12.4,2.6,-1.4],59);focus.set(-12.5,2.6,-1.4);break;
++ case '02b': setStock();s.balls.forEach(a=>a.visible=true);count.visible=true;h(-7.95,.1,.48,'embarrassed',C.slump);view=cam([-4.5,3.8,10.8],[-8.8,2.7,1.6],55);break;
++ case '03a':h(-7.9-.32*Math.sin(p*Math.PI),.1,.52,'sad',C.aim);hero.rig.nudgeJoint('RightUpperLeg',1.02*Math.sin(Math.PI*E(p,.18,.58)),0,0);groundRig(hero.rig,.245,FEET);toss(.23,.90,p);view=cam([-3.7,4.6,14.25],[-9.8,4.3,1.55],60);break;
++ case '03b':h(-7.25,1.65,.55,'sad',C.slump);place(kids[0],-4.05,-.8,-.65,.025+sy(-.8),'laugh',d,C.cheer);place(kids[1],-1.0,1.4,-.6,.025,'knowing',d,C.armsCrossed);ball.position.copy(kids[0].rig.jointPosition('LeftWrist')).add(V(.15,.21,.36));view=cam([-2.0,4.0,15.1],[-5.6,2.35,1.5],64);break;
++ case '04a':busAt(-25.4);ball.visible=false;view=cam([13.5,35.7,32.9],[0,1,-8],61);focus.set(0,2,-18);break;
++ case '04b':busAt(-25.4);ball.visible=false;view=cam([8.4,9.1,-13.0],[0,sy(-25)+2.6,-25],61);focus.set(0,sy(-25)+3,-24);break;
++ case '05a':busAt(-25+7*E(p,.28,.95));let z=-23+1.5*p;walk(baker,4.0,z,.8,.025+sy(z),2.6*p,'shocked',d);cup.visible=true;cup.position.copy(baker.rig.jointPosition('RightWrist')).add(V(.18,.29,.15));view=cam([9.8,9.0,-10.8],[1.5,sy(-24)+2.5,-24],62);focus.set(1.5,sy(-24)+2.5,-24);ball.visible=false;break;
++ case '05b':busAt(-18+10*p);walk(baker,3.0,-20+6*p,0,.025+sy(-20+6*p),6*p,'shocked',d);view=cam([7.4,sy(-18+10*p)+4,-5+10*p],[0,sy(-18+10*p)+2,-18+10*p],65);focus.copy(bus.position).add(V(0,2,0));ball.visible=false;break;
++ case '05c':h(-7.9,.1,.52,'shocked',C.gasp);ball.position.copy(hero.rig.jointPosition('RightWrist')).add(V(.05,.24,.52));busAt(-8+4*p);view=cam([-4.0,3.3,13.3],[-6.9,2.65,.8],57);break;
++ case '06a':h(); // approved ground mark; exact camera / ball / gate composition
++   view=cam([-4.35,3.65,12.96],[-8.65,2.43,-.30],55);break;
++ case '06b':h(-7.9-.55*E(p,.01,.23),.1-.43*E(p,.01,.22),.52,'determined',C.aim);
++  hero.rig.nudgeJoint('RightUpperLeg',1.0*Math.sin(Math.PI*E(p,.26,.62)),0,0);groundRig(hero.rig,.245,FEET);toss(.26,.88,p);view=cam([-3.7,4.6,14.25],[-9.8,4.3,1.55],60);break;
++ case '07a':h(-7.15,1.8,.48,'shocked',C.gasp);setStock();ball.visible=false;gate.rotation.y=Math.PI/2+1.15*E(p,.21,.91);view=cam([-4.1,4.7,12.7],[-8.9,2.8,1.3],63);break;
++ case '07b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(-4+16*E(p,.0,1));setStock(E(p,.0,1),true);s.balls.forEach(a=>a.visible=true);view=cam([9.1,12.8,31.3],[-2.2,2.6,9.7],60);focus.set(-2.2,2.6,9.7);break;
++ case '07c':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(12+4*E(p,.0,.48),.34*Math.sin(Math.PI*E(p,.0,.56)));setStock(1,true);view=cam([8.9,8.4,29.5],[0,1.9,15.2],62);focus.set(0,2,15.2);break;
++ case '07d':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(16);setStock(1,true);kids.forEach((a,i)=>walk(a,-3.45-i*2.2,16+3.7*E(p,.04+.12*i,.70+.12*i),-.46,.025,3.7*E(p,.04,.82),'happy',d));view=cam([-10.5,5.4,29.6],[-2.5,2.05,16.7],65);focus.set(-2.5,2,16.7);break;
++ case '08a':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;let zz=1.3+.8*p;walk(owner,-9.5+1.1*p,zz,.24,.245,.95*p,'happy',d);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.24;view=cam([-5.9,1.0,5.8],[-9.1,.81,1.55],49);focus.set(-9.1,.8,1.55);break;
++ case '08b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;h(-5.9,1.7,-.32,p>.48?'happy':'neutral',p>.48?C.shrug:C.idle);place(owner,-9.0,1.3,.45,.245,'happy',d,C.point);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.45;view=cam([-4.0,3.75,13.7],[-7.6,2.01,1.3],60);focus.set(-7.6,2.25,1.3);break;
++ }
++ return {beat:q,view,focus,subjects:actors.all.filter(x=>x.rig.object.visible)};
++}
+--- /dev/null
++++ b/src/episode/stage.json
+@@ -0,0 +1,362 @@
++[
++  {
++    "id": "01a",
++    "chapter": "s01",
++    "beat": "glass",
++    "start": 0,
++    "end": 3.5,
++    "duration": 3.5,
++    "frames24": [
++      1,
++      84
++    ],
++    "frames60": [
++      0,
++      209
++    ],
++    "proof24": 35,
++    "proof60": 86
++  },
++  {
++    "id": "01b",
++    "chapter": "s01",
++    "beat": "glass",
++    "start": 3.5,
++    "end": 6.0,
++    "duration": 2.5,
++    "frames24": [
++      85,
++      144
++    ],
++    "frames60": [
++      210,
++      359
++    ],
++    "proof24": 131,
++    "proof60": 324
++  },
++  {
++    "id": "01c",
++    "chapter": "s01",
++    "beat": "take",
++    "start": 6.0,
++    "end": 15,
++    "duration": 9.0,
++    "frames24": [
++      145,
++      360
++    ],
++    "frames60": [
++      360,
++      899
++    ],
++    "proof24": 279,
++    "proof60": 695
++  },
++  {
++    "id": "02a",
++    "chapter": "s02",
++    "beat": "store",
++    "start": 15,
++    "end": 21.0,
++    "duration": 6.0,
++    "frames24": [
++      361,
++      504
++    ],
++    "frames60": [
++      900,
++      1259
++    ],
++    "proof24": 453,
++    "proof60": 1130
++  },
++  {
++    "id": "02b",
++    "chapter": "s02",
++    "beat": "tally",
++    "start": 21.0,
++    "end": 29,
++    "duration": 8.0,
++    "frames24": [
++      505,
++      696
++    ],
++    "frames60": [
++      1260,
++      1739
++    ],
++    "proof24": 607,
++    "proof60": 1514
++  },
++  {
++    "id": "03a",
++    "chapter": "s03",
++    "beat": "kick",
++    "start": 29,
++    "end": 34.0,
++    "duration": 5.0,
++    "frames24": [
++      697,
++      816
++    ],
++    "frames60": [
++      1740,
++      2039
++    ],
++    "proof24": 759,
++    "proof60": 1896
++  },
++  {
++    "id": "03b",
++    "chapter": "s03",
++    "beat": "tease",
++    "start": 34.0,
++    "end": 42,
++    "duration": 8.0,
++    "frames24": [
++      817,
++      1008
++    ],
++    "frames60": [
++      2040,
++      2519
++    ],
++    "proof24": 909,
++    "proof60": 2270
++  },
++  {
++    "id": "04a",
++    "chapter": "s04",
++    "beat": "map",
++    "start": 42,
++    "end": 46.0,
++    "duration": 4.0,
++    "frames24": [
++      1009,
++      1104
++    ],
++    "frames60": [
++      2520,
++      2759
++    ],
++    "proof24": 1065,
++    "proof60": 2659
++  },
++  {
++    "id": "04b",
++    "chapter": "s04",
++    "beat": "bus",
++    "start": 46.0,
++    "end": 55,
++    "duration": 9.0,
++    "frames24": [
++      1105,
++      1320
++    ],
++    "frames60": [
++      2760,
++      3299
++    ],
++    "proof24": 1228,
++    "proof60": 3068
++  },
++  {
++    "id": "05a",
++    "chapter": "s05",
++    "beat": "driver",
++    "start": 55,
++    "end": 59.5,
++    "duration": 4.5,
++    "frames24": [
++      1321,
++      1428
++    ],
++    "frames60": [
++      3300,
++      3569
++    ],
++    "proof24": 1363,
++    "proof60": 3405
++  },
++  {
++    "id": "05b",
++    "chapter": "s05",
++    "beat": "rolling",
++    "start": 59.5,
++    "end": 61.0,
++    "duration": 1.5,
++    "frames24": [
++      1429,
++      1464
++    ],
++    "frames60": [
++      3570,
++      3659
++    ],
++    "proof24": 1456,
++    "proof60": 3638
++  },
++  {
++    "id": "05c",
++    "chapter": "s05",
++    "beat": "last",
++    "start": 61.0,
++    "end": 71,
++    "duration": 10.0,
++    "frames24": [
++      1465,
++      1704
++    ],
++    "frames60": [
++      3660,
++      4259
++    ],
++    "proof24": 1614,
++    "proof60": 4032
++  },
++  {
++    "id": "06a",
++    "chapter": "s06",
++    "beat": "ready",
++    "start": 71,
++    "end": 77.0,
++    "duration": 6.0,
++    "frames24": [
++      1705,
++      1848
++    ],
++    "frames60": [
++      4260,
++      4619
++    ],
++    "proof24": 1738,
++    "proof60": 4343
++  },
++  {
++    "id": "06b",
++    "chapter": "s06",
++    "beat": "kicklast",
++    "start": 77.0,
++    "end": 85,
++    "duration": 8.0,
++    "frames24": [
++      1849,
++      2040
++    ],
++    "frames60": [
++      4620,
++      5099
++    ],
++    "proof24": 1966,
++    "proof60": 4913
++  },
++  {
++    "id": "07a",
++    "chapter": "s07",
++    "beat": "gate",
++    "start": 85,
++    "end": 88.0,
++    "duration": 3.0,
++    "frames24": [
++      2041,
++      2112
++    ],
++    "frames60": [
++      5100,
++      5279
++    ],
++    "proof24": 2078,
++    "proof60": 5192
++  },
++  {
++    "id": "07b",
++    "chapter": "s07",
++    "beat": "cascade",
++    "start": 88.0,
++    "end": 94.5,
++    "duration": 6.5,
++    "frames24": [
++      2113,
++      2268
++    ],
++    "frames60": [
++      5280,
++      5669
++    ],
++    "proof24": 2210,
++    "proof60": 5522
++  },
++  {
++    "id": "07c",
++    "chapter": "s07",
++    "beat": "stop",
++    "start": 94.5,
++    "end": 102,
++    "duration": 7.5,
++    "frames24": [
++      2269,
++      2448
++    ],
++    "frames60": [
++      5670,
++      6119
++    ],
++    "proof24": 2408,
++    "proof60": 6016
++  },
++  {
++    "id": "07d",
++    "chapter": "s07",
++    "beat": "exit",
++    "start": 102,
++    "end": 108,
++    "duration": 6,
++    "frames24": [
++      2449,
++      2592
++    ],
++    "frames60": [
++      6120,
++      6479
++    ],
++    "proof24": 2543,
++    "proof60": 6354
++  },
++  {
++    "id": "08a",
++    "chapter": "s08",
++    "beat": "slippers",
++    "start": 108,
++    "end": 112.0,
++    "duration": 4.0,
++    "frames24": [
++      2593,
++      2688
++    ],
++    "frames60": [
++      6480,
++      6719
++    ],
++    "proof24": 2652,
++    "proof60": 6626
++  },
++  {
++    "id": "08b",
++    "chapter": "s08",
++    "beat": "praise",
++    "start": 112.0,
++    "end": 120,
++    "duration": 8.0,
++    "frames24": [
++      2689,
++      2880
++    ],
++    "frames60": [
++      6720,
++      7199
++    ],
++    "proof24": 2845,
++    "proof60": 7109
++  }
++]
