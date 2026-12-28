@@ -1,0 +1,79 @@
+name: Native A-B 03 under-table stills
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths: ['.github/workflows/ab-ep03-underbed-stills.yml','projects/ab-ep03-underbed/**']
+permissions:
+  contents: read
+concurrency:
+  group: still-underbed-03-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  blockrig:
+    name: A · author CTF · one still
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: author-blockrig
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Install and stage native visual-only example
+        run: |
+          set -eu
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-underbed"
+          cd author-blockrig
+          npm ci --no-audit --no-fund
+          test "$(git rev-parse HEAD)" = fc34e95149f1aa0188ba1cab161a682e400047ba
+          cp -a examples/ctf examples/underbed
+          cd examples/underbed
+          npm ci --no-audit --no-fund
+          cp "$p/EP03Still.tsx" "$p/proof-entry.tsx" src/
+          npm run assets
+          mkdir -p "$GITHUB_WORKSPACE/ep03-a"
+          test -f assets/kenney/furniture-kit/table.glb
+          node_modules/.bin/remotion still src/proof-entry.tsx UnderbedProof "$GITHUB_WORKSPACE/ep03-a/BlockRig-EP03.png" --frame=0 --concurrency=1 --gl=swangle --timeout=120000 --log=warn
+          cd "$GITHUB_WORKSPACE/ep03-a"; identify -format '%wx%h\n' BlockRig-EP03.png | grep '^540x960$'; sha256sum BlockRig-EP03.png > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlockRig-EP03-underbed-still
+          path: ep03-a/
+          if-no-files-found: error
+          retention-days: 7
+  soov:
+    name: B · native SoovWrld kit · one still
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: author-soov
+          persist-credentials: false
+      - name: Verify and render one native still
+        env: {OMP_NUM_THREADS: '2'}
+        run: |
+          set -eu
+          echo 'ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2  author-soov/kit/set.blend' | sha256sum -c -
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o blender.tar.xz
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz -C "$RUNNER_TEMP"
+          export SOOV_KIT="$GITHUB_WORKSPACE/author-soov/kit"
+          mkdir ep03-b
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P projects/ab-ep03-underbed/ep03_still.py -- ep03-b 25 8 list 1
+          cd ep03-b; mv soov-06a-v2.jpg SoovWrld-EP03.jpg; identify -format '%wx%h\n' SoovWrld-EP03.jpg | grep '^270x480$'; sha256sum SoovWrld-EP03.jpg > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoovWrld-EP03-underbed-still
+          path: ep03-b/
+          if-no-files-found: error
+          retention-days: 7

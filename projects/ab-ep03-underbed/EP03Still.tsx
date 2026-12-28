@@ -1,0 +1,67 @@
+import React,{useMemo} from "react";
+import {AbsoluteFill,Composition} from "remotion";
+import {ThreeCanvas} from "@remotion/three";
+import {useThree} from "@react-three/fiber";
+import * as THREE from "three";
+import {V,applyCamera,groundRig,FEET,fabricFinish,faceDecalFit,contactShadows,subjectLights} from "blockrig/video";
+import {buildCast} from "./cast/characters";
+import {bedroom} from "./world/Estate";
+import {pieces,finish} from "./world/ShowPieces";
+import {useAssetLibrary,type AssetLibrary} from "./kit/assets";
+import {usePost,POST_DEFAULTS} from "./kit/post";
+const MODELS=Object.fromEntries(["pillowLong","radio","books","plantSmall1","plantSmall3","cabinetBedDrawer","lampRoundTable","table","rugRectangle","loungeSofa","televisionVintage","bookcaseOpen"].map(n=>[n,"kenney/furniture-kit/"+n+".glb"])); MODELS.herb=MODELS.plantSmall1;
+const AS={models:MODELS,pbr:{fabric:"textures/fabric",concrete:"textures/concrete"}};
+const Z=4.7;
+function ellipse(root:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,mat:THREE.Material){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);m.scale.set(a,b,c);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;
+}
+function Scene({lib}:{lib:AssetLibrary}){
+ const {camera,scene}=useThree() as any;
+ const fx=usePost({...POST_DEFAULTS,grade:.32,vignette:.18},true);
+ const all=useMemo(()=>{
+   const c=buildCast(null), room=bedroom(lib), p=pieces(lib),g=p.root;g.add(room.root);room.update(.2);
+   // Reuse the source bedroom unmodified, moving it behind the dining threshold.
+   room.root.position.z=-7;room.root.traverse((o:any)=>{if(o.isDirectionalLight)o.intensity=1.43;if(o.isHemisphereLight)o.intensity=.81;});
+   const floor=p.box(24,.16,20,0,-.10,4,finish("#93613e",.08,.40));
+   // Fine boards continue the source bedroom timber floor.
+   for(let i=-12;i<=12;i++){p.box(.018,.012,20,i,.001,4,finish("#543c2b",.04,.62));}
+   p.model("loungeSofa",2.48,4.85,.002,-1.8,-.9);p.model("bookcaseOpen",5.3,-4.95,0,-3.6,.3);
+   const dining=p.model("table",2.92,0,0,Z+2.04);const size=dining.userData.size;dining.scale.set(7/size.x,1,4.2/size.z);
+   const rug=p.model("rugRectangle",.067,.70,.003,Z+1.62,.03);rug.scale.x*=3.75/rug.userData.size.x;rug.scale.z*=5.40/rug.userData.size.z;
+   const cloth=lib.pbr("fabric",{color:"#176465",repeat:[3,1]});
+   // Hem partly lifted by the rug. Surface and folds single mesh; one slit at feet.
+   const verts:number[]=[],idx:number[]=[];const nx=75,ny=8;
+   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=-3.56+i*7.12/nx, u=i/nx,v=j/ny;const edge=1.45+.43*Math.exp(-((x-.18)**2)/1.8)+.076*Math.cos(7*x);verts.push(x,edge+(2.99-edge)*v,Z-.083+Math.cos(7*x)*.10*(1-.6*v));}
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let n=j*(nx+1)+i;idx.push(n,n+1,n+nx+1,n+1,n+nx+2,n+nx+1);}
+   const geom=new THREE.BufferGeometry();geom.setAttribute("position",new THREE.Float32BufferAttribute(verts,3));geom.setAttribute("uv",new THREE.Float32BufferAttribute(Array.from({length:(nx+1)*(ny+1)},(_,k)=>[k%(nx+1)/nx,Math.floor(k/(nx+1))/ny]).flat(),2));geom.setIndex(idx);geom.computeVertexNormals();cloth.side=THREE.DoubleSide;const drape=new THREE.Mesh(geom,cloth);drape.castShadow=true;drape.receiveShadow=true;g.add(drape);
+   p.box(7.15,.07,4.24,0,2.96,Z+2.04,cloth,.03);
+   const cast=[c.hero,c.pros[1],c.pros[3]];const [ro,ong,guest]=cast;
+   // Author rigs fully intact. Offset the lying rig by its ankle so the shoe is just outside.
+   ong.rig.object.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,-1),V(1,0,0),V(0,-1,0)));ong.rig.setPose({LeftUpperLeg:[-.02,0,.04],RightUpperLeg:[.15,0,-.20],RightLowerLeg:[-.42,0,0],Neck:[-.17,.12,.15]});
+   ong.rig.object.updateMatrixWorld(true);const a=ong.rig.jointPosition("RightFoot",V());ong.rig.object.position.add(V(.88,.48,Z-.54).sub(a));g.add(ong.rig.object);
+   // Hero peers out from beside his grandfather, holding his breath; only his reaching hand/cuff belong in this intimate POV.
+   ro.rig.object.rotation.set(1.38,0,-1.64,"YXZ");ro.rig.object.scale.setScalar(.82);
+   ro.rig.setPose({RightUpperArm:[1.61,0,.18],RightLowerArm:[.28,.04,.08],LeftUpperArm:[.38,0,-.26],Neck:[-.18,-.3,0]});
+   ro.rig.object.updateMatrixWorld(true);const hand=ro.rig.jointPosition("RightHand",V());ro.rig.object.position.add(V(-.77,.47,Z+.33).sub(hand));/* The boy IS this floor POV; his body cannot occupy his own lens. R15 remains staged to camera-left. */ro.rig.object.visible=false;g.add(ro.rig.object);
+   const fg=lib.pbr("fabric",{repeat:[2,2]});fabricFinish(ro.rig,fg,{strength:.64});fabricFinish(ong.rig,fg,{strength:.64});
+   // Locked knees; make the guest tall without creating a replacement skeleton.
+   const r=guest.rig;r.object.scale.set(.72,1.51,.91);r.object.rotation.y=Math.PI+.14;r.setPose({LeftUpperLeg:[0,0,-.05],RightUpperLeg:[.012,0,.06],LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0]});r.object.position.set(-.25,0,Z-2.18);groundRig(r,0,FEET);g.add(r.object);
+   // Story-specific sock/slipper visually distinct against the timber; retain the underlying R15 ankle.
+   const terr=finish("#ae3c2e",.02,.91),seam=finish("#f5c3a0",.01,.78),sole=finish("#4a2530",.04,.75);
+   const sock=finish("#e8d7b7",.02,.91); if(ong.rig.parts.RightFoot)ong.rig.parts.RightFoot.material=sock;
+   const gray=finish("#54616d",.03,.63);for(const k of ["LeftFoot","RightFoot","LeftLowerLeg","RightLowerLeg"]){if(guest.rig.parts[k]) guest.rig.parts[k].material=gray;}
+   const shoe=new THREE.Group();shoe.position.set(.15,0,Z-.40);g.add(shoe);
+   ellipse(shoe,0,.15,0,.78,.14,.45,sole);ellipse(shoe,0,.23,0,.75,.14,.43,terr);
+   ellipse(shoe,-.26,.43,0,.52,.35,.44,terr);ellipse(shoe,.04,.485,0,.112,.26,.45,seam);ellipse(shoe,.25,.45,0,.21,.19,.32,sock);
+   for(const sg of [-1,1])ellipse(shoe,-.37+.10*sg,.54,.32,.050,.058,.025,seam);
+   // One warm domestic practical against cooler hall spill. Keep the close clue clear.
+   const key=new THREE.DirectionalLight("#ffdda8",2.0);key.position.set(-4,6,Z+2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);g.add(key);
+   p.point(-2.6,1.95,Z+1.1,"#ffe0ab",10,7);p.point(.5,4,Z-4.0,"#86cfff",77,15);g.add(new THREE.HemisphereLight("#c8deee","#b18c7a",1.06));
+   return g;
+ },[lib]);
+ applyCamera(camera,{pos:V(-.52,.73,Z+2.45),target:V(.04,.80,Z-.7),fov:62,near:.11,shake:0},1);
+ camera.updateMatrixWorld(true);
+ return <primitive object={all}/>;
+}
+const Proof=()=>{const lib=useAssetLibrary(AS);return <AbsoluteFill style={{background:"#1b222c"}}>{lib&&<ThreeCanvas width={540} height={960} shadows dpr={1} gl={{antialias:false,outputColorSpace:THREE.SRGBColorSpace,preserveDrawingBuffer:true}}><Scene lib={lib}/></ThreeCanvas>}</AbsoluteFill>};
+export const EP03Root=()=><Composition id="UnderbedProof" component={Proof} durationInFrames={1} fps={60} width={540} height={960}/>;
