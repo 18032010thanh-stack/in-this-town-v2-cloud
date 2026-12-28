@@ -1,0 +1,31 @@
+# In This Town, 10 minutes — still QA ledger (smoke phase)
+Source ZIP exact SHA-256 f70bb784a9dfac2c42350ad75537fd74da10f1033585a338ab48a41f8dddf2c4. Base set.blend exact SHA-256 ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2. Genuine Blender 5.3.1, CPU; logs record render device, source and each frame. No motion renders in this phase.
+
+| Requirement from supplied SKILL/README/style guide | Implementation and actual evidence | Status |
+|---|---|---|
+| Copy kit, preserve reference, read style guide + look at actual reference images | Separate working directory; exact base hash; source/license retained; read all guide, 11 images and kit scripts | PASS |
+| Blender 5.3, Python 3.10+, FFmpeg, pip requirements | Actual executable 5.3.1; Python environment + FFmpeg; CPU fallback explicitly allowed; original OptiX GPU unavailable | PASS (CPU allowed) |
+| Agree hook, 60–70 words, show user frame/camera/acting/FX/sound list before build | Exact approved 57-whitespace-token Vietnamese prologue (documented user exception); expanded original 20 modules with 60–65 new words/module, 84-shot plan shown to owner before build | PASS |
+| Voice-first and time to words | CPU Piper VAIS1000, original 30 s locked exactly; 1,232 tokens total, Vosk constrained ASR; 17 explicit phonetic maps/proxies, no unresolved; no human phone-level verification | PASS for measured timing; listening review pending |
+| ElevenLabs optional, no key in source | No ElevenLabs per user's instruction; only CPU Piper; no API key | N/A optional paid voice |
+| Edit CUT/act/cam/update + length | long_still_engine and long-direction + long-plan 84 shots; 14400 frames, title frames 687–720 and 14367–14400. Guard only 25%/8 stills; complete motion and long post/mix not implemented yet | PARTIAL |
+| Render 1–2 stills per shot, view and fix | Initial 8 approved opening; 7 representative new shots/8 stills; actual smoke batches documented; failures remain and 84-shot sharded JPG pass pending | PARTIAL/FAIL full gate |
+| Lens 18–28 scale, 35–56 faces; shallow focus, motivated drift/camera per shot | Lens/DOF/camera movement documented and coded; images reviewed for framing on actual native 270x480. Lens geometry sweep/check still pending. | PARTIAL |
+| Color AgX Medium High Contrast, shutter .42, bounces 6/1/2/4/0/32, adaptive .03 | setup() code matches; CPU OIDN RGB/albedo/normal, because OptiX unavailable; still actual rendered and visual style checked | PASS still implementation, motion check pending |
+| Look: cold night teal + warm Amber, readable depth, blocky painted faces, real props | Exact kit rigs and materials; all seven representative shots with source/hash proof, targeted smoke PASS below; story dawn intentionally night-to-dawn/low pastel avoidance | PASS those plates only |
+| FFT water 97/23, 512 squares, dense grid 560, shaped breaking wave with streaks, foam lip limits | water.py/fx.py exact original helpers and full per-frame water staging; actual water visible in accepted plates | PASS implementation/accepted still appearance; full shot QA pending |
+| Genuine volumes and source lighting, velocity particles + mist | Original FX helper; beacon volume procedural radial/length fade verified after V7; cause/effect actual plates. No existing original music copied. | PASS accepted stills; whole-film QA pending |
+| Every move anticipation/action/overshoot/settle, breathing, strain/cape/expression switching | Based on biped/cape with .42 Hz breathing and action envelopes, real rigs; detailed full-motion interpolation and acting audit not yet certified | PARTIAL |
+| No black/blocked lens/floating parts/blur across cuts | Specific failed frames rejected and fixed iteratively; raw stills inspected; near_long full sweep and actual draft required | FAIL full gate not complete |
+| Caption at exact word, font/outline/location-pop gold/orange; sound bed/action/bass/percussion and -14 LUFS | Exact existing 30s caption/audio retained; measured long word ledger ready; long post and Foley/mix pending | PARTIAL |
+| Every-second-frame 33%/10 draft then watch all | Not started: only JPG stills authorized before gate; old 30s draft is not long proof | PENDING |
+| Final 75%/28 every frame, restart skip, Lanczos/post and verify | Not started; no long video yet | PENDING |
+| Final 1080x1920 24fps 14400 frames/600s (user expanded 720/30s), clear sound | Target, no final artifact yet | PENDING |
+| Public separate source branch with SoovWrld attribution/changes | Old 30s source public isolated branch, long still-only source staged; no public raw media/audio/logs; actual long commit pending | PENDING |
+
+## Latest actual local smoke proof
+- F5355 (08.2) actual JPG: SHA256 76e8af821f18fc0570d82784c5802cb1936df6085dc35b31c9847da916f447c8, exact source 99d06dfaa14b2dbe8be702ba928dcdc5b354bbfcc390285d1038a3f5765fe0d9, CPU 25%/8. Handle readable and cuff edge contact: PASS specific still. 
+- F5671 (08.4) actual JPG: SHA256 50b06f2c7ecbc516a2015bc17e0ee94cda167a8c2fd5457fc559399f3a50b743, same source; contact/visible portion of key loop PASS specific still. Early held key and late opened door stills pending full sequence review.
+- Actual bake log verifies fractional f5354.51 / f5355.49 right-wrist values (101.363,-1.070,2.729)/(101.381,-1.050,2.730). F5670.51 / F5671.49 (101.450,-.600,3.304)/(101.450,-.600,3.306), original shutter .42 enabled. V8 render failed because correction was integer frame only; V9 actual visible gap repaired by v10.
+- F08911 cart/held lens PASS 3f53af688acb3b67289212a453dfb32976c02d5d10edbbc5fcc097908fed87bd and F10785 soft sea beam PASS 24becb444235b08f4201afb945ea9ea16893d4fea3278b3cf4e95076b7e1eb93, both source 58060639246165d22a580977c847123fb22babc4396fb07fc9c7abbc8862f468.
+- Current still-only source 022a18e326ad0f71ba87ccdb96661418fc1d091f18da291d59e661f868c1c8b1, actual plan 148 proof frames across 84 shots, 14 preserved accepted raw earlier dependency-mapped proof files and 134 to render in isolated 12-shard action. The 8 opening raw plates are revalidated because the earlier approved sheet is retained but restored local raw receipts incomplete. F5311, F10711, F12451 explicitly revalidated due shared latch/beam changes. F5625/F5715 verify early/late unlock. This is NOT whole-film visual or lens approval.

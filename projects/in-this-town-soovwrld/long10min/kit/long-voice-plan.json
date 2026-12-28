@@ -1,0 +1,1140 @@
+{
+  "title": "IN THIS TOWN — CON NƯỚC BIẾT NÓI DỐI",
+  "subtitle": "Lời thật thắp sáng bến cảng",
+  "status": "STORYBOARD FOR APPROVAL — chưa dựng/render video 10 phút",
+  "fps": 24,
+  "frames": 14400,
+  "duration": 600,
+  "aspect": "9:16 · 1080×1920",
+  "rules": [
+    "Nước dâng khi một nhân vật cố ý khiến người khác tin điều sai. Không dâng vì sự thật khó chịu hoặc sai lầm vô ý.",
+    "Phần nước do một lời dối tạo chỉ rút khi chính người nói sửa lời cho người thực sự bị lừa nghe. Lời dối với cả thị trấn phải đính chính trước cả thị trấn. Nhiều lời dối có thể cộng dồn.",
+    "Biển vẫn là biển: thuyền, ánh đèn, phao, cọc, dây và mực nước có hậu quả vật lý; lời thú nhận không làm đèn tự sửa hay đưa thuyền về hộ."
+  ],
+  "characters": [
+    [
+      "Soovierr (bé kể chuyện)",
+      "Muốn cứu bố mẹ rồi cứu Pip; từ giấu lỗi đến tự nói chưa biết và dùng sự thật hướng dẫn người khác."
+    ],
+    [
+      "Bố",
+      "Người trực đèn biển; che việc chưa kiểm tra vì sợ lễ hội huỷ; học cách nhận trách nhiệm trước người dân và cùng con sửa đèn."
+    ],
+    [
+      "Mẹ",
+      "Muốn cả nhà bình tĩnh; nói không sợ để che nỗi lo, sau đó dám nhận cảm xúc và làm người điều phối radio/cứu hộ."
+    ],
+    [
+      "Pip & bạn",
+      "Thuyền nhỏ ngoài khơi; muốn không làm mọi người lo nên báo đã thấy đèn dù chưa thấy. Lời thật giúp xác định sai hướng."
+    ],
+    [
+      "Hàng xóm/cư dân",
+      "Những lỗi nhỏ bị giấu gây nước cộng dồn; mỗi người sửa việc cụ thể sau khi nhận lỗi. Không thêm phản diện vô cớ."
+    ]
+  ],
+  "modules": [
+    {
+      "number": 1,
+      "title": "Nước biết nói dối",
+      "chapter": "I — Luật của thị trấn",
+      "start_frame": 1,
+      "end_frame": 720,
+      "script": "Ở thị trấn tôi, cứ nói dối là nước dâng. Tôi bảo bố đèn biển sáng rồi. Sóng lập tức tràn qua mái nhà. Tôi chộp bộ đàm: “Bố ơi, con làm vỡ đèn.” Nước rút. Thuyền bố thoát ra. Mẹ gọi về: “Mẹ không sợ chút nào!” Sau lưng mẹ, cả mặt biển bỗng dựng đứng.",
+      "whitespace_tokens": 57,
+      "shots": [
+        {
+          "shot": "01.1",
+          "start": 1,
+          "end": 98,
+          "camera": "23–26mm, góc thấp tiến sát bé và kính vỡ",
+          "acting": "Bé giấu mảnh kính và ngoái nhìn sóng",
+          "fx": "đèn hỏng thật, đại sóng teal, spray",
+          "sound": "kính vỡ, gió"
+        },
+        {
+          "shot": "01.2",
+          "start": 99,
+          "end": 189,
+          "camera": "43–50mm, chuyển nét sang mặt",
+          "acting": "Bé nói dối bố, mặt lo dần",
+          "fx": "đèn tắt, sóng nền",
+          "sound": "lách tách, giọng kể"
+        },
+        {
+          "shot": "01.3",
+          "start": 190,
+          "end": 269,
+          "camera": "22–26mm, crane theo mái ngập",
+          "acting": "Bố mẹ trên thuyền, bố níu mạn",
+          "fx": "nước trùm mái đỏ, bọt/spray",
+          "sound": "gỗ, sóng"
+        },
+        {
+          "shot": "01.4",
+          "start": 270,
+          "end": 349,
+          "camera": "31–38mm, lia theo tay nâng",
+          "acting": "Bé chộp radio từ giá, tay chạm F277 rồi nhấc",
+          "fx": "đạo cụ tiếp xúc thật, cape, practical",
+          "sound": "nút bấm, radio"
+        },
+        {
+          "shot": "01.5",
+          "start": 350,
+          "end": 429,
+          "camera": "43–51mm, push vào mặt",
+          "acting": "Bé thú nhận, mở bàn tay kính, bố nghe",
+          "fx": "phản quang hạ, gió lặng",
+          "sound": "lời thú nhận"
+        },
+        {
+          "shot": "01.6",
+          "start": 430,
+          "end": 509,
+          "camera": "25–22mm, pull-out theo nước",
+          "acting": "Thuyền bố trượt khỏi mái, mẹ giữ",
+          "fx": "nước rút, bọt tan",
+          "sound": "nước xả, gỗ"
+        },
+        {
+          "shot": "01.7",
+          "start": 510,
+          "end": 609,
+          "camera": "35–41mm, tracking dọc boong",
+          "acting": "Mẹ cầm radio, sợ nhưng nói không sợ",
+          "fx": "warm practical + cold world, biển đang yên",
+          "sound": "radio nhiễu"
+        },
+        {
+          "shot": "01.8",
+          "start": 610,
+          "end": 686,
+          "camera": "34–22mm, vòng/pullback ra đằng sau mẹ",
+          "acting": "Mẹ hoảng khi tường nước dựng",
+          "fx": "ink/white hit, teal sóng đứng, sky fog",
+          "sound": "ngắt âm rồi bass"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Mẹ nói thật",
+      "chapter": "I — Luật của thị trấn",
+      "start_frame": 721,
+      "end_frame": 1440,
+      "script": "Mẹ nhìn bức tường nước, rồi nhìn bố. Mẹ cố cười, nhưng hai tay cứ run trên bộ đàm. Tôi hét: “Mẹ, nói thật đi!” Mẹ hít một hơi. “Mẹ sợ lắm. Mẹ sợ không đưa được bố về.” Con sóng hạ xuống ngay. Nhưng tận ngoài khơi, một bức tường khác vẫn đứng đó. Thứ gì đang giữ nó lại?",
+      "whitespace_tokens": 61,
+      "shots": [
+        {
+          "shot": "02.1",
+          "start": 721,
+          "end": 900,
+          "camera": "35–46mm, đẩy chậm vào mặt mẹ",
+          "acting": "Mẹ cố cười, hai tay run; bố nhìn mẹ",
+          "fx": "Sóng khổng lồ sau lưng, rung nhẹ, rim lạnh",
+          "sound": "gió, radio rè, nhịp tim giả lập"
+        },
+        {
+          "shot": "02.2",
+          "start": 901,
+          "end": 1080,
+          "camera": "45–52mm, cận tay rồi đổi nét sang mặt",
+          "acting": "Mẹ nhắm mắt, nhìn bố, thú nhận sợ",
+          "fx": "ánh mặt xanh phản từ sóng, một ngọn đèn vàng",
+          "sound": "hạ âm nền, giọng mẹ qua radio"
+        },
+        {
+          "shot": "02.3",
+          "start": 1081,
+          "end": 1260,
+          "camera": "23–26mm, kéo máy lùi theo nước",
+          "acting": "Mẹ nới vai, bố giữ lan can khi sóng hạ",
+          "fx": "FFT nước rút, bọt tụ ở mép sóng; thuyền hạ theo mặt nước",
+          "sound": "tiếng nước xả, gỗ kẽo kẹt"
+        },
+        {
+          "shot": "02.4",
+          "start": 1261,
+          "end": 1440,
+          "camera": "20–23mm, pan ra khơi",
+          "acting": "Bố và mẹ cùng quay nhìn bức tường khác",
+          "fx": "lớp sóng thứ hai rõ chiều sâu, đèn bến nhỏ",
+          "sound": "âm trầm dừng rồi tiếng sóng xa"
+        }
+      ],
+      "voice_segments": [
+        "Mẹ nhìn bức tường nước, rồi nhìn bố. Mẹ cố cười, nhưng hai tay cứ run trên bộ đàm.",
+        "Tôi hét: “Mẹ, nói thật đi!” Mẹ hít một hơi. “Mẹ sợ lắm.",
+        "Mẹ sợ không đưa được bố về.” Con sóng hạ xuống ngay.",
+        "Nhưng tận ngoài khơi, một bức tường khác vẫn đứng đó. Thứ gì đang giữ nó lại?"
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Thuyền Pip ngoài khơi",
+      "chapter": "I — Luật của thị trấn",
+      "start_frame": 1441,
+      "end_frame": 2160,
+      "script": "Bố chỉ về phía ngọn đèn biển tối om. Một chiếc thuyền nữa đang ngoài đó, trên thuyền có Pip và mấy đứa bạn. Chúng cần ánh đèn để tìm lối vào bến. Bố bảo có đèn dự phòng. Mẹ đưa tay bật công tắc trên bộ đàm. Không có dấu hiệu nào. Bố im lặng lâu đến mức tôi thấy lạnh.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "03.1",
+          "start": 1441,
+          "end": 1620,
+          "camera": "24mm, over-shoulder bố ra tháp",
+          "acting": "Bố chỉ tháp tối, mẹ nhìn theo",
+          "fx": "silhouette tháp trên nền trời lạnh, một cửa sổ vàng",
+          "sound": "gió, tháp kêu nhẹ"
+        },
+        {
+          "shot": "03.2",
+          "start": 1621,
+          "end": 1800,
+          "camera": "30mm, hạ máy ngang mạn thuyền Pip",
+          "acting": "Pip nhìn về bến, ôm radio; hai bạn níu nhau",
+          "fx": "biển đen, phao đỏ thấp, sóng vỗ mạn",
+          "sound": "tiếng trẻ gọi radio, nước"
+        },
+        {
+          "shot": "03.3",
+          "start": 1801,
+          "end": 1980,
+          "camera": "52mm, cận công tắc rồi rack focus",
+          "acting": "Mẹ bật kênh đèn phụ, không có tín hiệu",
+          "fx": "LED sáng tắt, nền mờ bokeh",
+          "sound": "click, nhiễu radio"
+        },
+        {
+          "shot": "03.4",
+          "start": 1981,
+          "end": 2160,
+          "camera": "46mm, push vào bố",
+          "acting": "Bố nhìn xuống, nắm bộ đàm, im lặng",
+          "fx": "ánh đèn vàng thấp và viền cyan",
+          "sound": "dừng nhạc nền, gió nhỏ"
+        }
+      ],
+      "voice_segments": [
+        "Bố chỉ về phía ngọn đèn biển tối om. Một chiếc thuyền nữa đang ngoài đó,",
+        "trên thuyền có Pip và mấy đứa bạn. Chúng cần ánh đèn để tìm lối vào bến.",
+        "Bố bảo có đèn dự phòng. Mẹ đưa tay bật công tắc trên bộ đàm.",
+        "Không có dấu hiệu nào. Bố im lặng lâu đến mức tôi thấy lạnh."
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Ai đã tin lời nói dối?",
+      "chapter": "I — Luật của thị trấn",
+      "start_frame": 2161,
+      "end_frame": 2880,
+      "script": "“Đèn dự phòng chưa từng được thử,” bố thú nhận với tôi. Tôi tưởng biển sẽ rút như lúc nãy. Không hề. Bố lấy ra quyển sổ trực; trên trang hôm qua có dòng “đã kiểm tra”. Bố đã báo vậy cho cả thị trấn. Tôi hiểu: phải sửa lời nói dối với những người đã tin nó. Tôi chỉ là một người nghe.",
+      "whitespace_tokens": 64,
+      "shots": [
+        {
+          "shot": "04.1",
+          "start": 2161,
+          "end": 2340,
+          "camera": "38mm, dolly song song bố và mẹ",
+          "acting": "Bố thú nhận với con, mẹ chờ phản ứng",
+          "fx": "sóng vẫn nguyên, so mực nước với cọc",
+          "sound": "giọng qua radio, một khoảng lặng"
+        },
+        {
+          "shot": "04.2",
+          "start": 2341,
+          "end": 2520,
+          "camera": "24mm, kéo ra cho thấy biển",
+          "acting": "Hero nhìn cọc nước không hạ",
+          "fx": "FFT đen teal, sóng lớn không thay đổi",
+          "sound": "rền sóng, tiếng chuông xa"
+        },
+        {
+          "shot": "04.3",
+          "start": 2521,
+          "end": 2700,
+          "camera": "50mm, insert quyển sổ trực",
+          "acting": "Ngón tay bố chỉ dấu kiểm giả; nét mặt cúi",
+          "fx": "ánh đèn ấm viền chữ, nước đọng",
+          "sound": "lật giấy ướt, radio rè"
+        },
+        {
+          "shot": "04.4",
+          "start": 2701,
+          "end": 2880,
+          "camera": "45mm, rack từ sổ sang mắt hero",
+          "acting": "Hero hiểu phải sửa với người đã tin, nắm radio",
+          "fx": "sóng xa nằm cùng hướng nhìn, depth",
+          "sound": "nhịp trống nhỏ, tiếng hít"
+        }
+      ],
+      "voice_segments": [
+        "“Đèn dự phòng chưa từng được thử,” bố thú nhận với tôi.",
+        "Tôi tưởng biển sẽ rút như lúc nãy. Không hề. Bố lấy ra quyển sổ trực;",
+        "trên trang hôm qua có dòng “đã kiểm tra”. Bố đã báo vậy cho cả thị trấn.",
+        "Tôi hiểu: phải sửa lời nói dối với những người đã tin nó. Tôi chỉ là một người nghe."
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Bến bị ngập, trạm phát tắt",
+      "chapter": "II — Sửa điều đã giấu",
+      "start_frame": 2881,
+      "end_frame": 3600,
+      "script": "Mẹ lái thuyền đến bậc thềm cao nhất của cầu cảng. Tôi chạy xuống đón bố. Bố vừa đặt chân lên bờ, tiếng Pip vang qua loa: “Cháu không nhìn thấy bến.” Tôi bật chế độ gọi toàn thị trấn. Chỉ nghe tiếng rè. Trạm phát chính nằm trong nhà thời tiết, mà mái nhà ấy vừa bị sóng nhấn chìm.",
+      "whitespace_tokens": 61,
+      "shots": [
+        {
+          "shot": "05.1",
+          "start": 2881,
+          "end": 3060,
+          "camera": "24mm, follow thuyền vào bậc bến",
+          "acting": "Mẹ lái chậm, bố thả dây, chân thuyền chạm đúng mực",
+          "fx": "FFT wake, gỗ ướt, ánh đèn đậu",
+          "sound": "máy thuyền nhẹ, dây chạm cọc"
+        },
+        {
+          "shot": "05.2",
+          "start": 3061,
+          "end": 3240,
+          "camera": "35mm, trượt máy dọc bậc thềm",
+          "acting": "Hero chạy đón, bố bước bám lan can rồi đứng",
+          "fx": "splash nhỏ, bóng chân thật",
+          "sound": "bước chân, thở"
+        },
+        {
+          "shot": "05.3",
+          "start": 3241,
+          "end": 3420,
+          "camera": "48mm, cận radio và ánh mắt",
+          "acting": "Pip gọi; hero bật phát toàn thị trấn",
+          "fx": "LED nhỏ, mặt lo, nền mờ",
+          "sound": "nhiễu tín hiệu, tiếng Pip"
+        },
+        {
+          "shot": "05.4",
+          "start": 3421,
+          "end": 3600,
+          "camera": "22mm, crane lên mái nhà thời tiết",
+          "acting": "Ba người nhìn trạm phát chìm, bố chỉ hướng",
+          "fx": "mái đỏ chỉ nhô, sóng sâu",
+          "sound": "gió tăng, bass nhẹ"
+        }
+      ],
+      "voice_segments": [
+        "Mẹ lái thuyền đến bậc thềm cao nhất của cầu cảng. Tôi chạy xuống đón bố.",
+        "Bố vừa đặt chân lên bờ, tiếng Pip vang qua loa: “Cháu không nhìn thấy bến.”",
+        "Tôi bật chế độ gọi toàn thị trấn. Chỉ nghe tiếng rè.",
+        "Trạm phát chính nằm trong nhà thời tiết, mà mái nhà ấy vừa bị sóng nhấn chìm."
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Không thể chờ",
+      "chapter": "II — Sửa điều đã giấu",
+      "start_frame": 3601,
+      "end_frame": 4320,
+      "script": "Chúng tôi kéo dây điện từ cột đèn đến bộ đàm. Bố nói có thể đợi nước rút rồi mới sửa trạm. Mẹ chỉ chiếc thuyền nhỏ đang chòng chành ngoài xa. “Pip không có thời gian để đợi.” Bố nhắm mắt, rồi mở hộp dụng cụ. Lần đầu tiên, tôi thấy bố không biết phải bắt đầu từ đâu, thật sự.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "06.1",
+          "start": 3601,
+          "end": 3780,
+          "camera": "35mm, dolly ngang tủ điện",
+          "acting": "Bố và hero thử nối dây, mẹ đứng cạnh",
+          "fx": "dây/hộp thật, ánh đèn ấm",
+          "sound": "click, dây sượt gỗ"
+        },
+        {
+          "shot": "06.2",
+          "start": 3781,
+          "end": 3960,
+          "camera": "28mm, pan theo tay mẹ ra khơi",
+          "acting": "Mẹ chỉ thuyền nhỏ và nói không chờ được",
+          "fx": "đường nhìn ra xa, bọt ở mạn",
+          "sound": "radio gọi, sóng xa"
+        },
+        {
+          "shot": "06.3",
+          "start": 3961,
+          "end": 4140,
+          "camera": "45mm, cận bố lưỡng lự",
+          "acting": "Bố nhắm mắt, mở tay, thay quyết định",
+          "fx": "rim lạnh, ấm một phía",
+          "sound": "âm nền ngừng, hít"
+        },
+        {
+          "shot": "06.4",
+          "start": 4141,
+          "end": 4320,
+          "camera": "40mm, tilt xuống hộp dụng cụ",
+          "acting": "Bố mở hộp, hero quỳ nhận đồ, mẹ canh biển",
+          "fx": "đạo cụ khuôn rõ, đèn thực dụng",
+          "sound": "nắp hộp, tiếng kim loại"
+        }
+      ],
+      "voice_segments": [
+        "Chúng tôi kéo dây điện từ cột đèn đến bộ đàm.",
+        "Bố nói có thể đợi nước rút rồi mới sửa trạm. Mẹ chỉ chiếc thuyền nhỏ đang chòng chành ngoài xa.",
+        "“Pip không có thời gian để đợi.” Bố nhắm mắt, rồi mở hộp dụng cụ.",
+        "Lần đầu tiên, tôi thấy bố không biết phải bắt đầu từ đâu, thật sự."
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Đường đến trạm thời tiết",
+      "chapter": "II — Sửa điều đã giấu",
+      "start_frame": 4321,
+      "end_frame": 5040,
+      "script": "Tôi nhớ tấm biển báo trên trạm thời tiết: có một thang lên mái và hộp pin dự phòng trên gác. Mẹ giữ dây buộc thuyền, bố mang bộ đàm, còn tôi cầm đèn tay. Chúng tôi vòng qua đống gỗ trôi. Mỗi khi sóng vỗ, bố dừng lại đợi tôi đứng vững, thay vì cứ kéo tôi chạy theo.",
+      "whitespace_tokens": 60,
+      "shots": [
+        {
+          "shot": "07.1",
+          "start": 4321,
+          "end": 4500,
+          "camera": "42mm, rack nét biển báo sang mắt hero",
+          "acting": "Hero đọc biển lên mái + pin, giơ tay chỉ",
+          "fx": "bảng vàng, nước tối sau",
+          "sound": "gió, nhịp trống nhẹ"
+        },
+        {
+          "shot": "07.2",
+          "start": 4501,
+          "end": 4680,
+          "camera": "26mm, tracking ngang cầu cảng",
+          "acting": "Mẹ buộc dây, bố và con cầm đèn/radio đi",
+          "fx": "dây thật, cape, sàn ướt",
+          "sound": "dây căng, bước"
+        },
+        {
+          "shot": "07.3",
+          "start": 4681,
+          "end": 4860,
+          "camera": "22mm, thấp men theo gỗ trôi",
+          "acting": "Ba người vòng vật cản; bố đỡ hero",
+          "fx": "hạt nước, vật trôi va nhẹ, không xuyên",
+          "sound": "gỗ cọ, splash"
+        },
+        {
+          "shot": "07.4",
+          "start": 4861,
+          "end": 5040,
+          "camera": "35mm, đẩy theo nhóm tới cửa sổ",
+          "acting": "Bố dừng chờ hero vững chân rồi cùng đi",
+          "fx": "đèn tay chiếu lạnh/ấm tương phản",
+          "sound": "bước dừng, gió giảm"
+        }
+      ],
+      "voice_segments": [
+        "Tôi nhớ tấm biển báo trên trạm thời tiết: có một thang lên mái và hộp pin dự phòng trên gác.",
+        "Mẹ giữ dây buộc thuyền, bố mang bộ đàm, còn tôi cầm đèn tay.",
+        "Chúng tôi vòng qua đống gỗ trôi. Mỗi khi sóng vỗ,",
+        "bố dừng lại đợi tôi đứng vững, thay vì cứ kéo tôi chạy theo."
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Chìa khoá của người hàng xóm",
+      "chapter": "II — Sửa điều đã giấu",
+      "start_frame": 5041,
+      "end_frame": 5760,
+      "script": "Từ cửa sổ nhà thời tiết, nước phủ nửa cầu thang. Một người hàng xóm gọi rằng cửa sau vẫn mở. Nhưng cửa khoá chặt. Ông nhìn xuống biển rồi thú nhận: “Tôi khoá rồi quên chìa.” Nước quanh chân ông hạ thấp. Ông ném chìa dự phòng từ ban công. Chúng tôi mở cửa, không mất thời gian trách ông nữa.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "08.1",
+          "start": 5041,
+          "end": 5220,
+          "camera": "24mm, máy ngang cửa sổ ngập",
+          "acting": "Ba người nhìn cầu thang bị ngập",
+          "fx": "mực nước có vạch chuẩn, bọt ở chân tường",
+          "sound": "nước chảy, gỗ"
+        },
+        {
+          "shot": "08.2",
+          "start": 5221,
+          "end": 5400,
+          "camera": "36mm, pan lên ban công rồi hạ về tay nắm",
+          "acting": "Hàng xóm nói cửa mở; hero thử tay nắm cứng",
+          "fx": "một cửa sổ vàng, mưa hạt",
+          "sound": "giọng hàng xóm, cạch khoá"
+        },
+        {
+          "shot": "08.3",
+          "start": 5401,
+          "end": 5580,
+          "camera": "48mm, cận hàng xóm thú nhận",
+          "acting": "Ông nhìn biển rồi nhận đã khoá; nước hạ ở bậc",
+          "fx": "ripple và mực nước hạ bằng FFT",
+          "sound": "radio/giọng thật, nước rút"
+        },
+        {
+          "shot": "08.4",
+          "start": 5581,
+          "end": 5760,
+          "camera": "32mm, follow chìa tới hero",
+          "acting": "Ông ném chìa; hero đỡ, tra khoá, mở cửa",
+          "fx": "trao tiếp xúc chìa tay, ánh cửa",
+          "sound": "leng keng, click, cửa kêu"
+        }
+      ],
+      "voice_segments": [
+        "Từ cửa sổ nhà thời tiết, nước phủ nửa cầu thang.",
+        "Một người hàng xóm gọi rằng cửa sau vẫn mở. Nhưng cửa khoá chặt.",
+        "Ông nhìn xuống biển rồi thú nhận: “Tôi khoá rồi quên chìa.” Nước quanh chân ông hạ thấp.",
+        "Ông ném chìa dự phòng từ ban công. Chúng tôi mở cửa, không mất thời gian trách ông nữa."
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Ba ngày báo cáo giả",
+      "chapter": "II — Sửa điều đã giấu",
+      "start_frame": 5761,
+      "end_frame": 6480,
+      "script": "Trên gác có bộ pin, một chiếc thấu kính dự phòng và dây ăng-ten. Nhưng quyển sổ ghi nhiều hơn một dấu kiểm giả. Suốt ba ngày, bố đã báo mọi thứ hoạt động để lễ hội không bị huỷ. Tôi nhìn bố. Bố nói tưởng mình sẽ sửa kịp. Lần này bố không tìm thêm một lý do nào cả.",
+      "whitespace_tokens": 61,
+      "shots": [
+        {
+          "shot": "09.1",
+          "start": 5761,
+          "end": 5940,
+          "camera": "23mm, crane qua cầu thang lên gác",
+          "acting": "Bố bước trước, hero và mẹ theo chân",
+          "fx": "cửa sổ lạnh, đèn tay vàng",
+          "sound": "bước gỗ, nước nhỏ"
+        },
+        {
+          "shot": "09.2",
+          "start": 5941,
+          "end": 6120,
+          "camera": "38mm, reveal bàn chứa pin, kính, dây",
+          "acting": "Hero đặt đèn, bố kiểm từng món, mẹ giữ radio",
+          "fx": "đạo cụ riêng rõ silhouette, bụi/mist nhẹ",
+          "sound": "đồ kim loại, dây"
+        },
+        {
+          "shot": "09.3",
+          "start": 6121,
+          "end": 6300,
+          "camera": "55mm, cận sổ nhiều dấu kiểm",
+          "acting": "Hero lật 3 ngày; bố nhìn dấu kiểm",
+          "fx": "ánh ấm trên giấy, rack nét trang",
+          "sound": "giấy lật, âm nền lắng"
+        },
+        {
+          "shot": "09.4",
+          "start": 6301,
+          "end": 6480,
+          "camera": "46mm, push vào mặt bố",
+          "acting": "Bố thú nhận đã giấu để lễ hội không huỷ, đau lòng",
+          "fx": "75% lạnh/25% ấm, mắt rõ",
+          "sound": "giọng thấp rõ không thì thầm"
+        }
+      ],
+      "voice_segments": [
+        "Trên gác có bộ pin, một chiếc thấu kính dự phòng và dây ăng-ten.",
+        "Nhưng quyển sổ ghi nhiều hơn một dấu kiểm giả. Suốt ba ngày,",
+        "bố đã báo mọi thứ hoạt động để lễ hội không bị huỷ. Tôi nhìn bố.",
+        "Bố nói tưởng mình sẽ sửa kịp. Lần này bố không tìm thêm một lý do nào cả."
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Sửa máy phát, không nói bừa",
+      "chapter": "III — Cả thị trấn nghe sự thật",
+      "start_frame": 6481,
+      "end_frame": 7200,
+      "script": "Chúng tôi mang bộ pin ra ban công. Tôi cắm dây ăng-ten vào máy phát. Một chấm đèn sáng lên rồi tắt: đầu nối bị nước làm hỏng. Bố đưa tôi chiếc kìm, mẹ che đèn khỏi mưa. Tôi muốn bảo xong rồi để bố yên tâm, nhưng nói: “Con chưa biết nó chạy được chưa.” Bố gật đầu, đứng cạnh tôi.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "10.1",
+          "start": 6481,
+          "end": 6660,
+          "camera": "28mm, tracking ra ban công",
+          "acting": "Bố và hero đặt pin, mẹ cầm đèn",
+          "fx": "mưa, nền biển xa, đạo cụ quay lại",
+          "sound": "đặt hộp, gió"
+        },
+        {
+          "shot": "10.2",
+          "start": 6661,
+          "end": 6840,
+          "camera": "50mm, cận dây + LED",
+          "acting": "Hero nối ăng-ten; đốm sáng vụt tắt",
+          "fx": "LED nhỏ, một practical vàng",
+          "sound": "click, tạch điện thoại/radio"
+        },
+        {
+          "shot": "10.3",
+          "start": 6841,
+          "end": 7020,
+          "camera": "43mm, orbit nhẹ tay bố và con",
+          "acting": "Bố trao dụng cụ, mẹ chắn mưa, hero kiểm",
+          "fx": "prop contact thật, cạnh đèn rõ",
+          "sound": "kim loại nhẹ, mưa"
+        },
+        {
+          "shot": "10.4",
+          "start": 7021,
+          "end": 7200,
+          "camera": "46mm, cận hero nói chưa biết",
+          "acting": "Hero định cười rồi ngừng, nói thật; bố gật",
+          "fx": "mắt đổi biểu cảm, nước không tăng",
+          "sound": "âm nền duck dưới thoại"
+        }
+      ],
+      "voice_segments": [
+        "Chúng tôi mang bộ pin ra ban công. Tôi cắm dây ăng-ten vào máy phát.",
+        "Một chấm đèn sáng lên rồi tắt: đầu nối bị nước làm hỏng.",
+        "Bố đưa tôi chiếc kìm, mẹ che đèn khỏi mưa. Tôi muốn bảo xong rồi để bố yên tâm,",
+        "nhưng nói: “Con chưa biết nó chạy được chưa.” Bố gật đầu, đứng cạnh tôi."
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Bố nói vào micro",
+      "chapter": "III — Cả thị trấn nghe sự thật",
+      "start_frame": 7201,
+      "end_frame": 7920,
+      "script": "Chúng tôi thử lại từng đầu nối, rồi tiếng loa dưới phố vang lên. Bố cầm micro, nhưng nhìn những chiếc đèn cửa sổ đang bật sáng, bố lại ngừng. Mẹ nắm tay bố. Tôi nói: “Bố đã dạy con nhận lỗi mà.” Bố cúi đầu vào micro: “Tôi chưa kiểm tra đèn dự phòng. Báo cáo của tôi là sai.”",
+      "whitespace_tokens": 61,
+      "shots": [
+        {
+          "shot": "11.1",
+          "start": 7201,
+          "end": 7380,
+          "camera": "35mm, vòng quanh máy phát",
+          "acting": "Ba người thử nối lại, loa phố bật sáng",
+          "fx": "LED ổn định, ánh cửa sổ phản",
+          "sound": "tín hiệu sạch, loa vang"
+        },
+        {
+          "shot": "11.2",
+          "start": 7381,
+          "end": 7560,
+          "camera": "44mm, push cận bố do dự",
+          "acting": "Bố nâng micro, dừng khi nhìn cửa sổ thị trấn",
+          "fx": "độ sâu phố tối đèn vàng, tay run",
+          "sound": "dừng nhịp trống, gió"
+        },
+        {
+          "shot": "11.3",
+          "start": 7561,
+          "end": 7740,
+          "camera": "50mm, cận tiếp xúc tay mẹ, hero nhìn bố",
+          "acting": "Mẹ nắm tay, hero động viên; bố hạ vai",
+          "fx": "rim cyan + amber, không đông cứng",
+          "sound": "tiếng vải, lời con"
+        },
+        {
+          "shot": "11.4",
+          "start": 7741,
+          "end": 7920,
+          "camera": "45mm, cận bố nói rõ câu nhận lỗi",
+          "acting": "Bố cúi micro, nói báo cáo sai với toàn dân",
+          "fx": "LED loa, mặt bố đổi hối lỗi",
+          "sound": "loa phủ phố, bass lắng"
+        }
+      ],
+      "voice_segments": [
+        "Chúng tôi thử lại từng đầu nối, rồi tiếng loa dưới phố vang lên.",
+        "Bố cầm micro, nhưng nhìn những chiếc đèn cửa sổ đang bật sáng, bố lại ngừng.",
+        "Mẹ nắm tay bố. Tôi nói: “Bố đã dạy con nhận lỗi mà.”",
+        "Bố cúi đầu vào micro: “Tôi chưa kiểm tra đèn dự phòng. Báo cáo của tôi là sai.”"
+      ]
+    },
+    {
+      "number": 12,
+      "title": "Những lời thật làm biển hạ",
+      "chapter": "III — Cả thị trấn nghe sự thật",
+      "start_frame": 7921,
+      "end_frame": 8640,
+      "script": "Cả thị trấn nghe thấy. Bức tường nước lùi một đoạn, để lộ phần mái nhà và những bậc thang. Nhưng nó không biến mất. Từ loa, từng người gọi tới: người giấu chìa khoá cầu, người bảo đã chằng thuyền, người nói đường vào bến an toàn. Họ nghe nhau thú nhận và cùng đi sửa những việc đã bỏ qua.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "12.1",
+          "start": 7921,
+          "end": 8100,
+          "camera": "20mm, crane từ gác ra biển",
+          "acting": "Ba người nhìn tường nước lùi; mái hiện ra",
+          "fx": "curl hạ, bọt/lip có hạt, thang lộ",
+          "sound": "swoosh nước, nhịp trống nhẹ"
+        },
+        {
+          "shot": "12.2",
+          "start": 8101,
+          "end": 8280,
+          "camera": "38mm, pan qua cư dân bên loa",
+          "acting": "Một người nhận giấu chìa khoá cầu",
+          "fx": "đèn cửa sổ ấm, đường phố còn nước",
+          "sound": "giọng rõ, phản hồi radio"
+        },
+        {
+          "shot": "12.3",
+          "start": 8281,
+          "end": 8460,
+          "camera": "40mm, cut theo nhóm buộc thuyền",
+          "acting": "Người nhận chưa chằng thuyền, lập tức buộc",
+          "fx": "dây buộc đúng điểm, splash",
+          "sound": "dây kéo, cọc gỗ"
+        },
+        {
+          "shot": "12.4",
+          "start": 8461,
+          "end": 8640,
+          "camera": "24mm, dolly rộng bến đang cùng sửa",
+          "acting": "Người chỉ lối nhận báo sai, mọi người dọn cọc",
+          "fx": "nước hạ thêm, lớp sâu giữ tường xa",
+          "sound": "bước + nước + trống nâng"
+        }
+      ],
+      "voice_segments": [
+        "Cả thị trấn nghe thấy. Bức tường nước lùi một đoạn, để lộ phần mái nhà và những bậc thang.",
+        "Nhưng nó không biến mất. Từ loa, từng người gọi tới: người giấu chìa khoá cầu,",
+        "người bảo đã chằng thuyền, người nói đường vào bến an toàn.",
+        "Họ nghe nhau thú nhận và cùng đi sửa những việc đã bỏ qua."
+      ]
+    },
+    {
+      "number": 13,
+      "title": "Pin và thấu kính phải tới tháp",
+      "chapter": "III — Cả thị trấn nghe sự thật",
+      "start_frame": 8641,
+      "end_frame": 9360,
+      "script": "Lúc này tôi mới nhìn thấy chiếc thuyền của Pip. Nó còn ở phía ngoài đường vào bến, đằng sau một hàng cọc trôi. Nước đã thấp hơn, nhưng đèn vẫn tối. Chúng tôi đặt pin lên xe kéo và đi về phía tháp. Bố mang thấu kính. Mẹ cầm micro, nói từng sự thật về đường đi cho Pip nghe.",
+      "whitespace_tokens": 61,
+      "shots": [
+        {
+          "shot": "13.1",
+          "start": 8641,
+          "end": 8820,
+          "camera": "23mm, pan qua cọc lộ ra thuyền Pip",
+          "acting": "Hero thấy thuyền bên ngoài hàng cọc",
+          "fx": "teal tối, phao đỏ, trời tím ember",
+          "sound": "radio Pip, nước"
+        },
+        {
+          "shot": "13.2",
+          "start": 8821,
+          "end": 9000,
+          "camera": "35mm, low tracking theo xe kéo",
+          "acting": "Hero và bố đặt pin, bố giữ kính, mẹ cầm micro",
+          "fx": "prop weight, bánh xe tiếp sàn",
+          "sound": "bánh gỗ lăn, chân"
+        },
+        {
+          "shot": "13.3",
+          "start": 9001,
+          "end": 9180,
+          "camera": "26mm, follow cả nhóm lên dốc tháp",
+          "acting": "Mẹ đi bên, bố kéo xe, hero dẫn",
+          "fx": "mưa nhẹ, bến dưới sâu, vệt đèn",
+          "sound": "gió, bánh lăn"
+        },
+        {
+          "shot": "13.4",
+          "start": 9181,
+          "end": 9360,
+          "camera": "45mm, cận mẹ hướng micro nhìn đường",
+          "acting": "Mẹ báo đường thật cho Pip, Pip nghe",
+          "fx": "LED radio, rack nét tháp xa",
+          "sound": "radio lời rõ, gió duck"
+        }
+      ],
+      "voice_segments": [
+        "Lúc này tôi mới nhìn thấy chiếc thuyền của Pip. Nó còn ở phía ngoài đường vào bến,",
+        "đằng sau một hàng cọc trôi. Nước đã thấp hơn, nhưng đèn vẫn tối.",
+        "Chúng tôi đặt pin lên xe kéo và đi về phía tháp. Bố mang thấu kính.",
+        "Mẹ cầm micro, nói từng sự thật về đường đi cho Pip nghe."
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Cầu thang gãy",
+      "chapter": "IV — Dẫn thuyền về",
+      "start_frame": 9361,
+      "end_frame": 10080,
+      "script": "Cầu thang dẫn lên đèn biển còn một đoạn bị gãy. Bố định nhảy qua, tôi kéo áo bố lại. Chúng tôi đặt những thanh gỗ còn nguyên làm đường bước, mẹ giữ dây phía dưới. Bố đi trước, kiểm tra từng thanh. Khi đến lượt tôi, bố không nói “chắc chắn an toàn”, mà nói “bước vào đúng dấu chân bố”.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "14.1",
+          "start": 9361,
+          "end": 9540,
+          "camera": "25mm, reveal khe cầu thang",
+          "acting": "Bố định bước nhanh, hero kéo tay áo bố lại",
+          "fx": "khe thấy rõ, nước xa, sáng một đèn",
+          "sound": "gỗ gãy kẽo, tiếng gọi"
+        },
+        {
+          "shot": "14.2",
+          "start": 9541,
+          "end": 9720,
+          "camera": "35mm, side dolly nhóm đặt thanh gỗ",
+          "acting": "Cả nhà kê đường bước, mẹ giữ đầu dây",
+          "fx": "thanh gỗ có điểm chịu lực, không xuyên",
+          "sound": "gỗ đặt, dây căng nhẹ"
+        },
+        {
+          "shot": "14.3",
+          "start": 9721,
+          "end": 9900,
+          "camera": "31mm, tracking theo chân bố",
+          "acting": "Bố thử từng bước, kiểm ván rồi nhìn lại",
+          "fx": "chân tiếp đất, cape/áo động, DOF",
+          "sound": "bước gỗ, thở"
+        },
+        {
+          "shot": "14.4",
+          "start": 9901,
+          "end": 10080,
+          "camera": "41mm, cận bước hero theo dấu",
+          "acting": "Hero bước đúng dấu có bố đỡ, leo tới phòng",
+          "fx": "lan can fore, warm door behind",
+          "sound": "bước dừng, nhạc dịu"
+        }
+      ],
+      "voice_segments": [
+        "Cầu thang dẫn lên đèn biển còn một đoạn bị gãy. Bố định nhảy qua, tôi kéo áo bố lại.",
+        "Chúng tôi đặt những thanh gỗ còn nguyên làm đường bước, mẹ giữ dây phía dưới.",
+        "Bố đi trước, kiểm tra từng thanh. Khi đến lượt tôi,",
+        "bố không nói “chắc chắn an toàn”, mà nói “bước vào đúng dấu chân bố”."
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Thắp lại đèn biển",
+      "chapter": "IV — Dẫn thuyền về",
+      "start_frame": 10081,
+      "end_frame": 10800,
+      "script": "Đến phòng đèn, tôi thấy mảnh kính mình làm vỡ vẫn nằm trên nền. Tôi nhặt nó lên và đặt vào hộp, không giấu dưới áo nữa. Bố tháo khung kính cũ, tôi đưa thấu kính mới, mẹ nối bộ pin. Ba người cùng nâng nó vào đúng rãnh. Đèn bật sáng, một tia vàng xuyên ra ngoài biển đen.",
+      "whitespace_tokens": 60,
+      "shots": [
+        {
+          "shot": "15.1",
+          "start": 10081,
+          "end": 10260,
+          "camera": "38mm, máy từ cửa phòng tilt xuống mảnh kính",
+          "acting": "Hero nhặt mảnh vỡ không giấu, đặt hộp",
+          "fx": "kính thật, đèn ấm nền, mưa cửa",
+          "sound": "kính chạm hộp"
+        },
+        {
+          "shot": "15.2",
+          "start": 10261,
+          "end": 10440,
+          "camera": "50mm, close prop frame và tay bố",
+          "acting": "Bố tháo khung cũ, hero đưa kính mới",
+          "fx": "contact hai tay, edge specular",
+          "sound": "đồ kim loại, vải"
+        },
+        {
+          "shot": "15.3",
+          "start": 10441,
+          "end": 10620,
+          "camera": "35mm, orbit cả ba người đưa kính vào",
+          "acting": "Bố giữ, con căn rãnh, mẹ nối pin",
+          "fx": "rãnh/đạo cụ rõ, bố cục 3 lớp",
+          "sound": "click, pin tạch"
+        },
+        {
+          "shot": "15.4",
+          "start": 10621,
+          "end": 10800,
+          "camera": "22mm, crane qua kính ra biển",
+          "acting": "Đèn sáng, tia vàng mạch lạc xuyên biển",
+          "fx": "volumetric practical light, fog, bloom",
+          "sound": "âm trầm + reo ngắn"
+        }
+      ],
+      "voice_segments": [
+        "Đến phòng đèn, tôi thấy mảnh kính mình làm vỡ vẫn nằm trên nền.",
+        "Tôi nhặt nó lên và đặt vào hộp, không giấu dưới áo nữa.",
+        "Bố tháo khung kính cũ, tôi đưa thấu kính mới, mẹ nối bộ pin.",
+        "Ba người cùng nâng nó vào đúng rãnh. Đèn bật sáng, một tia vàng xuyên ra ngoài biển đen."
+      ]
+    },
+    {
+      "number": 16,
+      "title": "Pip đã thấy đèn… thật không?",
+      "chapter": "IV — Dẫn thuyền về",
+      "start_frame": 10801,
+      "end_frame": 11520,
+      "script": "Pip hét qua loa: “Cháu thấy đèn rồi!” Nhưng chiếc thuyền vẫn quay sai hướng. Một dải nước mới nổi lên giữa đường vào bến. Tôi nhìn tia sáng chiếu lệch sang mỏm đá. Pip chỉ nói vậy cho mọi người đỡ lo. Tôi gọi lại: “Cháu thấy gì thật sự?” Sau một khoảng im lặng, Pip đáp: “Cháu chỉ thấy bóng tối.”",
+      "whitespace_tokens": 63,
+      "shots": [
+        {
+          "shot": "16.1",
+          "start": 10801,
+          "end": 10980,
+          "camera": "38mm, over-shoulder bé Pip nhìn biển",
+          "acting": "Pip báo thấy đèn dù mắt tìm vô vọng",
+          "fx": "đèn xa lệch, mạn thuyền, sóng tối",
+          "sound": "giọng Pip qua radio"
+        },
+        {
+          "shot": "16.2",
+          "start": 10981,
+          "end": 11160,
+          "camera": "23mm, chase ngang thuyền sai hướng",
+          "acting": "Pip định xoay, bạn bám ghế; thuyền lệch",
+          "fx": "wake, cọc nguy hiểm thấy rõ",
+          "sound": "sóng + tiếng gỗ"
+        },
+        {
+          "shot": "16.3",
+          "start": 11161,
+          "end": 11340,
+          "camera": "28mm, cut tháp/biển đang nổi dải nước",
+          "acting": "Hero nhìn beam trượt sang mỏm đá",
+          "fx": "nước dựng, physical ripple; ink/white nếu hit",
+          "sound": "bass ngắt, wave whoosh"
+        },
+        {
+          "shot": "16.4",
+          "start": 11341,
+          "end": 11520,
+          "camera": "48mm, cận hero hỏi Pip thấy gì",
+          "acting": "Hero hỏi, giữ im lặng, Pip thú nhận bóng tối",
+          "fx": "mắt hero chăm, radio glow",
+          "sound": "silence, giọng Pip thật"
+        }
+      ],
+      "voice_segments": [
+        "Pip hét qua loa: “Cháu thấy đèn rồi!” Nhưng chiếc thuyền vẫn quay sai hướng.",
+        "Một dải nước mới nổi lên giữa đường vào bến. Tôi nhìn tia sáng chiếu lệch sang mỏm đá.",
+        "Pip chỉ nói vậy cho mọi người đỡ lo. Tôi gọi lại: “Cháu thấy gì thật sự?”",
+        "Sau một khoảng im lặng, Pip đáp: “Cháu chỉ thấy bóng tối.”"
+      ]
+    },
+    {
+      "number": 17,
+      "title": "Một đường vàng trên mặt biển",
+      "chapter": "IV — Dẫn thuyền về",
+      "start_frame": 11521,
+      "end_frame": 12240,
+      "script": "Dải nước vừa nổi lập tức đổ xuống. Bố xoay giá đèn theo hướng tôi chỉ, mẹ giữ đường dây để loa không ngắt. Tôi nhìn qua cửa sổ và bảo dừng khi tia sáng chạm chiếc phao đỏ. Một đường vàng hiện ra giữa biển. Pip reo lên lần nữa, lần này tôi nhìn thấy ánh đèn phản trên mũi thuyền.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "17.1",
+          "start": 11521,
+          "end": 11700,
+          "camera": "23mm, wide thấp nước dải mới sụp",
+          "acting": "Pip nhìn mặt nước hạ, nhóm giữ mạn",
+          "fx": "FFT curl hạ, bọt tan, wake",
+          "sound": "rền thấp rồi lắng"
+        },
+        {
+          "shot": "17.2",
+          "start": 11701,
+          "end": 11880,
+          "camera": "36mm, orbit bố quay giá đèn",
+          "acting": "Bố xoay có điểm tựa, mẹ giữ dây, hero chỉ",
+          "fx": "beam di chuyển thật, fog",
+          "sound": "khung xoay, dây"
+        },
+        {
+          "shot": "17.3",
+          "start": 11881,
+          "end": 12060,
+          "camera": "41mm, rack cửa sổ sang phao đỏ",
+          "acting": "Hero dừng bố khi beam chạm phao",
+          "fx": "đỏ + vàng, teal tương phản",
+          "sound": "tiếng gọi dừng, trống nhỏ"
+        },
+        {
+          "shot": "17.4",
+          "start": 12061,
+          "end": 12240,
+          "camera": "25mm, follow tia sáng tới mũi thuyền",
+          "acting": "Pip reo, nhìn phản chiếu, quay hướng đúng",
+          "fx": "specular vàng, lớp biển đen",
+          "sound": "radio reo, sóng giảm"
+        }
+      ],
+      "voice_segments": [
+        "Dải nước vừa nổi lập tức đổ xuống.",
+        "Bố xoay giá đèn theo hướng tôi chỉ, mẹ giữ đường dây để loa không ngắt.",
+        "Tôi nhìn qua cửa sổ và bảo dừng khi tia sáng chạm chiếc phao đỏ. Một đường vàng hiện ra giữa biển.",
+        "Pip reo lên lần nữa, lần này tôi nhìn thấy ánh đèn phản trên mũi thuyền."
+      ]
+    },
+    {
+      "number": 18,
+      "title": "Pip cập bến",
+      "chapter": "IV — Dẫn thuyền về",
+      "start_frame": 12241,
+      "end_frame": 12960,
+      "script": "Thuyền của Pip đi chậm qua hàng cọc. Bố dùng micro báo từng chỗ còn nguy hiểm, mẹ kéo dây thừng từ bậc bến. Tôi chạy xuống tháp, đặt phao đúng vị trí để hướng dẫn. Người hàng xóm giữ đầu dây còn lại. Khi Pip bước lên cầu cảng, mọi người thở phào; không ai cần giả vờ mình không sợ.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "18.1",
+          "start": 12241,
+          "end": 12420,
+          "camera": "24mm, chase ngang thuyền giữa cọc",
+          "acting": "Pip điều hướng chậm theo lời bố",
+          "fx": "wake cọc, beam rõ, không xuyên",
+          "sound": "nước + radio chỉ từng nguy hiểm"
+        },
+        {
+          "shot": "18.2",
+          "start": 12421,
+          "end": 12600,
+          "camera": "37mm, side track mẹ kéo dây từ bến",
+          "acting": "Mẹ và hàng xóm kéo giữ đầu dây",
+          "fx": "dây căng, chân bám, gỗ ướt",
+          "sound": "dây trượt, bước"
+        },
+        {
+          "shot": "18.3",
+          "start": 12601,
+          "end": 12780,
+          "camera": "28mm, follow hero chạy xuống tháp tới phao",
+          "acting": "Hero đặt phao đánh dấu đúng vị trí",
+          "fx": "cape, phao phản quang, nước vỗ",
+          "sound": "bước chạy, tiếng đặt"
+        },
+        {
+          "shot": "18.4",
+          "start": 12781,
+          "end": 12960,
+          "camera": "42mm, push vào bước Pip lên bờ",
+          "acting": "Pip nắm tay hero, bạn theo, bố mẹ nhẹ nhõm",
+          "fx": "contact cầu bến, warm rim, sea thấp",
+          "sound": "bước, tiếng thở, niềm vui"
+        }
+      ],
+      "voice_segments": [
+        "Thuyền của Pip đi chậm qua hàng cọc. Bố dùng micro báo từng chỗ còn nguy hiểm,",
+        "mẹ kéo dây thừng từ bậc bến. Tôi chạy xuống tháp,",
+        "đặt phao đúng vị trí để hướng dẫn. Người hàng xóm giữ đầu dây còn lại.",
+        "Khi Pip bước lên cầu cảng, mọi người thở phào; không ai cần giả vờ mình không sợ."
+      ]
+    },
+    {
+      "number": 19,
+      "title": "Không phải mình không bao giờ sai",
+      "chapter": "V — Kết thúc và callback",
+      "start_frame": 12961,
+      "end_frame": 13680,
+      "script": "Bố nhìn dòng chữ trong quyển sổ và gạch ngang dấu kiểm giả. Bố viết: “Chưa thử. Cần sửa.” Tôi hỏi bố có giận vì tôi làm vỡ đèn không. Bố nói có, nhưng bố cũng đã làm sai. Mẹ đặt mảnh kính vỡ trong hộp cạnh quyển sổ, để cả nhà nhớ: một lời thật có thể cứu rất nhiều người.",
+      "whitespace_tokens": 62,
+      "shots": [
+        {
+          "shot": "19.1",
+          "start": 12961,
+          "end": 13140,
+          "camera": "50mm, insert sổ trực mới",
+          "acting": "Bố gạch dấu kiểm và viết chưa thử/cần sửa",
+          "fx": "giấy ành ấm, bút thật",
+          "sound": "bút sột soạt"
+        },
+        {
+          "shot": "19.2",
+          "start": 13141,
+          "end": 13320,
+          "camera": "45mm, cận hero hỏi bố",
+          "acting": "Hero đẩy hộp mảnh kính, nhìn bố chờ",
+          "fx": "ánh mắt, rim lạnh dịu",
+          "sound": "lời xin lỗi, nền duck"
+        },
+        {
+          "shot": "19.3",
+          "start": 13321,
+          "end": 13500,
+          "camera": "44mm, close hai cha con",
+          "acting": "Bố thừa nhận giận nhưng mình sai, đặt tay vai con",
+          "fx": "contact, hít .42Hz, hue ấm",
+          "sound": "giọng bố ấm, nhịp trống lắng"
+        },
+        {
+          "shot": "19.4",
+          "start": 13501,
+          "end": 13680,
+          "camera": "38mm, dolly lùi gia đình và hộp kính",
+          "acting": "Mẹ đặt hộp cạnh sổ, cả nhà nhìn về bến an toàn",
+          "fx": "một nguồn ấm, bến nền xanh lạnh",
+          "sound": "hộp đặt, sóng êm"
+        }
+      ],
+      "voice_segments": [
+        "Bố nhìn dòng chữ trong quyển sổ và gạch ngang dấu kiểm giả.",
+        "Bố viết: “Chưa thử. Cần sửa.” Tôi hỏi bố có giận vì tôi làm vỡ đèn không.",
+        "Bố nói có, nhưng bố cũng đã làm sai. Mẹ đặt mảnh kính vỡ trong hộp cạnh quyển sổ,",
+        "để cả nhà nhớ: một lời thật có thể cứu rất nhiều người."
+      ]
+    },
+    {
+      "number": 20,
+      "title": "Gợn nước nhỏ",
+      "chapter": "V — Kết thúc và callback",
+      "start_frame": 13681,
+      "end_frame": 14400,
+      "script": "Sáng hôm sau, cả thị trấn kiểm tra từng chiếc thuyền trước khi mở cửa bến. Bố nhìn mặt biển phẳng lặng rồi nói: “Từ nay bố chẳng bao giờ…”. Tôi chỉ xuống một gợn nước nhỏ. Bố bật cười: “Bố sẽ cố gắng nói thật.” Gợn nước biến mất. Mẹ hỏi tôi đã dọn phòng chưa. Tôi nhìn biển, rồi chạy thẳng về nhà.",
+      "whitespace_tokens": 65,
+      "shots": [
+        {
+          "shot": "20.1",
+          "start": 13681,
+          "end": 13860,
+          "camera": "25mm, dawn twilight, crane qua bến",
+          "acting": "Cư dân kiểm thuyền trước mở bến, bố nhìn dấu mới",
+          "fx": "teal vẫn lạnh, tím/cam chân trời, không daylight phẳng",
+          "sound": "sóng nhỏ, búa/dây nhẹ"
+        },
+        {
+          "shot": "20.2",
+          "start": 13861,
+          "end": 14040,
+          "camera": "45mm, push bố sắp hứa quá lời",
+          "acting": "Bố nói chẳng bao giờ, hero nhìn gợn nước",
+          "fx": "tiny ripple quanh cọc, mặt bố khựng",
+          "sound": "nửa beat dừng, splash nhỏ"
+        },
+        {
+          "shot": "20.3",
+          "start": 14041,
+          "end": 14220,
+          "camera": "40mm, rack face bố sang biển",
+          "acting": "Bố sửa lời: sẽ cố gắng nói thật; gợn tan",
+          "fx": "nước êm, ánh đèn hạ, mặt cười",
+          "sound": "tiếng cười nhẹ, sóng"
+        },
+        {
+          "shot": "20.4",
+          "start": 14221,
+          "end": 14366,
+          "camera": "28mm, pan theo hero chạy về nhà",
+          "acting": "Mẹ hỏi phòng; hero liếc biển và chạy, kết hài",
+          "fx": "cape chuyển động, nhà và bến foreground/subject/bg; title cuối 34f",
+          "sound": "tiếng chân + nhịp kết nguyên bản"
+        }
+      ],
+      "voice_segments": [
+        "Sáng hôm sau, cả thị trấn kiểm tra từng chiếc thuyền trước khi mở cửa bến.",
+        "Bố nhìn mặt biển phẳng lặng rồi nói: “Từ nay bố chẳng bao giờ…”.",
+        "Tôi chỉ xuống một gợn nước nhỏ. Bố bật cười: “Bố sẽ cố gắng nói thật.”",
+        "Gợn nước biến mất. Mẹ hỏi tôi đã dọn phòng chưa. Tôi nhìn biển, rồi chạy thẳng về nhà."
+      ]
+    }
+  ],
+  "titles": [
+    {
+      "start": 687,
+      "end": 720,
+      "label": "IN THIS TOWN — title bridge sau hook, trở lại mẹ F721"
+    },
+    {
+      "start": 14367,
+      "end": 14400,
+      "label": "End title (34f), sau gợn nước callback."
+    }
+  ]
+}

@@ -1,0 +1,942 @@
+{
+  "status": "STILLS ONLY — 84 shots / 148 proof plates. Previously approved plates preserved; 8 prologue revalidation for completeness; no motion.",
+  "total_shots": 84,
+  "all": [
+    {
+      "shot": "01.1",
+      "frames": [
+        1
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.2",
+      "frames": [
+        140
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.3",
+      "frames": [
+        231
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.4",
+      "frames": [
+        290
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.5",
+      "frames": [
+        386
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.6",
+      "frames": [
+        465
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.7",
+      "frames": [
+        550
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "01.8",
+      "frames": [
+        656
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "02.1",
+      "frames": [
+        811
+      ],
+      "reuse": [
+        811
+      ]
+    },
+    {
+      "shot": "02.2",
+      "frames": [
+        990
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "02.3",
+      "frames": [
+        1170
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "02.4",
+      "frames": [
+        1350
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "03.1",
+      "frames": [
+        1530
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "03.2",
+      "frames": [
+        1711
+      ],
+      "reuse": [
+        1711
+      ]
+    },
+    {
+      "shot": "03.3",
+      "frames": [
+        1845,
+        1890,
+        1935
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "03.4",
+      "frames": [
+        2070
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "04.1",
+      "frames": [
+        2250
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "04.2",
+      "frames": [
+        2430
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "04.3",
+      "frames": [
+        2610
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "04.4",
+      "frames": [
+        2790
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "05.1",
+      "frames": [
+        2925,
+        2970,
+        3015
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "05.2",
+      "frames": [
+        3150
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "05.3",
+      "frames": [
+        3285,
+        3330,
+        3375
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "05.4",
+      "frames": [
+        3511
+      ],
+      "reuse": [
+        3511
+      ]
+    },
+    {
+      "shot": "06.1",
+      "frames": [
+        3645,
+        3690,
+        3735
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "06.2",
+      "frames": [
+        3870
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "06.3",
+      "frames": [
+        4050
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "06.4",
+      "frames": [
+        4185,
+        4230,
+        4275
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "07.1",
+      "frames": [
+        4410
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "07.2",
+      "frames": [
+        4545,
+        4590,
+        4635
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "07.3",
+      "frames": [
+        4725,
+        4770,
+        4815
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "07.4",
+      "frames": [
+        4905,
+        4950,
+        4995
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "08.1",
+      "frames": [
+        5130
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "08.2",
+      "frames": [
+        5311,
+        5355
+      ],
+      "reuse": [
+        5355
+      ]
+    },
+    {
+      "shot": "08.3",
+      "frames": [
+        5490
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "08.4",
+      "frames": [
+        5625,
+        5671,
+        5715
+      ],
+      "reuse": [
+        5671
+      ]
+    },
+    {
+      "shot": "09.1",
+      "frames": [
+        5805,
+        5850,
+        5895
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "09.2",
+      "frames": [
+        6031
+      ],
+      "reuse": [
+        6031
+      ]
+    },
+    {
+      "shot": "09.3",
+      "frames": [
+        6211
+      ],
+      "reuse": [
+        6211
+      ]
+    },
+    {
+      "shot": "09.4",
+      "frames": [
+        6390
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "10.1",
+      "frames": [
+        6525,
+        6570,
+        6615
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "10.2",
+      "frames": [
+        6705,
+        6750,
+        6795
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "10.3",
+      "frames": [
+        6885,
+        6930,
+        6975
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "10.4",
+      "frames": [
+        7110
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "11.1",
+      "frames": [
+        7245,
+        7290,
+        7335
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "11.2",
+      "frames": [
+        7470
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "11.3",
+      "frames": [
+        7605,
+        7650,
+        7695
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "11.4",
+      "frames": [
+        7831
+      ],
+      "reuse": [
+        7831
+      ]
+    },
+    {
+      "shot": "12.1",
+      "frames": [
+        8010
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "12.2",
+      "frames": [
+        8190
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "12.3",
+      "frames": [
+        8325,
+        8370,
+        8415
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "12.4",
+      "frames": [
+        8550
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "13.1",
+      "frames": [
+        8730
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "13.2",
+      "frames": [
+        8865,
+        8911,
+        8955
+      ],
+      "reuse": [
+        8911
+      ]
+    },
+    {
+      "shot": "13.3",
+      "frames": [
+        9045,
+        9090,
+        9135
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "13.4",
+      "frames": [
+        9270
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "14.1",
+      "frames": [
+        9405,
+        9450,
+        9495
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "14.2",
+      "frames": [
+        9631,
+        9685
+      ],
+      "reuse": [
+        9631,
+        9685
+      ]
+    },
+    {
+      "shot": "14.3",
+      "frames": [
+        9765,
+        9810,
+        9855
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "14.4",
+      "frames": [
+        9945,
+        9990,
+        10035
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "15.1",
+      "frames": [
+        10170
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "15.2",
+      "frames": [
+        10305,
+        10350,
+        10395
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "15.3",
+      "frames": [
+        10531
+      ],
+      "reuse": [
+        10531
+      ]
+    },
+    {
+      "shot": "15.4",
+      "frames": [
+        10665,
+        10711,
+        10785
+      ],
+      "reuse": [
+        10785
+      ]
+    },
+    {
+      "shot": "16.1",
+      "frames": [
+        10890
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "16.2",
+      "frames": [
+        11070
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "16.3",
+      "frames": [
+        11250
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "16.4",
+      "frames": [
+        11430
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "17.1",
+      "frames": [
+        11610
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "17.2",
+      "frames": [
+        11745,
+        11790,
+        11835
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "17.3",
+      "frames": [
+        11970
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "17.4",
+      "frames": [
+        12150
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "18.1",
+      "frames": [
+        12285,
+        12330,
+        12375
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "18.2",
+      "frames": [
+        12451,
+        12510,
+        12555
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "18.3",
+      "frames": [
+        12645,
+        12690,
+        12735
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "18.4",
+      "frames": [
+        12871
+      ],
+      "reuse": [
+        12871
+      ]
+    },
+    {
+      "shot": "19.1",
+      "frames": [
+        13005,
+        13050,
+        13095
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "19.2",
+      "frames": [
+        13230
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "19.3",
+      "frames": [
+        13365,
+        13410,
+        13455
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "19.4",
+      "frames": [
+        13545,
+        13590,
+        13635
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "20.1",
+      "frames": [
+        13770
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "20.2",
+      "frames": [
+        13950
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "20.3",
+      "frames": [
+        14130
+      ],
+      "reuse": []
+    },
+    {
+      "shot": "20.4",
+      "frames": [
+        14257,
+        14293,
+        14329
+      ],
+      "reuse": []
+    }
+  ],
+  "render_requested": [
+    1,
+    140,
+    231,
+    290,
+    386,
+    465,
+    550,
+    656,
+    990,
+    1170,
+    1350,
+    1530,
+    1845,
+    1890,
+    1935,
+    2070,
+    2250,
+    2430,
+    2610,
+    2790,
+    2925,
+    2970,
+    3015,
+    3150,
+    3285,
+    3330,
+    3375,
+    3645,
+    3690,
+    3735,
+    3870,
+    4050,
+    4185,
+    4230,
+    4275,
+    4410,
+    4545,
+    4590,
+    4635,
+    4725,
+    4770,
+    4815,
+    4905,
+    4950,
+    4995,
+    5130,
+    5311,
+    5490,
+    5625,
+    5715,
+    5805,
+    5850,
+    5895,
+    6390,
+    6525,
+    6570,
+    6615,
+    6705,
+    6750,
+    6795,
+    6885,
+    6930,
+    6975,
+    7110,
+    7245,
+    7290,
+    7335,
+    7470,
+    7605,
+    7650,
+    7695,
+    8010,
+    8190,
+    8325,
+    8370,
+    8415,
+    8550,
+    8730,
+    8865,
+    8955,
+    9045,
+    9090,
+    9135,
+    9270,
+    9405,
+    9450,
+    9495,
+    9765,
+    9810,
+    9855,
+    9945,
+    9990,
+    10035,
+    10170,
+    10305,
+    10350,
+    10395,
+    10665,
+    10711,
+    10890,
+    11070,
+    11250,
+    11430,
+    11610,
+    11745,
+    11790,
+    11835,
+    11970,
+    12150,
+    12285,
+    12330,
+    12375,
+    12451,
+    12510,
+    12555,
+    12645,
+    12690,
+    12735,
+    13005,
+    13050,
+    13095,
+    13230,
+    13365,
+    13410,
+    13455,
+    13545,
+    13590,
+    13635,
+    13770,
+    13950,
+    14130,
+    14257,
+    14293,
+    14329
+  ],
+  "current_source_sha256": "022a18e326ad0f71ba87ccdb96661418fc1d091f18da291d59e661f868c1c8b1",
+  "prior_pass_receipts": [
+    {
+      "frame": 811,
+      "shot": "02.1",
+      "sha256": "a53ece0d8b0cb0510b7a43d5e363941a8d4663e6f96fc60686e75a420222d15f",
+      "version": "full-stills-smoke-v3",
+      "source_artifact_hash": "6ef009342f538ea761f9ba86ffc97e58d12a234f68f4c0caf841192c68271e67",
+      "dependency": "Unchanged boat shot"
+    },
+    {
+      "frame": 1711,
+      "shot": "03.2",
+      "sha256": "55a5858f3c12eeb215d86b3ae7112c796af3a9ba798482091847f01eeb700253",
+      "version": "rep-v6",
+      "source_artifact_hash": "8ef656b50113028b8d32efdfc248e66162b6c4b0752f2ccdd3252e482253f930",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 3511,
+      "shot": "05.4",
+      "sha256": "c9c99340f616b17d6c7a20bd2aa4f1e057f3e9fda5f45056f7c9ef95b8804301",
+      "version": "full-stills-repair-v5",
+      "source_artifact_hash": "4d9c3adaf661385de7c1e44e18b03f1251a268ccf59333a5b60bfcfb4901826c",
+      "dependency": "Unchanged flood station stage and eyelines"
+    },
+    {
+      "frame": 5355,
+      "shot": "08.2",
+      "sha256": "76e8af821f18fc0570d82784c5802cb1936df6085dc35b31c9847da916f447c8",
+      "version": "full-stills-repair-v10",
+      "source_artifact_hash": "99d06dfaa14b2dbe8be702ba928dcdc5b354bbfcc390285d1038a3f5765fe0d9",
+      "dependency": "Handle insert contact/visibility PASS. Current source changes ONLY 08.4 early/late stages, not this 08.2 geometry."
+    },
+    {
+      "frame": 5671,
+      "shot": "08.4",
+      "sha256": "50b06f2c7ecbc516a2015bc17e0ee94cda167a8c2fd5457fc559399f3a50b743",
+      "version": "full-stills-repair-v10",
+      "source_artifact_hash": "99d06dfaa14b2dbe8be702ba928dcdc5b354bbfcc390285d1038a3f5765fe0d9",
+      "dependency": "Contact-only PASS. Key held and knob partly visible. Current early/late easing zero at t3.75 with same camera/pose; additional earlier/late stills required for full unlock sequence. Landing is lower/outside contact crop."
+    },
+    {
+      "frame": 6031,
+      "shot": "09.2",
+      "sha256": "93c4bcd4b5d1e3391adefb98c6d77b78c818b533c4559db8cb94f2d079a44dc0",
+      "version": "rep-v4",
+      "source_artifact_hash": "714acd61e251848d1b8c5edc49b3026ebbbd63e3f9680cecbdda64289983c6d9",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 6211,
+      "shot": "09.3",
+      "sha256": "e7b0211679602abafd37483462fb158edc9c1d9b622644d14d1b4ec3cf99104b",
+      "version": "full-stills-repair-v4",
+      "source_artifact_hash": "831a575eaac41ac687a6221d5067fd293187936e8347d43da604261ba2da2ca2",
+      "dependency": "Unchanged upright ledger insert"
+    },
+    {
+      "frame": 7831,
+      "shot": "11.4",
+      "sha256": "9c0b7682364647e220a5d43d0546ee1a6a1523afcea4fe08bd5b9cafd9801127",
+      "version": "rep-v4",
+      "source_artifact_hash": "714acd61e251848d1b8c5edc49b3026ebbbd63e3f9680cecbdda64289983c6d9",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 8911,
+      "shot": "13.2",
+      "sha256": "3f53af688acb3b67289212a453dfb32976c02d5d10edbbc5fcc097908fed87bd",
+      "version": "full-stills-repair-v7",
+      "source_artifact_hash": "58060639246165d22a580977c847123fb22babc4396fb07fc9c7abbc8862f468",
+      "dependency": "Unchanged supported battery/cart and wrist-held lens"
+    },
+    {
+      "frame": 9631,
+      "shot": "14.2",
+      "sha256": "769716a194084daad45995225bf3221f7317ca7313236b6e9c9c83bef571e958",
+      "version": "rep-v5",
+      "source_artifact_hash": "a040facbc720723d2dbb7b3338f7bb16044ed3bbb066a17c3d93f12d998afdc7",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 9685,
+      "shot": "14.2",
+      "sha256": "56e9a07baf9f5cfc7b8f54c17128d361a92ca40bbf3343ebaaa9576e8a6ba3ba",
+      "version": "rep-v5",
+      "source_artifact_hash": "a040facbc720723d2dbb7b3338f7bb16044ed3bbb066a17c3d93f12d998afdc7",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 10531,
+      "shot": "15.3",
+      "sha256": "dab61d5a6e60a40f2cc37c10b235c6b14812d03671eac8d2c57099f86ba398a6",
+      "version": "rep-v5",
+      "source_artifact_hash": "a040facbc720723d2dbb7b3338f7bb16044ed3bbb066a17c3d93f12d998afdc7",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    },
+    {
+      "frame": 10785,
+      "shot": "15.4",
+      "sha256": "24becb444235b08f4201afb945ea9ea16893d4fea3278b3cf4e95076b7e1eb93",
+      "version": "full-stills-repair-v7",
+      "source_artifact_hash": "58060639246165d22a580977c847123fb22babc4396fb07fc9c7abbc8862f468",
+      "dependency": "Unchanged late softened volumetric beam"
+    },
+    {
+      "frame": 12871,
+      "shot": "18.4",
+      "sha256": "51a2f6ed8164d041c1eb8bc1b05c68f9b62457b1c8739758e1c819e60daf52b4",
+      "version": "rep-v4",
+      "source_artifact_hash": "714acd61e251848d1b8c5edc49b3026ebbbd63e3f9680cecbdda64289983c6d9",
+      "dependency": "Unchanged representative stage, actors, pose, camera, and relevant materials. Full raw earlier proof visually approved."
+    }
+  ],
+  "revalidation_reason": {
+    "opening": "Existing owner-approved opening sheet retained. Re-render exact 8 current-source raw plates because reset left incomplete raw receipts.",
+    "08.2 F5311": "Latch and hand staging changed; revalidate full wide shot at same frame.",
+    "15.4 F10711": "Prior light-in-chamber pass; shared volume gradient changed, revalidate.",
+    "18.2 F12451": "Prior mother/rope pass; shared beam shader changed, revalidate."
+  }
+}
