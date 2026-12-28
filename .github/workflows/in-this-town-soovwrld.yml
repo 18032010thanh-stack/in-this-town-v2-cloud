@@ -13,7 +13,7 @@ defaults:
     working-directory: projects/in-this-town-soovwrld
 jobs:
   plan:
-    if: contains(github.event.head_commit.message, '[town-draft]') || contains(github.event.head_commit.message, '[town-final]')
+    if: contains(github.event.head_commit.message, '[town-probe]') || contains(github.event.head_commit.message, '[town-draft]') || contains(github.event.head_commit.message, '[town-final]')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
@@ -29,13 +29,13 @@ jobs:
         run: |
           python - <<'PY'
           import os,json
-          mode='final' if '[town-final]' in os.environ['MESSAGE'] else 'draft'
+          mode='probe' if '[town-probe]' in os.environ['MESSAGE'] else 'final' if '[town-final]' in os.environ['MESSAGE'] else 'draft'
           if mode=='final':
               assert os.path.isfile('draft-approved.json'), 'Draft must be reviewed before final'
               a=json.load(open('draft-approved.json'));assert a['reviewed_full_draft'] is True and a['draft_commit'] and a['draft_run']
-          step=2 if mode=='draft' else 1
-          frames=list(range(1,687,step))
-          count=16 if mode=='draft' else 20
+          step=2 if mode in ('draft','probe') else 1
+          frames=list(range(1,2 if mode=='probe' else 687,step))
+          count=1 if mode=='probe' else 16 if mode=='draft' else 20
           matrix=[dict(i=i,start=s[0],end=s[-1],step=step) for i in range(count) if (s:=frames[len(frames)*i//count:len(frames)*(i+1)//count])]
           with open(os.environ['GITHUB_OUTPUT'],'a') as o:
               print('mode='+mode,file=o);print('matrix='+json.dumps({'include':matrix},separators=(',',':')),file=o)
@@ -66,6 +66,8 @@ jobs:
       - env:
           TOWN_TOOLS: ${{ runner.temp }}/town-tools
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libglx-mesa0 libxkbcommon0
           bash bootstrap.sh
           bash render-range.sh "${{ needs.plan.outputs.mode }}" "${{ matrix.start }}" "${{ matrix.end }}" "${{ matrix.step }}" "${{ runner.temp }}/town-plates"
       - uses: actions/upload-artifact@v4
@@ -76,6 +78,7 @@ jobs:
           if-no-files-found: error
           compression-level: 0
   assemble:
+    if: needs.plan.outputs.mode != 'probe'
     needs: [plan, render]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
