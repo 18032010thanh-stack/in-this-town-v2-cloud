@@ -1,4 +1,4 @@
-name: EP03 full-story Soov native still preflight
+name: EP03 native Soov shot coverage
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -11,7 +11,17 @@ concurrency:
   group: ep03-full-stills-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  soov-preflight:
+  soov-coverage:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            frames: '236,409,551,652,740,817'
+          - part: 2
+            frames: '881,1003,1320,1432,1515,1637'
+          - part: 3
+            frames: '1759,2051,2160,2293,2459,2611,2739'
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -32,7 +42,7 @@ jobs:
           curl -fsSL --retry 3 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o blender.tar.xz
           echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
           tar xf blender.tar.xz -C "$RUNNER_TEMP"
-      - name: Render three representative stills only
+      - name: Render remaining measured-cut stills only
         env: {OMP_NUM_THREADS: '2'}
         run: |
           set -eu
@@ -40,12 +50,12 @@ jobs:
           p="$GITHUB_WORKSPACE/projects/ab-ep03-visual-production"
           export EP03_CLOCK="$p/public-clock.json"
           mkdir ep03-visual-b
-          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-visual-b 25 8 list 69,1165,1906
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-visual-b 25 8 list ${{ matrix.frames }}
           cd ep03-visual-b
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-full-soov-three-frame-preflight
+          name: ep03-soov-shot-coverage-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7

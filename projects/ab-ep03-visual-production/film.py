@@ -313,26 +313,26 @@ def stage(f):
  sleepy=lambda: biped(lean=9+br, pitch=20+br,l=(-15,12,0),r=(-18,12,0),le=-30,re=-32,lk=65,rk=65,step=0,spread=5)
  regular=lambda **kwargs: biped(lean=br,**kwargs)
  if action=='bed-danger':
-  place(DR,.85,regular(pitch=10), (0,0,4.1),(-pi/2,0,0),support=3.85-3.65*k)
-  place(SR,.76,cape(regular(r=(-70,12,0),re=-42,turn=15),T,.18),(-2.8,-1.8,2.4),support=0);face_at(SR,14);face_at(DR,5)
-  place(PR,(.8,.88,1.48),regular(lk=-5,rk=-5),(.6,3.7,3),support=0)
+  place(DR,.70,regular(pitch=9), (0,-.35,4.4),(-pi/2,0,-pi/2),support=3.85-3.65*envelope(.73,1,u))
+  place(SR,.70,cape(regular(r=(-70,12,0),re=-42,turn=15),T,.18),(-3.25,-1.18,2.4),support=0);face_at(SR,14);face_at(DR,23)
+  place(PR,(.8,.88,1.48),regular(lk=-5,rk=-5),(.3,3.55,3),support=0)
  if action in ('tall','knees'):
   place(PR,(.80,.88,1.48),biped(lean=(8+10*sin(u*pi)) if action=='knees' else br,lk=-5,rk=-5,spread=5,l=(-4,10,0),r=(-4,11,0),step=0),(0,1.8,3),support=0);face_at(PR,17)
  if action=='dog':enable(dog)
  if action=='heels':
-  place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.5,1.0),(pi/2,0,0),support=.06);face_at(SR,5)
+  place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.5,1.0),(pi/2,0,0),support=.06);face_at(SR,16)
   place(GR,.83,regular(r=(-71,9,0),re=-30,turn=-14),(3.41,-.4,2.4),support=0);face_at(GR,14)
  if action=='pillow':
   place(GR,.77,biped(lean=br,r=(-90,4,0),re=-20,lk=45,rk=45),(2.3,-1.4,1.8),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(.4,-1.3,.30+.45*(1-k))
  if action=='bank':
-  place(DR,.82,sleepy(),(0,.76,1.65),support=None);face_at(DR,5)
+  place(DR,.82,sleepy(),(0,.76,1.65),support=None);face_at(DR,23)
   place(GR,.80,regular(turn=-10),(3.8,.3,2.4),support=0);face_at(GR,0)
  if action=='eat':
-  place(DR,.82,sleepy(),(-2.1,1.95,1.68));face_at(DR,5)
+  place(DR,.82,sleepy(),(-2.1,1.95,1.68));face_at(DR,23)
   place(SR,.72,cape(regular(turn=-17),T,.1),(1.95,1.95,1.74));face_at(SR,14)
  if action=='catch':
-  place(DR,.85,biped(lean=13+24*k,pitch=20+10*k,rk=16,lk=14),(0,0,2.20),rot=(0,.10+.18*k,0),support=0);face_at(DR,5)
+  place(DR,.85,biped(lean=13+24*k,pitch=20+10*k,rk=16,lk=14),(0,0,2.20),rot=(0,.10+.18*k,0),support=0);face_at(DR,23)
   place(PR,.98,regular(r=(-88,12,0),re=-24,turn=20),(-2.15,-.3,2.4),rot=(0,0,.55),support=0);face_at(PR,14)
  if action=='handoff':
   place(SR,.72,cape(regular(l=(-88,9,0),r=(-89,9,0),le=-45,re=-45),T,.12),(-1.85,-1.0,2.0),rot=(0,0,.34),support=0);face_at(SR,0)
@@ -340,13 +340,13 @@ def stage(f):
   place(GR,.90,regular(turn=-8),(3.6,2,2.5),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(.25-1.1*k,-1.2,2.25-.2*k)
  if action in ('sofa','shake','clock'):
-  place(DR,.82,sleepy() if action!='shake' else biped(lean=15+br,pitch=25+3*sin(3*T),l=(-26,9,0),r=(-26,9,0),le=-31,re=-42,lk=65,rk=65),(0,.9,1.87));face_at(DR,5 if action!='sofa' or u>.48 else 0)
-  place(SR,.74,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(2.2,-.4,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
+  place(DR,.82,sleepy() if action!='shake' else biped(lean=15+br,pitch=25+3*sin(3*T),l=(-26,9,0),r=(-26,9,0),le=-31,re=-42,lk=65,rk=65),(0,.9,1.87));face_at(DR,23 if action!='sofa' or u>.32 else 0)
+  place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.4,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
  if action=='stairs':
   place(SR,.74,cape(regular(pitch=-20,turn=8),T,.2),(-1.95,-1.15,2.2),rot=(0,0,.3),support=0);face_at(SR,14)
  if action=='drag':
   drag_rug.hide_render=False;drag_rug.location=(.0,-.25-2*k,.08)
-  place(DR,.85,biped(lk=4,rk=10,pitch=10),(0,-.25-2*k,.85),(-pi/2,0,-pi/2),support=.15);face_at(DR,5)
+  place(DR,.85,biped(lk=4,rk=10,pitch=10),(0,-.25-2*k,.85),(-pi/2,0,-pi/2),support=.15);face_at(DR,23)
   place(SR,.73,cape(biped(lean=-20+4*sin(tau*T),l=(-88,13,0),r=(-90,13,0),le=-15,re=-15,lk=30,rk=30),T,.12),(-2.6,-.66-2*k,1.9),rot=(0,0,pi/2),support=.02);face_at(SR,17)
  if action=='curtain':
   place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(2.60,-1.75,2.0),rot=(0,0,-.45),support=0);face_at(SR,14)
@@ -357,10 +357,12 @@ def stage(f):
   place(DR,.80,biped(lean=18+br,pitch=-6-15*k,r=(-28-50*k,12,0),re=-23,lk=25,rk=25),(.9,-1.6,1.25),rot=(-1.05+.36*k,0,-pi/2),support=.12);face_at(DR,0 if action=='wake' else 8)
   place(SR,.70,cape(biped(lean=10,pitch=-6,l=(-50,10,0),r=(-40,10,0),le=-20,lk=32,rk=32),T,.10),(-1.45,-2.0,1.35),rot=(-.95,0,pi/2),support=.1);face_at(SR,14)
  # Motion/camera direction sampled from measured clock. Native 24mm-height vertical lens.
- cp=V(shot['camera']);tg=V(shot['target'])
+ cp=V(shot['camera']);tg=V(shot['target']);lens=shot['lens']
+ if action=='bed-danger':cp=V((-5.1,-11.5,6.35));tg=V((-.65,.15,4.60));lens=21
+ if action in ('sofa','shake','clock'):cp=V((-3.5,-11.2,4.10));tg=V((.6,.8,2.65));lens=25
  cp+=(tg-cp).normalized()*(.25*k)+V((.045*wob(T,3,.6),.032*wob(T,4,.5),.045*wob(T,6,.8)))
  CAM.location=cp;CAM.rotation_quaternion=(tg-cp).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1.5 if action in ('tall','knees','drag') else .6))).to_quaternion()
- CAM.data.lens=shot['lens'];CAM.data.dof.focus_distance=(tg-cp).length;CAM.data.dof.aperture_fstop=1.6
+ CAM.data.lens=lens;CAM.data.dof.focus_distance=(tg-cp).length;CAM.data.dof.aperture_fstop=1.6
  bpy.context.view_layer.update();return shot
 # restore original close lighting for each under shot even when previous still was wide
 old_stage=stage
