@@ -1,1 +1,1 @@
-EP02 still #2. Repair ground-ball framing and gate readability in both native engines. No video, audio or private face materials.
+EP02 native BlockRig geometry still only, retry software WebGL. Existing successful SoovWrld image remains unchanged. No private face materials, video or audio.

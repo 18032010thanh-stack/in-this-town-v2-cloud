@@ -17,6 +17,11 @@ PY
 npm ci --no-fund --no-audit
 npm run assets
 npm run docs
+# Runner has no GPU. Remotion's own swangle maps to --use-gl=angle --use-angle=swiftshader, the verified local driver.
+python - <<'GL'
+from pathlib import Path
+p=Path('../../src/cli/stills.mjs');s=p.read_text();old='const chromiumOptions = { gl: "angle" };';assert s.count(old)==1;p.write_text(s.replace(old,'const chromiumOptions = { gl: "swangle" };'))
+GL
 # The single-frame script itself doesn't fetch music or voice. Keep the authorised local fallback.
 ROBLOX=0 SCALE=.5 PROPS='{"quality":"cinematic","cinematic":{"review":true,"film":true}}' node ../../src/cli/stills.mjs s06@0.12
 cp 'out/stills/s06@0.12.jpg' "$O/EP02-BlockRig-s06.jpg"
