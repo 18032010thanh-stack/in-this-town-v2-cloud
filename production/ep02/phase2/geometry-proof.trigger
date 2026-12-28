@@ -1,1 +1,1 @@
-Retry only A parts 1,2,3: native R15 joint aliases, school-bus cabin, actual visible lake and clear exit lane, pose/camera/framing/slippers. No face, audio, or video.
+Only A part0 retry after actual rejected images. Move house from lens, reserve pile volume, correct inside-yard hand crop, toy stall and tally frame; face-free native CTF.
