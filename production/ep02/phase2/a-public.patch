@@ -439,7 +439,7 @@
 +++ b/src/episode/Production.ts
 @@ -0,0 +1,92 @@
 +import * as THREE from 'three';
-+import {V, smooth,rng,poseAt, FEET, groundRig,lookAt,actingBeat,seedOf,reachHand,type Cam} from 'blockrig/video';
++import {V, smooth,rng,beveledBox,poseAt, FEET, groundRig,lookAt,actingBeat,seedOf,reachHand,type Cam} from 'blockrig/video';
 +import type {Cast,Person} from '../cast/characters';
 +import {showExpression} from '../cast/reactions.js';
 +import * as C from '../cast/clips';
@@ -464,9 +464,9 @@
 + const ball=fieldRoot.children.find(x=>x.name==='Rô / last football') as THREE.Mesh;const gate=fieldRoot.children[3];const fence=fieldRoot.children.filter(x=>x!==ball);
 + const ramp=g(root,'Downhill extension');const asphalt=lib.pbr('asphalt',{repeat:[4,18]});const road=box(ramp,'Inclined road',11.3,.34,41,0,2.7,-20.2,asphalt);road.rotation.x=.133;
 + const walk=lib.pbr('concrete',{repeat:[2,16]});for(const side of [-1,1]){let p=box(ramp,'Slope sidewalk',2.9,.27,41,side*7.58,2.95,-20.15,walk);p.rotation.x=.133;}
-+ const lake=g(root,'Lake boundary');let l=box(lake,'Lake dark water',42,.04,30,0,-.09,37,new THREE.MeshPhysicalMaterial({color:'#155e72',roughness:.12,metalness:.28,clearcoat:1}));box(lake,'Lake curb',11.8,.19,.35,0,.03,22,walk);for(let i=0;i<26;i++){let a=box(lake,'Sun ripples',.7+.28*(i%7),.002,.13,Math.cos(i*2.1)*12,-.058,24+(i%9)*1.8,m('#96cacc',.22));a.rotation.y=i*.09}
++ const lake=g(root,'Lake boundary');let l=box(lake,'Lake dark water',42,.04,30,0,.28,37,new THREE.MeshPhysicalMaterial({color:'#155e72',roughness:.12,metalness:.28,clearcoat:1}));box(lake,'Lake curb',11.8,.19,.35,0,.03,22,walk);for(let i=0;i<26;i++){let a=box(lake,'Sun ripples',.7+.28*(i%7),.002,.13,Math.cos(i*2.1)*12,.306,24+(i%9)*1.8,m('#96cacc',.22));a.rotation.y=i*.09}
 + const bus=g(root,'Yellow school bus');const yellow=m('#f5ad20'),black=m('#25282a'),window=new THREE.MeshStandardMaterial({color:'#315c73',metalness:.19,roughness:.25}),cream=m('#f5e8c0');
-+ const van=lib.model('schoolVan',{length:10.7});const inner=van.userData.inner;van.scale.set(1.08,1.05,1.);van.traverse((o:any)=>{if(o.isMesh&&o.name.includes('body'))o.material=yellow});bus.add(van);
++ const van=lib.model('schoolVan',{length:10.7});const inner=van.userData.inner;van.scale.set(1.08,1.05,1.);van.traverse((o:any)=>{if(o.name.toLowerCase().includes('body'))o.visible=false});van.scale.set(.75,.79,.95);bus.add(van);
 + // Keep Kenney van underframe and wheels; stretch body silhouette using added characteristic school bus window row.
 + const cab=box(bus,'Yellow long body',3.4,3.2,10.2,0,2.1,0,yellow);box(bus,'Roof cap',3.38,.45,10.24,0,3.88,0,yellow);box(bus,'Windscreen',2.84,1.1,.09,0,3.03,5.16,window);box(bus,'Rear window',2.68,.95,.08,0,3.03,-5.16,window);
 + for(const side of [-1,1]){for(let i=0;i<5;i++)box(bus,'Bus window',.08,1.08,1.48,side*1.724,3.1,-3.81+i*1.78,window);box(bus,'Black bus stripe',.08,.15,10.15,side*1.728,2.14,0,black);box(bus,'Step sill',.1,.24,1.6,side*1.81,1.0,3.8,black);}
@@ -481,7 +481,7 @@
 + const count=g(root,'Yard counter');sign(count,['11.000+','312'], -9.72,3.6,3.1,2.6,2.4,Math.PI/2);
 + const shop=g(root,'Play shop crate');sign(shop,['ĐỒ CHƠI'], -10.4,4.5,-1.45,4.6,1.4,Math.PI/2);for(let i=0;i<4;i++){box(shop,'Display shelf',3,.24,1.8,-11.7,1.15+i*.75,-1.5,m('#815b39'));for(let k=0;k<4;k++){const a=new THREE.Mesh(geom,mat);a.scale.setScalar(.45);a.position.set(-12.7+k*.7,1.5+i*.75,-1.5);shop.add(a)}}
 + const cup=g(root,'Paper coffee cup');const cupMesh=new THREE.Mesh(new THREE.CylinderGeometry(.25,.18,.62,24),cream);cup.add(cupMesh);let lid=new THREE.Mesh(new THREE.CylinderGeometry(.275,.275,.09,24),black);lid.position.y=.34;cup.add(lid);
-+ const slipper=g(root,'Slippers');for(let x of [-.51,.51])box(slipper,'Felt slipper',.75,.33,1.25,x,.14,.2,m('#c59c99',.95));
++ const slipper=g(root,'Slippers');for(let x of [-.51,.51]){let a=new THREE.Mesh(beveledBox(.86,.39,1.20,.15),m('#c59c99',.95));a.name='Felt soft slipper';a.position.set(x,.14,.2);a.castShadow=a.receiveShadow=true;slipper.add(a);}
 + return {root,fieldRoot,ball,fence,gate,ramp,lake,bus,crack,house,stock,balls,count,shop,cup,slipper};
 +}
 +type Scene=ReturnType<typeof buildEpisode>;
@@ -511,22 +511,22 @@
 + case '02a':setStock();stock.position.set(-12,0,1.25);shop.visible=true;for(let i=0;i<s.balls.length;i++)s.balls[i].visible=i<36+100*E(p,.0,.8);view=cam([-3.9,9.8,12.5],[-12.4,2.6,-1.4],59);focus.set(-12.5,2.6,-1.4);break;
 + case '02b': setStock();s.balls.forEach(a=>a.visible=true);count.visible=true;h(-7.95,.1,.48,'embarrassed',C.slump);view=cam([-4.5,3.8,10.8],[-8.8,2.7,1.6],55);break;
 + case '03a':h(-7.9-.32*Math.sin(p*Math.PI),.1,.52,'sad',C.aim);hero.rig.nudgeJoint('RightUpperLeg',1.02*Math.sin(Math.PI*E(p,.18,.58)),0,0);groundRig(hero.rig,.245,FEET);toss(.23,.90,p);view=cam([-3.7,4.6,14.25],[-9.8,4.3,1.55],60);break;
-+ case '03b':h(-7.25,1.65,.55,'sad',C.slump);place(kids[0],-4.05,-.8,-.65,.025+sy(-.8),'laugh',d,C.cheer);place(kids[1],-1.0,1.4,-.6,.025,'knowing',d,C.armsCrossed);ball.position.copy(kids[0].rig.jointPosition('LeftWrist')).add(V(.15,.21,.36));view=cam([-2.0,4.0,15.1],[-5.6,2.35,1.5],64);break;
++ case '03b':h(-7.25,1.65,.55,'sad',C.slump);place(kids[0],-4.05,-.8,-.65,.025+sy(-.8),'laugh',d,C.cheer);place(kids[1],-1.0,1.4,-.6,.025,'knowing',d,C.armsCrossed);ball.position.copy(kids[0].rig.jointPosition('LeftHand')).add(V(.15,.21,.36));view=cam([-2.0,4.0,15.1],[-5.6,2.35,1.5],64);break;
 + case '04a':busAt(-25.4);ball.visible=false;view=cam([13.5,35.7,32.9],[0,1,-8],61);focus.set(0,2,-18);break;
 + case '04b':busAt(-25.4);ball.visible=false;view=cam([8.4,9.1,-13.0],[0,sy(-25)+2.6,-25],61);focus.set(0,sy(-25)+3,-24);break;
-+ case '05a':busAt(-25+7*E(p,.28,.95));let z=-23+1.5*p;walk(baker,4.0,z,.8,.025+sy(z),2.6*p,'shocked',d);cup.visible=true;cup.position.copy(baker.rig.jointPosition('RightWrist')).add(V(.18,.29,.15));view=cam([9.8,9.0,-10.8],[1.5,sy(-24)+2.5,-24],62);focus.set(1.5,sy(-24)+2.5,-24);ball.visible=false;break;
++ case '05a':busAt(-25+7*E(p,.28,.95));let z=-23+1.5*p;walk(baker,4.0,z,.8,.025+sy(z),2.6*p,'shocked',d);cup.visible=true;cup.position.copy(baker.rig.jointPosition('RightHand')).add(V(.18,.29,.15));view=cam([9.8,9.0,-10.8],[1.5,sy(-24)+2.5,-24],62);focus.set(1.5,sy(-24)+2.5,-24);ball.visible=false;break;
 + case '05b':busAt(-18+10*p);walk(baker,3.0,-20+6*p,0,.025+sy(-20+6*p),6*p,'shocked',d);view=cam([7.4,sy(-18+10*p)+4,-5+10*p],[0,sy(-18+10*p)+2,-18+10*p],65);focus.copy(bus.position).add(V(0,2,0));ball.visible=false;break;
-+ case '05c':h(-7.9,.1,.52,'shocked',C.gasp);ball.position.copy(hero.rig.jointPosition('RightWrist')).add(V(.05,.24,.52));busAt(-8+4*p);view=cam([-4.0,3.3,13.3],[-6.9,2.65,.8],57);break;
++ case '05c':h(-7.9,.1,.52,'shocked',C.gasp);ball.position.copy(hero.rig.jointPosition('RightHand')).add(V(.05,.24,.52));busAt(-8+4*p);view=cam([-4.0,3.3,13.3],[-6.9,2.65,.8],57);break;
 + case '06a':h(); // approved ground mark; exact camera / ball / gate composition
 +   view=cam([-4.35,3.65,12.96],[-8.65,2.43,-.30],55);break;
 + case '06b':h(-7.9-.55*E(p,.01,.23),.1-.43*E(p,.01,.22),.52,'determined',C.aim);
 +  hero.rig.nudgeJoint('RightUpperLeg',1.0*Math.sin(Math.PI*E(p,.26,.62)),0,0);groundRig(hero.rig,.245,FEET);toss(.26,.88,p);view=cam([-3.7,4.6,14.25],[-9.8,4.3,1.55],60);break;
 + case '07a':h(-7.15,1.8,.48,'shocked',C.gasp);setStock();ball.visible=false;gate.rotation.y=Math.PI/2+1.15*E(p,.21,.91);view=cam([-4.1,4.7,12.7],[-8.9,2.8,1.3],63);break;
-+ case '07b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(-4+16*E(p,.0,1));setStock(E(p,.0,1),true);s.balls.forEach(a=>a.visible=true);view=cam([9.1,12.8,31.3],[-2.2,2.6,9.7],60);focus.set(-2.2,2.6,9.7);break;
-+ case '07c':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(12+4*E(p,.0,.48),.34*Math.sin(Math.PI*E(p,.0,.56)));setStock(1,true);view=cam([8.9,8.4,29.5],[0,1.9,15.2],62);focus.set(0,2,15.2);break;
-+ case '07d':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(16);setStock(1,true);kids.forEach((a,i)=>walk(a,-3.45-i*2.2,16+3.7*E(p,.04+.12*i,.70+.12*i),-.46,.025,3.7*E(p,.04,.82),'happy',d));view=cam([-10.5,5.4,29.6],[-2.5,2.05,16.7],65);focus.set(-2.5,2,16.7);break;
-+ case '08a':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;let zz=1.3+.8*p;walk(owner,-9.5+1.1*p,zz,.24,.245,.95*p,'happy',d);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.24;view=cam([-5.9,1.0,5.8],[-9.1,.81,1.55],49);focus.set(-9.1,.8,1.55);break;
-+ case '08b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;h(-5.9,1.7,-.32,p>.48?'happy':'neutral',p>.48?C.shrug:C.idle);place(owner,-9.0,1.3,.45,.245,'happy',d,C.point);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.45;view=cam([-4.0,3.75,13.7],[-7.6,2.01,1.3],60);focus.set(-7.6,2.25,1.3);break;
++ case '07b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(-4+16*E(p,.0,1));setStock(E(p,.0,1),true);s.balls.forEach(a=>a.visible=true);view=cam([11.6,14.8,34.5],[-2.0,2.0,13.0],62);focus.set(-2.2,2.6,9.7);break;
++ case '07c':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(12+4*E(p,.0,.48),.34*Math.sin(Math.PI*E(p,.0,.56)));setStock(1,true);view=cam([10.8,11.65,34.3],[.0,1.65,18.0],63);focus.set(0,2,15.2);break;
++ case '07d':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;busAt(16);setStock(1,true);kids.forEach((a,i)=>walk(a,3.55+i*2.5,16+2.9*E(p,.04+.12*i,.70+.12*i),.62,(i?.245:.025),2.9*E(p,.04,.82),'happy',d));view=cam([12.5,6.8,28.7],[3.0,2.15,16.7],65);focus.set(3,2,16.7);break;
++ case '08a':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;let zz=1.3+.8*p;walk(owner,-7.5+.55*p,3.22,.24,.245,.65*p,'happy',d);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.24;view=cam([-4.5,1.12,8.15],[-7.2,.75,3.22],53);focus.set(-7.2,.8,3.22);break;
++ case '08b':gate.rotation.y=Math.PI/2+1.15;ball.visible=false;place(hero,-4.8,.65,-.32,.025,p>.48?'happy':'neutral',d,p>.48?C.shrug:C.idle);place(owner,-7.12,3.05,.45,.245,'happy',d,C.point);slipper.visible=true;slipper.position.copy(owner.rig.object.position);slipper.rotation.y=.45;view=cam([-2.5,4.8,17.8],[-6.0,2.14,1.7],61);focus.set(-6.0,2.25,1.7);break;
 + }
 + return {beat:q,view,focus,subjects:actors.all.filter(x=>x.rig.object.visible)};
 +}

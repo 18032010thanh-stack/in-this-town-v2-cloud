@@ -20,6 +20,9 @@ npm run assets
 npm run docs
 # Only geometry and collision proofs; NO external PaintRig materials or voices.
 F="$(node --input-type=module -e "import fs from 'fs';const q=JSON.parse(fs.readFileSync('src/episode/stage.json','utf8'));process.stdout.write(q.slice(Number(process.argv[1])*5,(Number(process.argv[1])+1)*5).map(x=>x.proof60).join(' '))" "$1")"
-ROBLOX=0 SCALE=.5 PROPS='{"quality":"cinematic","cinematic":{"review":true,"film":true},"collide":true}' node ../../src/cli/stills.mjs --comp EpisodeProof $F | tee "$RUNNER_TEMP/native-qa.log"
-node --input-type=module -e "import fs from 'fs';const q=JSON.parse(fs.readFileSync('src/episode/stage.json','utf8')).slice(Number(process.argv[1])*5,(Number(process.argv[1])+1)*5);for(const x of q){fs.copyFileSync('out/stills/EpisodeProof-'+x.proof60+'.jpg',process.argv[2]+'/'+x.id+'.jpg')}" "$1" "$O"
-cd "$O"; test "$(find . -name '*.jpg'|wc -l)" = 5; sha256sum *.jpg > SHA256SUMS
+set +e
+LOGS=1 ROBLOX=0 SCALE=.5 PROPS='{"quality":"cinematic","cinematic":{"review":true,"film":true},"collide":true}' node ../../src/cli/stills.mjs --comp EpisodeProof $F | tee "$RUNNER_TEMP/native-qa.log"
+status=${PIPESTATUS[0]}
+set -e
+node --input-type=module -e "import fs from 'fs';const q=JSON.parse(fs.readFileSync('src/episode/stage.json','utf8')).slice(Number(process.argv[1])*5,(Number(process.argv[1])+1)*5);for(const x of q){const n='out/stills/EpisodeProof-'+x.proof60+'.jpg';if(fs.existsSync(n))fs.copyFileSync(n,process.argv[2]+'/'+x.id+'.jpg')}" "$1" "$O"
+cd "$O"; if compgen -G "*.jpg" > /dev/null; then sha256sum *.jpg > SHA256SUMS; fi; test "$status" -eq 0; test "$(find . -name '*.jpg'|wc -l)" = 5

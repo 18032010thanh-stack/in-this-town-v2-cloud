@@ -1,1 +1,1 @@
-Owner-approved no-face author native R15. Correct patch EOF and windows inside yard. Render all 20 still proofs only, no motion or music.
+Retry only A parts 1,2,3: native R15 joint aliases, school-bus cabin, actual visible lake and clear exit lane, pose/camera/framing/slippers. No face, audio, or video.
