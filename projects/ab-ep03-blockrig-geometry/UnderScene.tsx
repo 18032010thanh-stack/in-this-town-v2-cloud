@@ -3,7 +3,7 @@ import {AbsoluteFill,Composition} from "remotion";
 import {ThreeCanvas} from "@remotion/three";
 import {useThree} from "@react-three/fiber";
 import * as THREE from "three";
-import {V,applyCamera,groundRig,FEET,fabricFinish,faceDecalFit,contactShadows,subjectLights} from "blockrig/video";
+import {V,applyCamera,groundRig,FEET,fabricFinish,faceDecalFit,contactShadows,subjectLights,reachHand,createProbe,reviewFaces} from "blockrig/video";
 import {buildCast} from "./cast/characters";
 import {bedroom} from "./world/Estate";
 import {pieces,finish} from "./world/ShowPieces";
@@ -15,7 +15,7 @@ const Z=4.7;
 function ellipse(root:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,mat:THREE.Material){
  const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),mat);m.scale.set(a,b,c);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;
 }
-export function UnderScene({lib,action='under',u=0}:{lib:AssetLibrary,action?:string,u?:number}){
+export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:AssetLibrary,action?:string,u?:number,R?:any,frame?:number,shotId?:string}){
  const {camera,scene}=useThree() as any;
  const fx=usePost({...POST_DEFAULTS,grade:.32,vignette:.18},true);
  const all=useMemo(()=>{
@@ -57,14 +57,16 @@ export function UnderScene({lib,action='under',u=0}:{lib:AssetLibrary,action?:st
    // One warm domestic practical against cooler hall spill. Keep the close clue clear.
    const key=new THREE.DirectionalLight("#ffdda8",2.0);key.position.set(-4,6,Z+2);key.castShadow=true;key.shadow.mapSize.set(1024,1024);g.add(key);
    p.point(-2.6,1.95,Z+1.1,"#ffe0ab",10,7);p.point(.5,4,Z-4.0,"#86cfff",77,15);g.add(new THREE.HemisphereLight("#c8deee","#b18c7a",1.06));
-   g.userData.actors={ro,ong,guest,shoe,ongHome:ong.rig.object.position.clone(),guestHome:r.object.position.clone(),drape};return g;
+   g.userData.actors={ro,ong,guest,shoe,roHome:ro.rig.object.position.clone(),ongHome:ong.rig.object.position.clone(),guestHome:r.object.position.clone(),drape};for(const a of [ro,ong,guest])a.rig.object.userData.noCollide=true;return g;
  },[lib]);
- const {ro,ong,guest,shoe,ongHome,guestHome,drape}=all.userData.actors;const k=u*u*(3-2*u); ong.rig.object.position.copy(ongHome);guest.rig.object.position.copy(guestHome);shoe.position.set(.15,0,Z-.40);shoe.children[4].visible=true;
- if(action==='reach'){guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[1.2*k,0,.15],RightLowerArm:[.25*k,0,0],Waist:[.9*k,0,0]});drape.rotation.x=.04*k;}
+ const {ro,ong,guest,shoe,roHome,ongHome,guestHome,drape}=all.userData.actors;const contacts:any[]=[];ro.rig.object.position.copy(roHome);ro.rig.object.visible=false;const k=u*u*(3-2*u); ong.rig.object.position.copy(ongHome);guest.rig.object.position.copy(guestHome);shoe.position.set(.15,0,Z-.40);shoe.children[4].visible=true;
+ if(action==='reach'){guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[1.2*k,0,.15],RightLowerArm:[.25*k,0,0],Waist:[1.38*k,0,0]});groundRig(guest.rig,0,FEET);const e=reachHand(guest.rig,'Right',V(.26,.62,Z-.43),{followForearm:true});contacts.push({what:'visitor reaches slipper',error:e});drape.rotation.x=.04*k;}
  if(action==='pull'||action==='exit'){ong.rig.object.position.z+=1.9*(action==='exit'?1:k);shoe.children[4].visible=k<.4&&action==='pull';}
- if(action==='exit'){guest.rig.object.position.z-=3.7*k;shoe.position.z-=3.7*k;shoe.position.y+=.9*k;}
- applyCamera(camera,{pos:V(-.52,.73,Z+2.45),target:V(.04,.80,Z-.7),fov:62,near:.11,shake:0},1);
+ if(action==='pull'){ro.rig.object.visible=true;ro.rig.object.position.x-=.85;ro.rig.object.position.z+=.55;const e=reachHand(ro.rig,'Right',ong.rig.jointPosition('RightFoot',V(0,0,0)),{followForearm:true});contacts.push({what:'hero reaches elder ankle',error:e});} if(action==='exit'){guest.rig.object.position.z-=3.7*k;const grip=guest.rig.jointPosition('RightHand',V(0,0,0));shoe.position.copy(grip).add(V(0,-.40,0));shoe.children[4].visible=false;}
+ const pos=action==='pull'?V(-1.18,1.20,Z+3):action==='exit'?V(-4.8,2.3,Z-1.1):V(-.52,.73,Z+2.45);const target=action==='pull'?V(.40,.75,Z-.2):action==='exit'?V(-.32,3,Z-2.28-3.7*k):V(.04,.80,Z-.7);
+ applyCamera(camera,{pos,target,fov:action==='under'?62:60,near:.11,shake:0},1);
  camera.updateMatrixWorld(true);fx?.set({dof:.24,splitTone:.31,grade:.32});fx?.focus(V(.1,.45,Z-.4),camera,[V(.15,.42,Z-.40),V(-.43,.75,Z-2.18)]);
+ all.updateMatrixWorld(true);if(R){const probe=createProbe(R,all);const actors=[ro,ong,guest].filter(a=>a.rig.object.visible);const issues=probe.check(camera,actors.map(a=>({name:a.name,rig:a.rig})),{captions:[.70,.80]});console.log('EP03_NATIVE_QA '+JSON.stringify({shot:shotId,frame,colliders:probe.colliders,issues,faces:action==='under'?[]:reviewFaces(camera,actors.map(a=>({name:a.name,head:a.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.62,0))}))),contacts}));probe.free();}
  return <primitive object={all}/>;
 }
 const Proof=()=>{const lib=useAssetLibrary(AS);return <AbsoluteFill style={{background:"#1b222c"}}>{lib&&<ThreeCanvas width={540} height={960} shadows dpr={1} gl={{antialias:false,outputColorSpace:THREE.SRGBColorSpace,preserveDrawingBuffer:true}}><UnderScene lib={lib}/></ThreeCanvas>}</AbsoluteFill>};

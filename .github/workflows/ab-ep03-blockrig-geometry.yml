@@ -1,4 +1,4 @@
-name: EP03 native BlockRig geometry stills
+name: EP03 native BlockRig all-shot no-face still QA
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -11,7 +11,19 @@ concurrency:
   group: ep03-geometry-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  blockrig-geometry:
+  blockrig-no-face:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            frames: '172,589,1022,1377,1629,1849'
+          - part: 2
+            frames: '2042,2202,2507,2912,3299,3579'
+          - part: 3
+            frames: '3787,4092,4397,4764,5127,5399'
+          - part: 4
+            frames: '5732,6147,6527,6847'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -35,18 +47,15 @@ jobs:
           cd examples/ep03-geometry
           npm ci --no-audit --no-fund
           cp "$p/EP03Film.tsx" "$p/UnderScene.tsx" "$p/full-entry.tsx" "$p/ep03-clock.json" src/
-          cp "$p/characters.ts" src/cast/
+          cp "$p/render-stills.mjs" .
           npm run assets
           mkdir -p "$GITHUB_WORKSPACE/ep03-geometry"
-          for f in 1628 4761; do
-            node_modules/.bin/remotion still src/full-entry.tsx Episode03GeometryStills "$GITHUB_WORKSPACE/ep03-geometry/$f.png" --frame=$f --concurrency=1 --gl=swangle --timeout=120000 --log=verbose | tee "$RUNNER_TEMP/ep03-$f.log"
-            grep 'EP03_NATIVE_QA ' "$RUNNER_TEMP/ep03-$f.log" > "$GITHUB_WORKSPACE/ep03-geometry/$f.qa.txt" || true
-          done
+          node render-stills.mjs "$GITHUB_WORKSPACE/ep03-geometry" "${{ matrix.frames }}"
           cd "$GITHUB_WORKSPACE/ep03-geometry"
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-native-geometry-stills
+          name: ep03-blockrig-no-face-all-shot-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7
