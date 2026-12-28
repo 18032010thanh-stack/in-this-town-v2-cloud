@@ -1,0 +1,222 @@
+"""EP02 native SoovWrld picture. Copy original licensed set and modules. Only listed stills until gate."""
+import os,sys,time,math,json,hashlib
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()))
+import bpy,numpy as np
+from mathutils import Vector as V,Euler,Quaternion
+from math import sin,cos,tau,pi
+import film as F
+assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2'
+CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
+mode=os.getenv('EP02_MODE','stills')
+if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=set(q['proof24'] for q in CUTS)
+else:raise RuntimeError("Motion gate closed until complete still/near QA")
+S=F.S;CAM=S.camera;R=F.SR;D=F.DR;P=bpy.data.objects['Pip_Rig'];G=bpy.data.objects['Grandma_Rig']
+# Preserve the native meshes, hair, painted face sheets, glove and cape, and rig.
+for r in (R,D,P,G):
+ r.animation_data_clear();r.location=(0,0,0);r.rotation_euler=(0,0,0)
+ for o in r.children_recursive:o.hide_render=True
+CAM.animation_data_clear();CAM.data.animation_data_clear()
+base_sc={r.name:r.scale.copy() for r in (R,D,P,G)}
+ROLES={R:'Soovierr',D:'Dad',P:'Pip',G:'Grandma'}
+def see(o,on):
+ o.hide_render=not on
+ for c in o.children_recursive:c.hide_render=not on
+def group(n,loc=(0,0,0)):o=bpy.data.objects.new(n,None);S.collection.objects.link(o);o.location=loc;return o
+def mat(n,h,r=.58,metal=.0):
+ m,q=F.fx.mat(n);b=q('ShaderNodeBsdfPrincipled',{'Base Color':F.lin(h),'Roughness':r,'Metallic':metal});q('ShaderNodeOutputMaterial',{'Surface':b.outputs[0]});return m
+def B(name,loc,dim,m,parent=None,bevel=.055,ry=0):
+ bpy.ops.mesh.primitive_cube_add(size=1);o=bpy.context.object;o.name=name;o.dimensions=dim;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.location=loc;o.rotation_euler.y=ry
+ if parent:o.parent=parent
+ o.data.materials.append(m)
+ if bevel:q=o.modifiers.new('Worn rounded edge','BEVEL');q.width=bevel;q.segments=2;o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+ return o
+def sphere(name,p,rad,m,parent=None,steps=24):
+ bpy.ops.mesh.primitive_uv_sphere_add(segments=steps,ring_count=16,radius=rad);o=bpy.context.object;o.name=name;o.location=p
+ if parent:o.parent=parent
+ o.data.materials.append(m)
+ for f in o.data.polygons:f.use_smooth=True
+ return o
+def cyl(n,p,r,h,m,a=(0,0,0),parent=None):
+ bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=r,depth=h);o=bpy.context.object;o.name=n;o.location=p;o.rotation_euler=a
+ if parent:o.parent=parent
+ o.data.materials.append(m);return o
+def txt(n,s,p,size,m,parent=None):
+ cu=bpy.data.curves.new(n,'FONT');cu.body=s;cu.align_x='CENTER';cu.align_y='CENTER';cu.size=size;cu.extrude=.006
+ fp='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+ if os.path.exists(fp):cu.font=bpy.data.fonts.load(fp,check_existing=True)
+ o=bpy.data.objects.new(n,cu);S.collection.objects.link(o);o.location=p;o.rotation_euler=(pi/2,0,0);o.data.materials.append(m)
+ if parent:o.parent=parent
+ return o
+# Story site appended to the original nighttime quay. Keep lighthouse, lanterns, port and FFT water, even in wide views.
+woods=[mat('Yard timber '+str(i),c) for i,c in enumerate(['9c6c52','875e49','795644','98694a'])]
+tan=mat('Yard amber rails','bb8563');iron=mat('Gate hardware','333a49',.32,.28);lock=mat('Gate brass','d4a253',.33,.32);slate=mat('Road damp stone','485258',.77);cream=mat('Sign ivory','efe4ca');orange=mat('School bus golden paint','f9ae28',.39,.06);dark=mat('Bus tire','1d2831',.79);glass=mat('Cabinet window','507c97',.27,.17);blues=mat('Beach ball blue','4db6b5',.40);rust=mat('Basketball orange','cd7a29',.76)
+# Yard identical mark/camera to first proof, now split into a real gate pivot and permanent fence.
+fence=group('Gau yard fence');gate=group('Gate hinged pivot',(4.63,1.70,.13))
+for j in range(27):
+ x=-11+j*.62
+ if 1.2<x<=4.7:continue
+ z=3.32+.06*sin(j*2.2);B('Neighbor plank',(x,1.70,z/2+.13),(.55,.19,z),woods[j%4],fence)
+for a,b in [(-11.2,1.15),(4.7,5.4)]:
+ for z in (.75,2.54):B('Fence rail',((a+b)/2,1.91,z),(b-a,.20,.17),woods[3],fence)
+for x in (-8.92,-5.20,-1.48,1.0,4.73):B('Capped post',(x,1.72,1.94),(.34,.31,3.67),woods[1],fence)
+for j in range(6):
+ x=-3.1+j*.54;B('Gate upright',(x,0,1.67),(.49,.19,3.31),woods[j%4],gate)
+for z in (.70,2.63):B('Gate horizontal brace',(-1.56,-.14,z),(3.1,.15,.18),tan,gate)
+B('Gate diagonal',(-1.52,-.173,1.68),(.16,.15,3.64),tan,gate,.04,-1.04)
+for z in (.78,2.58):B('Gate hinge',(-.16,-.22,z),(.58,.13,.16),iron,gate)
+B('Gate latch',(-3.13,-.25,1.58),(.82,.19,.16),iron,gate);B('Padlock',(-3.03,-.26,1.35),(.32,.16,.33),lock,gate)
+bm=mat('Stitched football','eee5cb',.55);tex=bm.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(Path('ball-panels.png').resolve()));b=next(x for x in bm.node_tree.nodes if x.type=='BSDF_PRINCIPLED');bm.node_tree.links.new(tex.outputs['Color'],b.inputs['Base Color'])
+ball=sphere('Last football',(.96,-2.88,.83),.72,bm,steps=48)
+# One common ball collection, never thousands of individual duplicated material nodes.
+pile=group('Retained balls');rng=np.random.default_rng(2261);sample=[]
+base=[ball.data,sphere('Basketball source',(0,0,80),.66,rust).data,sphere('Beach ball source',(0,0,80),.70,blues).data]
+for i in range(176):
+ obj=bpy.data.objects.new('Ball stored %03d'%i,base[1 if i%5==0 else 2 if i%7==0 else 0]);S.collection.objects.link(obj);obj.parent=pile
+ x=-7.6+float(rng.random())*12.3;y=2.8+float(rng.random())*7.2;z=.78+1.22*(i//60);scale=.70+float(rng.random())*.44;obj.scale=(scale,)*3;sample.append((obj,V((x,y,z)),float(rng.random())*tau))
+# Quayside road: road rises toward the village and ends at the actual water.
+road=group('Street descending to water')
+def roadZ(y):return .18+max(0,min(5.5,(y+3.6)*.145))
+deck=mat('Road cedar edge','815f48',.64)
+for j in range(24):
+ y=-3.6+j*1.47;z=roadZ(y)
+ o=B('Road segment',(8.5,y,z-.135),(9.2,1.51,.27),slate,road,.018);o.rotation_euler.x=.144
+ for x in (3.77,13.23):B('Curb timber',(x,y,z+.03),(.27,1.49,.12),deck,road,.018)
+ if j%2==0:B('Centre stripe',(8.50,y,z+.013),(.10,1.00,.018),cream,road,.006)
+B('Wood lake edge',(8.50,-4.34,.18),(9.50,.32,.32),deck,road)
+# Native toy surfacing applied to a new story-specific prop; no compatible bus in original set.
+bus=group('Yellow school bus')
+B('Bus floor',(0,0,1.05),(3.36,9.72,.6),dark,bus);B('Long rounded body',(0,0,2.51),(3.55,9.9,2.83),orange,bus,.20);B('Roof',(0,0,4.04),(3.55,10,.47),orange,bus,.14)
+for x in (-1.795,1.795):
+ for j in range(5):B('Bus window',(x,-3.78+j*1.79,3.18),(.10,1.51,1.13),glass,bus,.063)
+ B('Side stripe',(x,0,2.17),(.10,9.65,.18),dark,bus,.035);B('Passenger door',(x,-3.73,2.0),(.08,1.35,2.54),iron,bus,.04)
+ for y in (-3.24,3.18):
+  cyl('Black tire',(x,y,.73),.72,.43,dark,(0,pi/2,0),bus);cyl('Hub',(x*1.11,y,.73),.31,.16,iron,(0,pi/2,0),bus)
+B('Front windscreen',(0,-5.0,3.04),(2.84,.12,1.09),glass,bus,.06);B('Rear windscreen',(0,5.0,3.04),(2.73,.11,1.08),glass,bus,.06)
+B('Sign top',(0,-5.03,3.79),(2.64,.13,.53),dark,bus,.035);txt('School bus sign','XE BUÝT',(0,-5.12,3.73),.37,cream,bus)
+for x in (-1.12,1.12):B('Bus lamp',(x,-5.07,1.74),(.42,.12,.29),cream,bus,.04)
+# Window inserted into author harbor street without replacing the native buildings.
+window=group('Broken window for opening',(-4.6,4.0,.12));B('Frame',(0,0,3.1),(4.15,.30,3.33),woods[1],window);B('Blue glass',(0,-.19,3.1),(3.72,.10,2.91),glass,window)
+for i in range(10):
+ a=.68*i;z=3.1+.74*sin(a);x=.74*cos(a);o=B('Window crack',(x,-.255,z),(.025,.022,.91+.26*(i%3)),iron,window,.004);o.rotation_euler.y=(pi/2-a)
+count=group('Counter',(-3.6,.77,.36));B('Count board',(0,0,2.95),(3.4,.22,2.55),iron,count);txt('Lost ball total','11.000+',(0,-.125,3.50),.62,cream,count);txt('Rô count','312',(0,-.125,2.56),.70,cream,count)
+shop=group('Toy stall',(-5.7,-.32,.13));B('Stall case',(0,0,1.15),(4.7,1.53,2.3),woods[2],shop,.085);B('Stall sign',(0,-.82,3.1),(4.68,.24,.73),iron,shop);txt('Toy shop label','ĐỒ CHƠI',(0,-.96,3.09),.48,cream,shop)
+for j in range(8):sphere('Toy football',(-1.8+j%4*1.1,-.15+(j//4)*.61,2.75),.43,bm,shop,20)
+cup=group('Paper coffee cup');cyl('Cup',(0,0,0),.26,.58,cream,parent=cup);cyl('Cup lid',(0,0,.30),.28,.08,iron,parent=cup)
+slippers=group('Plush slippers');pink=mat('Slipper velvet','ba98a4',.96)
+for x in (-.58,.58):B('Soft slipper',(x,-.27,.10),(.91,1.20,.33),pink,slippers,.13)
+props=[pile,bus,window,count,shop,cup,slippers]
+active=[];cameratarget=V((0,0,2))
+def smooth(x):x=max(0,min(1,x));return x*x*(3-2*x)
+def E(x,a,b):return smooth((x-a)/(b-a))
+def pose(r,pos,yaw,T,face,body=None,scale=1):
+ r.scale=base_sc[r.name]*scale;see(r,True);active.append(r)
+ a=body or F.biped(yaw=yaw,lean=3+1.3*sin(tau*.42*T),l=(-12,14,0),r=(-13,15,0),le=-18,re=-19,lk=9,rk=10,spread=7)
+ if r==R:a=F.cape(a,T,.42)
+ # Native shared rig bind rotation and hip mark. Key all joints at requested frame, and pose via original helper.
+ sc=r.scale[0];z=(V(pos)+V((0,0,sc*2.038)))/sc
+ for bone,v in a.items():
+  if bone in r.pose.bones:insert_bone_keyframe(r,bone,S.frame_current,v,z if bone=='Hips' else None)
+ # original expression atlas; some secondary rigs have fewer cells.
+ if r in (R,D):F.face(ROLES[r],face)
+ else:
+  try:F.face(ROLES[r],min(2,face))
+  except:pass
+ for k,on in [('27',True),('• X',False)]:
+  if r==R:
+   for o in F.GL[k]:o.scale=(1.,)*3 if on else (.0001,)*3
+def walk(r,pos,yaw,d,T,face,scale=1):
+ w=sin(tau*d*.55);a=F.biped(yaw=yaw,lean=9,step=23*w,l=(-12-16*w,13,0),r=(-12+16*w,13,0),le=-18,re=-18,lk=10+14*max(w,0),rk=10+14*max(-w,0));pose(r,pos,yaw,T,face,a,scale)
+def stage(f):
+ T=(f-1)/24;q=next((a for a in CUTS if a['start']<=T<a['end']),CUTS[-1]);p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
+ for r in (R,D,P,G):see(r,False)
+ for o in props:see(o,False)
+ gate.rotation_euler.z=0;see(gate,True);see(fence,True);see(ball,True);ball.location=(.96,-2.88,.83);ball.rotation_euler=(.09,.13,.36)
+ def hero(pos=(-.55,-1.60,.14),yaw=18,fc=2,A=None):pose(R,pos,yaw,T,fc,A)
+ def owner(pos=(-3.0,.25,.14),yaw=-10,fc=0):
+  pose(G,pos,yaw,T,fc,F.biped(yaw=yaw,lean=3,l=(-13,14,0),r=(-16,14,0),le=-31,re=-36,lk=8,rk=8),.78)
+ def pileAt(flow=0):
+  see(pile,True)
+  for i,(o,v,phase) in enumerate(sample):
+   o.location=v.lerp(V((3.0+(i%18)*.48,-2.9+(i//18)*.64,.62+(i%5)*.24)),flow);o.location.z+=.27*abs(sin(flow*7.1+phase))*sin(pi*flow);o.rotation_euler=(phase+flow*3,flow*7,phase*.5)
+ def busAt(y,lift=0):
+  see(bus,True);bus.location=(8.5,y,roadZ(y)+lift);bus.rotation_euler=(.145 if y>-3.5 else 0,0,0)
+ def shot(pos,target,lens=42,fstop=3.0,roll=-1.5):return V(pos),V(target),lens,fstop,roll
+ v=shot((3.55,-15.05,3.74),(.70,-1.45,2.90),37,3.1)
+ if key in ('01a','01b'):
+  see(window,True);ball.location=(-4.55,2.7-1.7*(1-p),3.1 if key=='01a' else max(.82,3.1-3.3*p));v=shot((-.8,-7.8,3.85),(-4.65,3.70,3.0),42,3.2)
+ elif key=='01c':
+  hero((-.48,-1.97,.14),10,14,F.biped(yaw=10,lean=-5,pitch=9,l=(-13,9,0),r=(-10,8,0),lk=9,rk=8))
+  ball.location=(-1.8,1.5+1.95*E(p,.2,.7),.84);v=shot((2.7,-12.6,3.9),(-.3,.7,2.9),39)
+ elif key=='02a':
+  pileAt();see(shop,True);ball.hide_render=True
+  for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))
+  v=shot((3.8,-11.8,8.7),(-3.0,4.7,2.5),35,4.8)
+ elif key=='02b':
+  see(count,True);pileAt();hero((.3,-1.65,.14),14,14,F.biped(yaw=14,lean=8,pitch=19,l=(-12,14,0),r=(-9,12,0)));ball.hide_render=True;v=shot((1.9,-13.5,3.7),(-1.6,.0,3.0),39,3.4)
+ elif key in ('03a','06b'):
+  k=E(p,.25,.70);s=sin(pi*k)
+  A=F.biped(yaw=18,lean=-8-6*s,twist=12*s,pitch=-12,turn=-13,l=(-18+24*s,15,0),r=(-16-18*s,17,0),le=-16,re=-16,lk=10,rk=12,step=18+22*s,spread=8)
+  hero((-.55-.42*s,-1.6+.22*E(p,.10,.40),.14),18,14 if key=='03a' else 2,A)
+  rr=E(p,.26,.88);ball.location=V((.96,-2.88,.83)).lerp(V((2.92,5.95,.87)),rr)+V((0,0,8.1*4*rr*(1-rr)));ball.rotation_euler.y=rr*6.5
+  v=shot((5.1,-16.2,5.0),(1.00,.45,4.65),35,3.8)
+ elif key=='03b':
+  hero((-1.7,-1.3,.14),-15,14,F.biped(yaw=-15,lean=6,pitch=22))
+  pose(P,(2.1,-1.05,.14),-28,T,1,F.biped(yaw=-28,l=(-49,17,0),r=(-49,17,0),le=-55,re=-46))
+  bpy.context.view_layer.update();ball.location=F.bone(P,'L_Wrist',(0,-.35,-.35))+V((.2,-.11,.15));v=shot((4.4,-14.7,3.8),(.4,-1.3,2.7),39)
+ elif key=='04a':
+  busAt(24);ball.hide_render=True;v=shot((19.8,-22.2,28.4),(7.2,9.0,4.0),31,7.3,-.5)
+ elif key=='04b':
+  busAt(24);see(ball,False);v=shot((18.3,8.1,11.9),(8.5,24,roadZ(24)+2.5),43,4.8)
+ elif key=='05a':
+  y=24-5*E(p,.22,.9);busAt(y);walk(D,(11.1,21.2-p*1.6,roadZ(21.2-p*1.6)),4,2*p,T,8)
+  bpy.context.view_layer.update();see(cup,True);cup.location=F.bone(D,'R_Wrist',(0,-.26,-.29))+V((0,0,.25));ball.hide_render=True;v=shot((18.8,8.8,11.5),(9.8,21.6,roadZ(21.6)+2.8),42,4.1)
+ elif key=='05b':
+  y=19-7*E(p,0,1);busAt(y);walk(D,(11.6,y+4,roadZ(y+4)),0,7*p,T,8);ball.hide_render=True;v=shot((17.5,y-12,roadZ(y)+8.6),(9.6,y,roadZ(y)+2.2),42,4.3)
+ elif key=='05c':
+  busAt(12-6*E(p,0,1));hero(A=F.biped(yaw=18,lean=5,pitch=18,l=(-42,13,0),r=(-47,14,0),le=-60,re=-61),fc=10);bpy.context.view_layer.update();ball.location=(F.bone(R,'R_Wrist',(0,-.32,-.40))+F.bone(R,'L_Wrist',(0,-.32,-.40)))*.5;v=shot((3.55,-13.0,3.8),(.75,-1.1,3.0),39)
+ elif key=='06a':
+  hero(A=F.biped(yaw=18,lean=5,twist=8,pitch=6,turn=-13,tilt=2,l=(-17,13,0),r=(-13,16,-6),le=-16,re=-24,lk=9,rk=18,step=11,spread=7));v=shot((3.55,-15.05,3.74),(.70,-1.45,2.90),37,3.1)
+ elif key=='07a':
+  hero((-.55,-1.6,.14),18,10);ball.hide_render=True;pileAt();gate.rotation_euler.z=-1.33*E(p,.18,.94);v=shot((5.2,-15.2,5.1),(1.2,.4,2.9),40,4)
+ elif key=='07b':
+  ball.hide_render=True;gate.rotation_euler.z=-1.33;pileAt(E(p,.10,.94));busAt(6-3*E(p,0,1));v=shot((20.1,-18.8,12.8),(6.6,3.1,2.8),33,5.0)
+ elif key=='07c':
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(3-E(p,0,.46)*2.25,.31*sin(pi*E(p,0,.53)));v=shot((17.3,-18.2,9.1),(8.2,1.6,2.2),39,5)
+ elif key=='07d':
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(.75);walk(P,(12.2+1.2*E(p,.10,.9),-.3,roadZ(-.3)),24,2*p,T,1);walk(D,(12,3.2,roadZ(3.2)),65,1.4*p,T,0,.82);v=shot((22.6,-11.83,8.4),(11.02,1.7,2.5),42,4.5)
+ elif key=='08a':
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;owner((2.2+1.2*p,-1.05,.14),14);see(slippers,True);slippers.location=(2.2+1.2*p,-1.05,.14);v=shot((6.0,-6.9,1.25),(2.9,-.99,.63),50,3.4)
+ elif key=='08b':
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;owner((2.4,-1.0,.14),-8);hero((-.80,-1.7,.14),23,0 if p>.50 else 14);see(slippers,True);slippers.location=(2.4,-1.0,.14);v=shot((5.4,-14.85,4.1),(.80,-1.55,2.5),40,3.7)
+ return q,v
+# Use the original native FFT ocean, painted expressions, haze, scene compositor, Cycles settings.
+F.setup();S.render.compositor_device='CPU';S.render.compositor_denoise_device='CPU';S.render.threads_mode='FIXED';S.render.threads=2;S.cycles.adaptive_min_samples=8;S.render.fps=24;S.frame_start=1;S.frame_end=2880
+for ob in (F.WAVE,F.CL,F.CR,F.BW,F.DROP,F.SPARK,F.COLD,F.MIST,F.SMOKE,F.CORE,F.EYE,*F.RING,*[v[0] for v in F.FL.values()]):see(ob,False)
+F.SEA.hide_render=False;F.BED.hide_render=True
+for o in F.CROWD:o.hide_render=True
+for o in F.FERRY:see(o,False)
+for l in (F.P1,F.P2,F.P3):l.data.energy=0
+F.SKY['moon'].inputs[0].default_value,F.SKY['moon'].inputs[1].default_value,F.SKY['moon'].inputs[2].default_value=V((.30,-1,.62)).normalized()
+F.SKY['sky'].default_value=.55;F.SKY['flash'].default_value=0
+S.view_settings.exposure=.44;F.CMP['fog'].default_value=(.03,.05,.085,1);F.CMP['amt'].default_value=.32;S.world.mist_settings.start=16;S.world.mist_settings.depth=120
+F.CMP['glare'].inputs['Strength'].default_value=.32;F.CMP['lens'].inputs['Dispersion'].default_value=.006;F.CMP['lens'].inputs['Distortion'].default_value=-.012
+F.KEY.data.color=(.55,.75,1.);F.fx.aim(F.KEY,(20,-60,45),(0,0,0));F.KEY.data.energy=1.1;F.light(F.BEACON,(0,12.5,15.6),2600)
+F.GLOW.default_value=.55
+def update(f):
+ S.frame_set(f);q,v=stage(f);p,t,lens,fs,roll=v
+ CAM.rotation_mode='QUATERNION';CAM.location=p;CAM.rotation_quaternion=(t-p).to_track_quat('-Z','Y')@Euler((0,0,math.radians(roll))).to_quaternion();CAM.data.lens=lens;CAM.data.dof.aperture_fstop=fs;CAM.data.dof.focus_distance=(t-p).length
+ F.W.tick((f-1)/24);F.water(F.SEA,F.W.sea(0,-10,rough=.82))
+ for node,k in F.fx.CLOCK:node.default_value=(f-1)/24*k
+ F.light(F.RIM,p+V((-5,4,7)),700,'7fd6ff',t);F.light(F.FILL,p+V((-3,3.5,3.7)),280,'8fb4ff',t);F.light(F.WARM,t+V((2.2,-4.1,3.7)),580,'ffba83',t)
+ bpy.context.view_layer.update()
+ return q
+out=Path(F.OUT);out.mkdir(parents=True,exist_ok=True)
+# Native still batch only. Lens/project checks produce receipt for each requested frame.
+for f in F.FR:
+ st=time.time();q=update(f);path=out/f"{q['id']}.jpg"
+ from bpy_extras.object_utils import world_to_camera_view
+ visible={o.name:list(round(x,4) for x in world_to_camera_view(S,CAM,o.matrix_world.translation)) for o in [ball,bus,gate] if not o.hide_render}
+ print('QA_STILL',q['id'],f,json.dumps(visible),'rigs',','.join(r.name for r in active),flush=True)
+ S.render.filepath=str(path.resolve());bpy.ops.render.render(write_still=True)
+ print('SAVED',q['id'],f,hashlib.sha256(path.read_bytes()).hexdigest(),round(time.time()-st,1),flush=True)

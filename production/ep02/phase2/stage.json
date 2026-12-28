@@ -1,0 +1,362 @@
+[
+  {
+    "id": "01a",
+    "chapter": "s01",
+    "beat": "glass",
+    "start": 0,
+    "end": 3.5,
+    "duration": 3.5,
+    "frames24": [
+      1,
+      84
+    ],
+    "frames60": [
+      0,
+      209
+    ],
+    "proof24": 35,
+    "proof60": 86
+  },
+  {
+    "id": "01b",
+    "chapter": "s01",
+    "beat": "glass",
+    "start": 3.5,
+    "end": 6.0,
+    "duration": 2.5,
+    "frames24": [
+      85,
+      144
+    ],
+    "frames60": [
+      210,
+      359
+    ],
+    "proof24": 131,
+    "proof60": 324
+  },
+  {
+    "id": "01c",
+    "chapter": "s01",
+    "beat": "take",
+    "start": 6.0,
+    "end": 15,
+    "duration": 9.0,
+    "frames24": [
+      145,
+      360
+    ],
+    "frames60": [
+      360,
+      899
+    ],
+    "proof24": 279,
+    "proof60": 695
+  },
+  {
+    "id": "02a",
+    "chapter": "s02",
+    "beat": "store",
+    "start": 15,
+    "end": 21.0,
+    "duration": 6.0,
+    "frames24": [
+      361,
+      504
+    ],
+    "frames60": [
+      900,
+      1259
+    ],
+    "proof24": 453,
+    "proof60": 1130
+  },
+  {
+    "id": "02b",
+    "chapter": "s02",
+    "beat": "tally",
+    "start": 21.0,
+    "end": 29,
+    "duration": 8.0,
+    "frames24": [
+      505,
+      696
+    ],
+    "frames60": [
+      1260,
+      1739
+    ],
+    "proof24": 607,
+    "proof60": 1514
+  },
+  {
+    "id": "03a",
+    "chapter": "s03",
+    "beat": "kick",
+    "start": 29,
+    "end": 34.0,
+    "duration": 5.0,
+    "frames24": [
+      697,
+      816
+    ],
+    "frames60": [
+      1740,
+      2039
+    ],
+    "proof24": 759,
+    "proof60": 1896
+  },
+  {
+    "id": "03b",
+    "chapter": "s03",
+    "beat": "tease",
+    "start": 34.0,
+    "end": 42,
+    "duration": 8.0,
+    "frames24": [
+      817,
+      1008
+    ],
+    "frames60": [
+      2040,
+      2519
+    ],
+    "proof24": 909,
+    "proof60": 2270
+  },
+  {
+    "id": "04a",
+    "chapter": "s04",
+    "beat": "map",
+    "start": 42,
+    "end": 46.0,
+    "duration": 4.0,
+    "frames24": [
+      1009,
+      1104
+    ],
+    "frames60": [
+      2520,
+      2759
+    ],
+    "proof24": 1065,
+    "proof60": 2659
+  },
+  {
+    "id": "04b",
+    "chapter": "s04",
+    "beat": "bus",
+    "start": 46.0,
+    "end": 55,
+    "duration": 9.0,
+    "frames24": [
+      1105,
+      1320
+    ],
+    "frames60": [
+      2760,
+      3299
+    ],
+    "proof24": 1228,
+    "proof60": 3068
+  },
+  {
+    "id": "05a",
+    "chapter": "s05",
+    "beat": "driver",
+    "start": 55,
+    "end": 59.5,
+    "duration": 4.5,
+    "frames24": [
+      1321,
+      1428
+    ],
+    "frames60": [
+      3300,
+      3569
+    ],
+    "proof24": 1363,
+    "proof60": 3405
+  },
+  {
+    "id": "05b",
+    "chapter": "s05",
+    "beat": "rolling",
+    "start": 59.5,
+    "end": 61.0,
+    "duration": 1.5,
+    "frames24": [
+      1429,
+      1464
+    ],
+    "frames60": [
+      3570,
+      3659
+    ],
+    "proof24": 1456,
+    "proof60": 3638
+  },
+  {
+    "id": "05c",
+    "chapter": "s05",
+    "beat": "last",
+    "start": 61.0,
+    "end": 71,
+    "duration": 10.0,
+    "frames24": [
+      1465,
+      1704
+    ],
+    "frames60": [
+      3660,
+      4259
+    ],
+    "proof24": 1614,
+    "proof60": 4032
+  },
+  {
+    "id": "06a",
+    "chapter": "s06",
+    "beat": "ready",
+    "start": 71,
+    "end": 77.0,
+    "duration": 6.0,
+    "frames24": [
+      1705,
+      1848
+    ],
+    "frames60": [
+      4260,
+      4619
+    ],
+    "proof24": 1738,
+    "proof60": 4343
+  },
+  {
+    "id": "06b",
+    "chapter": "s06",
+    "beat": "kicklast",
+    "start": 77.0,
+    "end": 85,
+    "duration": 8.0,
+    "frames24": [
+      1849,
+      2040
+    ],
+    "frames60": [
+      4620,
+      5099
+    ],
+    "proof24": 1966,
+    "proof60": 4913
+  },
+  {
+    "id": "07a",
+    "chapter": "s07",
+    "beat": "gate",
+    "start": 85,
+    "end": 88.0,
+    "duration": 3.0,
+    "frames24": [
+      2041,
+      2112
+    ],
+    "frames60": [
+      5100,
+      5279
+    ],
+    "proof24": 2078,
+    "proof60": 5192
+  },
+  {
+    "id": "07b",
+    "chapter": "s07",
+    "beat": "cascade",
+    "start": 88.0,
+    "end": 94.5,
+    "duration": 6.5,
+    "frames24": [
+      2113,
+      2268
+    ],
+    "frames60": [
+      5280,
+      5669
+    ],
+    "proof24": 2210,
+    "proof60": 5522
+  },
+  {
+    "id": "07c",
+    "chapter": "s07",
+    "beat": "stop",
+    "start": 94.5,
+    "end": 102,
+    "duration": 7.5,
+    "frames24": [
+      2269,
+      2448
+    ],
+    "frames60": [
+      5670,
+      6119
+    ],
+    "proof24": 2408,
+    "proof60": 6016
+  },
+  {
+    "id": "07d",
+    "chapter": "s07",
+    "beat": "exit",
+    "start": 102,
+    "end": 108,
+    "duration": 6,
+    "frames24": [
+      2449,
+      2592
+    ],
+    "frames60": [
+      6120,
+      6479
+    ],
+    "proof24": 2543,
+    "proof60": 6354
+  },
+  {
+    "id": "08a",
+    "chapter": "s08",
+    "beat": "slippers",
+    "start": 108,
+    "end": 112.0,
+    "duration": 4.0,
+    "frames24": [
+      2593,
+      2688
+    ],
+    "frames60": [
+      6480,
+      6719
+    ],
+    "proof24": 2652,
+    "proof60": 6626
+  },
+  {
+    "id": "08b",
+    "chapter": "s08",
+    "beat": "praise",
+    "start": 112.0,
+    "end": 120,
+    "duration": 8.0,
+    "frames24": [
+      2689,
+      2880
+    ],
+    "frames60": [
+      6720,
+      7199
+    ],
+    "proof24": 2845,
+    "proof60": 7109
+  }
+]
