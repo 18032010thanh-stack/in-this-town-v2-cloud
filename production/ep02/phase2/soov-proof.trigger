@@ -1,1 +1,1 @@
-Selective B stills revision: retain accepted 01a; repair other 18 and revalidate 06a because new harbor lane may enter frame. Reserve geometry lane, hand/face framing, grounded bus. Still gate only.
+Seven stills remaining fail: hide owner face, show school geography, improve bus/driver framing, visible ball cushion and 2nd native pupil. Preserve all 13 passing images. Motion gate closed.

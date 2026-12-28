@@ -8,7 +8,7 @@ cp -a upstream/soov/kit "$RUNNER_TEMP/ep02-soov"; cd "$RUNNER_TEMP/ep02-soov"
 cp "$P/stage.json" .
 python "$P/make_ball.py" ball-panels.png
 cp "$P/ep02_production.py" .
-F="$(python -c 'import json,sys; a=json.load(open("stage.json")); k=int(sys.argv[1]); print(",".join(str(x["proof24"]) for x in a[k*5:(k+1)*5] if x["id"]!="01a"))' "$1")"
+F="$(python -c 'import json,sys; a=json.load(open("stage.json")); k=int(sys.argv[1]); print(",".join(str(x["proof24"]) for x in a[k*5:(k+1)*5] if x["id"] in {"01c","04a","04b","05a","05b","07c","07d"}))' "$1")"
 echo "Proof set: $F"
 EP02_MODE=stills "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" -b set.blend --gpu-backend opengl -t 2 --python-exit-code 1 -P ep02_production.py -- "$O" 25 8 list "$F"
-cd "$O"; EXPECT=5; if [[ "$1" = 0 ]]; then EXPECT=4; fi; test "$(find . -name '*.jpg'|wc -l)" = "$EXPECT"; sha256sum *.jpg > SHA256SUMS
+cd "$O"; EXPECT="$(echo "$F" | awk -F, '{print NF}')"; test "$(find . -name '*.jpg'|wc -l)" = "$EXPECT"; sha256sum *.jpg > SHA256SUMS

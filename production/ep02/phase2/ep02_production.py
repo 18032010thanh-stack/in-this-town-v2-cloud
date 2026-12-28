@@ -19,7 +19,20 @@ for r in (R,D,P,G):
  for o in r.children_recursive:o.hide_render=True
 CAM.animation_data_clear();CAM.data.animation_data_clear()
 base_sc={r.name:r.scale.copy() for r in (R,D,P,G)}
-ROLES={R:'Soovierr',D:'Dad',P:'Pip',G:'Grandma'}
+# A second pupil is a lawful duplicate of the native Pip rig, not new geometry.
+def duplicate_pupil(src):
+ dst=src.copy();dst.data=src.data.copy();S.collection.objects.link(dst);dst.name='EP02_Pupil2_Rig';dst.animation_data_clear()
+ copied={src:dst}
+ for o in src.children_recursive:
+  c=o.copy();S.collection.objects.link(c);copied[o]=c;c.name='Pupil2 '+o.name
+ for o,c in copied.items():
+  if o==src:continue
+  c.parent=copied.get(o.parent,o.parent)
+  for mod in c.modifiers:
+   if mod.type=='ARMATURE' and mod.object==src:mod.object=dst
+ return dst
+P2=duplicate_pupil(P);base_sc[P2.name]=P2.scale.copy()
+ROLES={R:'Soovierr',D:'Dad',P:'Pip',P2:'Pip',G:'Grandma'}
 def see(o,on):
  o.hide_render=not on
  for c in o.children_recursive:c.hide_render=not on
@@ -93,9 +106,9 @@ for j in range(0,24,3):
  for x in (4.5,12.5):B('Bridge timber pile',route_pos((x,y,(z-1.2)*.5)),(.40,.40,z+1.22),woods[2],road,.045)
 # A small school stop sign denotes the top of the existing town route; actual bus body is separate.
 stop=group('School stop',route_pos((12.0,23.0,roadZ(23))))
-B('School stop post',(0,0,1.24),(.17,.17,2.48),iron,stop)
-B('School stop sign',(0,0,2.37),(2.18,.20,.65),iron,stop)
-txt('School stop label','TRƯỜNG',(0,-.12,2.37),.34,cream,stop)
+B('School stop post',(0,0,1.84),(.21,.21,3.65),iron,stop)
+B('School stop sign',(0,0,3.43),(4.0,.20,1.05),iron,stop)
+txt('School stop label','TRƯỜNG',(0,-.12,3.43),.62,cream,stop)
 # Native merged wharf/port pieces may protrude through this newly assigned lane. Select only
 # connected compact components that intersect road volume. Preserve all other source vertices.
 def reserve_route():
@@ -170,7 +183,7 @@ def walk(r,pos,yaw,d,T,face,scale=1):
  w=sin(tau*d*.55);a=F.biped(yaw=yaw,lean=9,step=23*w,l=(-12-16*w,13,0),r=(-12+16*w,13,0),le=-18,re=-18,lk=10+14*max(w,0),rk=10+14*max(-w,0));pose(r,pos,yaw,T,face,a,scale)
 def stage(f):
  T=(f-1)/24;q=next((a for a in CUTS if a['start']<=T<a['end']),CUTS[-1]);p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
- for r in (R,D,P,G):see(r,False)
+ for r in (R,D,P,P2,G):see(r,False)
  for o in props:see(o,False)
  gate.rotation_euler.z=0;see(gate,True);see(fence,True);see(ball,True);ball.location=(.96,-2.88,.83);ball.rotation_euler=(.09,.13,.36)
  def hero(pos=(-.55,-1.60,.14),yaw=18,fc=2,A=None):pose(R,pos,yaw,T,fc,A)
@@ -192,8 +205,8 @@ def stage(f):
   v=shot((-4.5,2.04,3.08),(-4.6,5.72,2.25),21 if key=='01b' else 24,4.8,-.5)
  elif key=='01c':
   # Inside yard: owner closes gate while lifting the ball; crop at wrist/waist, no face reveal.
-  pose(G,(2.2,3.75,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
-  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=h+V((.21,-.47,.11));v=shot((6.4,2.62,2.06),(h.x,h.y,h.z-.16),48,3.6,-1)
+  pose(G,(2.2,4.8,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
+  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=h+V((.28,-.25,.11));v=shot((h.x+2.6,h.y-1.7,h.z-.53),(h.x+.14,h.y-.16,h.z-.48),56,4.2,-1)
  elif key=='02a':
   pileAt();see(shop,True);ball.hide_render=True
   for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))
@@ -211,14 +224,14 @@ def stage(f):
   pose(P,(2.1,-1.05,.14),-28,T,1,F.biped(yaw=-28,l=(-49,17,0),r=(-49,17,0),le=-55,re=-46))
   bpy.context.view_layer.update();ball.location=F.bone(P,'L_Wrist',(0,-.35,-.35))+V((.2,-.11,-.65));v=shot((4.4,-18.1,4.0),(.1,-1.3,2.7),35,3.8)
  elif key=='04a':
-  busAt(24);ball.hide_render=True;v=shot((19.8,-22.2,28.4),(7.2,9.0,4.0),31,7.3,-.5)
+  busAt(24);ball.hide_render=True;v=shot((-4.8,-22.0,25.5),(16.5,-5.45,3.0),28,7.5,-.5)
  elif key=='04b':
-  busAt(24);see(ball,False);v=shot((18.3,8.1,11.9),(8.5,24,roadZ(24)+2.5),43,4.8)
+  busAt(24);see(ball,False);v=shot((20.5,6.4,12.3),(8.5,24,roadZ(24)+2.5),36,4.8)
  elif key=='05a':
-  y=24-5*E(p,.22,.9);busAt(y);walk(D,route_pos((11.1,21.2-p*1.6,roadZ(21.2-p*1.6))),route_yaw(4),2*p,T,8)
-  bpy.context.view_layer.update();see(cup,True);cup.location=F.bone(D,'R_Wrist',(0,-.26,-.29))+V((0,0,.25));ball.hide_render=True;v=shot((18.8,8.8,11.5),(9.8,21.6,roadZ(21.6)+2.8),42,4.1)
+  y=24-5*E(p,.22,.9);busAt(y);pose(D,route_pos((12.54,20.8-p*1.6,roadZ(20.8-p*1.6))),route_yaw(16),T,8,F.biped(yaw=route_yaw(16),lean=9,l=(-20,14,0),r=(-45,17,0),le=-23,re=-52,lk=10,rk=10))
+  bpy.context.view_layer.update();see(cup,True);cup.location=F.bone(D,'R_Wrist',(0,-.38,-.39))+V((0,-.27,.14));ball.hide_render=True;v=shot((23.2,5.7,12.5),(10.65,22.0,roadZ(22)+2.9),36,4.1)
  elif key=='05b':
-  y=19-7*E(p,0,1);busAt(y);walk(D,route_pos((11.6,y+4,roadZ(y+4))),route_yaw(0),7*p,T,8);ball.hide_render=True;v=shot((17.5,y-12,roadZ(y)+8.6),(9.6,y,roadZ(y)+2.2),42,4.3)
+  y=19-7*E(p,0,1);busAt(y);walk(D,route_pos((12.1,y+6.1,roadZ(y+6.1))),route_yaw(0),7*p,T,8);ball.hide_render=True;v=shot((22.2,y-14,roadZ(y)+8.9),(10.1,y+1.5,roadZ(y)+2.4),35,4.3)
  elif key=='05c':
   busAt(12-6*E(p,0,1));hero(A=F.biped(yaw=18,lean=5,pitch=18,l=(-42,13,0),r=(-47,14,0),le=-60,re=-61),fc=10);bpy.context.view_layer.update();ball.location=(F.bone(R,'R_Wrist',(0,-.32,-.40))+F.bone(R,'L_Wrist',(0,-.32,-.40)))*.5+V((0,0,-.75));v=shot((2.0,-16.7,4.3),(.1,-1.1,3.0),37,3.8);see(bus,False)
  elif key=='06a':
@@ -228,14 +241,17 @@ def stage(f):
  elif key=='07b':
   ball.hide_render=True;gate.rotation_euler.z=-1.33;pileAt(E(p,.10,.94));busAt(6-3*E(p,0,1));v=shot((20.1,-18.8,12.8),(6.6,3.1,2.8),33,5.0)
  elif key=='07c':
-  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(3-E(p,0,.46)*2.25,.31*sin(pi*E(p,0,.53)));v=shot((17.3,-18.2,9.1),(8.2,1.6,2.2),39,5)
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(3-E(p,0,.46)*2.25,.31*sin(pi*E(p,0,.53)))
+  for i,(o,_,phase) in enumerate(sample[:32]):
+   xx=4.4+(i%8)*.72;yy=-9.95+(i//8)*.83;o.location=(xx,yy,roadZ(xx-8)+.58+(i%3)*.15)
+  v=shot((20.0,-21.6,10.8),(8.2,.25,1.65),40,5)
  elif key=='07d':
-  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(.75);walk(P,route_pos((12.16,.55-1.7*E(p,.10,.9),roadZ(.55-1.7*E(p,.10,.9)))),route_yaw(24),2*p,T,1);walk(D,route_pos((12.2,4.1,roadZ(4.1))),route_yaw(65),1.4*p,T,0,.82);v=shot((22.6,-11.83,8.4),(11.02,1.7,2.5),42,4.5)
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(.75);walk(P,route_pos((12.16,.55-1.7*E(p,.10,.9),roadZ(.55-1.7*E(p,.10,.9)))),route_yaw(24),2*p,T,1);walk(P2,route_pos((12.25,3.30-1.1*E(p,.14,.88),roadZ(3.30-1.1*E(p,.14,.88)))),route_yaw(18),1.6*p,T,1,.87);v=shot((23.2,-15.0,8.8),(10.9,1.1,2.4),38,4.5)
  elif key=='08a':
   gate.rotation_euler.z=-1.33;ball.hide_render=True;owner((2.2+1.2*p,-1.05,.14),14);see(slippers,True);slippers.location=(2.2+1.2*p,-1.05,.14);v=shot((2.1,-7.9,1.44),(2.9,-1.02,.56),48,3.4)
  elif key=='08b':
   gate.rotation_euler.z=-1.33;ball.hide_render=True;owner((2.4,-1.0,.14),-8);hero((-.80,-1.7,.14),23,0 if p>.50 else 14);see(slippers,True);slippers.location=(2.4,-1.0,.14);v=shot((3.1,-18.0,4.3),(.80,-1.55,2.5),37,4.1)
- if key in ('04a','04b','05a','05b','07b','07c','07d'):
+ if key in ('04b','05a','05b','07b','07c','07d'):
   v=(route_pos(v[0]),route_pos(v[1]),v[2],v[3],v[4])
  return q,v
 # Use the original native FFT ocean, painted expressions, haze, scene compositor, Cycles settings.
