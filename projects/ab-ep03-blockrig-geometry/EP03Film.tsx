@@ -60,13 +60,13 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   bx(living,.064,.49,.06,3.6,5.89,-4.54,dark,.014);bx(living,.11,.25,.07,3.6,5.77,-4.49,dark,.018);
   for(let i=0;i<12;i++)ell(living,3.6+Math.sin(i*PI/6)*.54,5.65+Math.cos(i*PI/6)*.54,-4.52,.031,.031,.012,dark);
   const bank=new THREE.Group();world.add(bank);
-  for(const x of [-2.7,0,2.7])mdl(bank,'benchCushion',2.35,x,0,-.8);
+  for(const x of [-2.7,0,2.7])mdl(bank,'benchCushion',1.25,x,0,-.8);
   bx(bank,1.4,4.35,1.25,-4.75,2.18,-1.8,dark,.12);
   bx(bank,1.12,.65,.09,-4.75,3.27,-1.14,lit('#5491b0',.82),.05);
   bx(bank,.7,.12,.08,-4.75,2.40,-1.14,cream,.015);
   const dining=new THREE.Group();world.add(dining);const table=mdl(dining,'tableCross',2.92,0,0,.93);
   table.scale.set(7/table.userData.size.x,1,4.2/table.userData.size.z);
-  for(const x of [-2.1,2.1]){mdl(dining,'chairCushion',2.8,x,0,-2.0,PI);ell(dining,x,2.97,.18,.56,.045,.56,cream);}
+  const chairs=new THREE.Group();dining.add(chairs);for(const x of [-2.1,2.1]){mdl(chairs,'chairCushion',2.8,x,0,-2.0,PI);ell(chairs,x,2.97,.18,.56,.045,.56,cream);}
   const drape=new THREE.Group();dining.add(drape);const cloth=lib.pbr('fabric',{color:'#176465',repeat:[3,1]});
   bx(drape,7.05,.08,4.28,0,2.96,.93,cloth,.06);
   const folds:number[]=[],ix:number[]=[];const nx=50,ny=6;
@@ -81,17 +81,23 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const ro=c.hero,ong=c.pros[1],father=c.pros[0],mother=c.pros[2],visitor=c.pros[3];
   const actors=[ro,ong,father,mother,visitor];for(const a of actors){g.add(a.rig.object);fabricFinish(a.rig,lib.pbr('fabric',{repeat:[2,2]}),{strength:.64});}
   const gray=finish('#54616d',.03,.63);for(const [key,part] of Object.entries(visitor.rig.parts as Record<string,THREE.Mesh>))if(!key.includes('Head'))part.material=gray;
+  for(const a of actors){const marks:any={};for(const side of ['Left','Right']){const mark=new THREE.Object3D();a.rig.attachTo(mark,side+'GripAttachment');marks[side]=mark;}a.rig.object.userData.gripMarks=marks;}
   const shadows=contactShadows(actors.map(a=>a.rig));g.add(shadows.root);
   const key=new THREE.DirectionalLight('#ffd8a0',2.0);key.position.set(-4.2,8,2.9);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.2,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.03;g.add(key);
   p.point(2.5,5.4,-3.4,'#83caff',85,16);p.point(-3.6,4.5,1.8,'#ffd8ae',48,13);
   room.root.traverse((o:any)=>{if(o.isDirectionalLight)o.intensity=.8;if(o.isHemisphereLight)o.intensity=.85;});
-  return {g,world,bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows};
+  return {g,world,bedroomGroup,dog,living,bank,dining,chairs,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows};
  },[lib,faces]);
- const {g,world,bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows}=set;
+ const {g,world,bedroomGroup,dog,living,bank,dining,chairs,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows}=set;
  const u=Math.max(0,Math.min(1,(frame-shot.start60)/Math.max(1,shot.end60-shot.start60-1))),k=ease(u),T=frame/60,b=.025*Math.sin(T*2.64),a=shot.action;
  for(const o of [bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag])o.visible=false;
  for(const p of actors){p.rig.object.visible=false;p.rig.object.rotation.set(0,0,0);p.rig.object.scale.setScalar(1);p.rig.resetPose();}
- const contacts:any[]=[];const touch=(p:Person,side:'Left'|'Right',target:THREE.Vector3,what:string)=>{const e=reachHand(p.rig,side,target,{followForearm:true});contacts.push({what,side,error:+e.toFixed(3)});};
+ const contacts:any[]=[];const getGrip=(p:Person,side:'Left'|'Right')=>p.rig.object.userData.gripMarks[side].getWorldPosition(V(0,0,0));
+ const touch=(p:Person,side:'Left'|'Right',target:THREE.Vector3,what:string,allowShift=0)=>{
+  let e=reachHand(p.rig,side,target,{followForearm:true});
+  for(let i=0;i<2&&allowShift&&e>.08;i++){const offset=target.clone().sub(getGrip(p,side));offset.y=0;if(offset.length()>.03){offset.setLength(Math.min(offset.length(),allowShift/2));p.rig.object.position.add(offset);p.rig.object.updateMatrixWorld(true);const ct=p.rig.object.userData.contact;if(ct){ct.x+=offset.x;ct.z+=offset.z;}e=reachHand(p.rig,side,target,{followForearm:true});}}
+  contacts.push({what,side,error:+e.toFixed(3)});return e;
+ };
  const pose=(p:Person,scale:number|number[],loc:number[],ang:Ang={},rot:number[]=[],face='neutral',support:number|null=0)=>{
    const rig=p.rig;rig.object.visible=true;if(typeof scale==='number')rig.object.scale.setScalar(scale);else rig.object.scale.set(...scale as [number,number,number]);
    rig.object.rotation.set(rot[0]??0,rot[1]??0,rot[2]??0);
@@ -101,66 +107,66 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
    actingBeat(rig,T,{seed:actors.indexOf(p)+1,clock:T,breath:.32,stance:0,arms:false});showExpression(p,face);
    for(const loose of p.loose??[])loose(T,{wind:.15});
  };
- const seat=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[]=[],face='sleepy')=>{pose(p,scale,loc,ang,rot,face,null);groundRig(p.rig,loc[2],ON_SEAT);};
- const lay=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[],support:number,face='sleepy')=>{pose(p,scale,loc,ang,rot,face,null);const rig=p.rig;rig.object.updateMatrixWorld(true);const b=new THREE.Box3();for(const part of Object.values(rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));rig.object.position.y+=support-b.min.y;rig.object.updateMatrixWorld(true);rig.object.userData.contact={ground:support,x:loc[0],z:-loc[1],seated:true};};
- const sleep:Ang={Waist:v(.11+b,0,0),Neck:v(.34+b,0,.10),LeftUpperLeg:v(-1.44,0,0),RightUpperLeg:v(-1.44,0,0),LeftLowerLeg:v(1.55,0,0),RightLowerLeg:v(1.55,0,0),LeftUpperArm:v(.10,0,-.12),RightUpperArm:v(.10,0,.13),LeftLowerArm:v(.30,0,0),RightLowerArm:v(.30,0,0)};
+ const seat=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[]=[],face='sleepy')=>{pose(p,scale,loc,ang,rot,face,null);groundRig(p.rig,loc[2],ON_SEAT);fitSeat(p.rig,{edge:{x:loc[0],z:-loc[1]+.85},normal:{x:0,z:1},clearance:.04,fix:true});};
+ const lay=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[],support:number,face='sleepy',anchor='hips')=>{pose(p,scale,loc,ang,rot,face,null);const rig=p.rig;rig.object.updateMatrixWorld(true);if(anchor==='hips'){const hip=rig.jointPosition('LowerTorso',V(0,0,0));const q=W(loc);rig.object.position.x+=q.x-hip.x;rig.object.position.z+=q.z-hip.z;rig.object.updateMatrixWorld(true);}const b=new THREE.Box3();for(const part of Object.values(rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));rig.object.position.y+=support-b.min.y;rig.object.updateMatrixWorld(true);rig.object.userData.contact={ground:support,x:loc[0],z:-loc[1],seated:true};};
+ const sleep:Ang={UpperTorso:v(-.22+b,0,0),Neck:v(-.52+b,0,.10),LeftUpperLeg:v(1.50,0,-.05),RightUpperLeg:v(1.50,0,.05),LeftLowerLeg:v(-1.50,0,0),RightLowerLeg:v(-1.50,0,0),LeftUpperArm:v(.10,0,-.12),RightUpperArm:v(.10,0,.13),LeftLowerArm:v(.30,0,0),RightLowerArm:v(.30,0,0)};
  if(shot.stage==='bed')bedroomGroup.visible=true;
- if(shot.stage==='living'||shot.stage==='drag')living.visible=true;
- if(shot.stage==='dining'||shot.stage==='dining-open'||shot.stage==='ending'){dining.visible=true;drape.visible=shot.stage!=='dining-open';}
+ if(shot.stage==='living'||shot.stage==='drag')living.visible=true;if(shot.stage==='bank')bank.visible=true;
+ if(shot.stage==='dining'||shot.stage==='dining-open'||shot.stage==='ending'){dining.visible=true;drape.visible=shot.stage!=='dining-open';chairs.visible=shot.stage==='dining-open';}
  if(shot.stage==='hall'||shot.stage==='stairs')hall.visible=true;
  if(a==='bed-danger'){
-  lay(ong,.70,[0,-.35,0],{Neck:v(.06,0,.10)},[PI/2,PI/2,0],4.95-4.78*ease(Math.max(0,(u-.73)/.27)),'sleepy');
+  lay(ong,.70,[0,2.35,0],{Neck:v(-.12,0,.10)},[PI/2,PI/2,0],4.02-3.86*ease(Math.max(0,(u-.73)/.27)),'sleepy');
   pose(ro,.70,[-3.8,-1.18,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
  }
- if(a==='tall'||a==='knees'){pose(visitor,[.8,1.48,.88],[0,1.8,0],{Waist:v(a==='knees'?.35*Math.sin(u*PI):b,0,0),LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined')}
+ if(a==='tall'||a==='knees'){pose(visitor,[.8,1.48,.88],[0,1.8,0],{UpperTorso:v(a==='knees'?-.70*Math.sin(u*PI):b,0,0),LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined')}
  if(a==='dog')dog.visible=true;
- if(a==='heels'){lay(ro,.76,[0,-1.9,0],{LeftLowerLeg:v(.05,0,0),RightLowerLeg:v(.05,0,0)},[PI/2,0,0],.06,'sleepy');pose(mother,.83,[3.75,-.3,0],{RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-.7,0],'scared');}
+ if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
  if(a==='pillow'){
-  pose(mother,.73,[2.85,-.3,0],{LeftUpperLeg:v(-.8,0,0),RightUpperLeg:v(-.8,0,0),LeftLowerLeg:v(1.12,0,0),RightLowerLeg:v(1.12,0,0),RightUpperArm:v(1.45,0,.12)},[0,PI-.58,0],'happy');
-  travel.visible=true;travel.position.copy(W([1.8,-.56,.3+.45*(1-k)]));touch(mother,'Right',travel.position.clone().add(V(.45,.24,0)),'mother pillow');
+  pose(mother,.70,[3.7,-.55,0],{UpperTorso:v(-.78,0,0),LeftUpperLeg:v(1.1,0,0),RightUpperLeg:v(1.1,0,0),LeftLowerLeg:v(-1.52,0,0),RightLowerLeg:v(-1.52,0,0),RightUpperArm:v(1.45,0,.12)},[0,PI-.58,0],'happy');
+  travel.visible=true;travel.position.copy(W([2.85,-.65,.3+.45*(1-k)]));touch(mother,'Right',travel.position.clone().add(V(.45,.24,0)),'mother pillow',.45);
  }
- if(a==='bank'){seat(ong,.80,[0,.76,1.3],sleep,[0,0,0]);pose(mother,.8,[3.75,.35,0],{},[0,PI-.3,0],'neutral');}
- if(a==='eat'){seat(ong,.80,[-1.85,1.95,1.4],sleep,[0,0,0]);seat(ro,.67,[1.85,1.95,1.4],{...sleep,Neck:v(0,-.4,0)},[0,0,0],'scared');}
+ if(a==='bank'){seat(ong,.80,[0,.76,1.08],sleep,[0,0,0]);pose(mother,.8,[3.75,.35,0],{},[0,PI-.3,0],'neutral');}
+ if(a==='eat'){seat(ong,.80,[-2.1,1.95,1.19],sleep,[0,0,0]);seat(ro,.70,[2.1,1.95,1.19],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},[0,0,0],'scared');}
  if(a==='catch'){pose(ong,.85,[0,0,0],{Waist:v(.25+.5*k,0,-.16),Neck:v(.45,0,.12)},[0,PI,-.18*k],'sleepy');pose(father,.95,[-2.05,-.3,0],{RightUpperArm:v(1.50,0,.18),RightLowerArm:v(.6,0,0)},[0,PI/2,0],'scared');touch(father,'Right',ong.rig.jointPosition('LeftUpperArm',V(0,0,0)),'father supports elder');}
  if(a==='handoff'){
-  pose(ro,.72,[-1.85,-1,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,-PI/2,0],'happy');
-  pose(father,.95,[1.55,.4,0],{LeftUpperArm:v(1.2,0,-.12),RightUpperArm:v(1.2,0,.12)},[0,PI/2,0],'happy');
+  pose(ro,.72,[-1.25,-.9,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,-PI/2,0],'happy');
+  pose(father,.95,[1.20,.2,0],{LeftUpperArm:v(1.2,0,-.12),RightUpperArm:v(1.2,0,.12)},[0,PI/2,0],'happy');
   pose(mother,.9,[3.65,2,0],{Neck:v(0,.18,0)},[0,PI,0],'happy');
-  travel.visible=true;travel.position.copy(W([.25-1.1*k,-1.2,2.25-.2*k]));touch(ro,'Right',travel.position.clone().add(V(-.55,.12,0)),'hero pillow');touch(father,'Left',travel.position.clone().add(V(.55,.12,0)),'father pillow');
+  travel.visible=true;const ra=getGrip(ro,'Right'),rb=getGrip(father,'Left'),dir=rb.clone().sub(ra).setY(0).normalize();travel.position.copy(ra.clone().lerp(rb,.5)).add(V(0,-.18,0));travel.rotation.y=Math.atan2(-dir.z,dir.x);touch(ro,'Right',travel.position.clone().addScaledVector(dir,-.47).add(V(0,.16,0)),'hero pillow',.7);touch(father,'Left',travel.position.clone().addScaledVector(dir,.47).add(V(0,.16,0)),'father pillow',.7);
  }
  if(['sofa','shake','clock'].includes(a)){
-  seat(ong,.80,[0,.70,1.24],sleep,[0,0,0],a==='sofa'&&u<.35?'happy':'sleepy');
-  pose(ro,.70,[1.85,-.45,0],{RightUpperArm:v(a==='shake'?1.55+.19*Math.sin(2*PI*T):.1,0,.12),RightLowerArm:v(.4,0,0),Neck:v(.1,-.2,.03)},[0,-PI/2,0],'scared');if(a==='shake')touch(ro,'Left',ong.rig.jointPosition('RightUpperArm',V(0,0,0)),'shake elder shoulder');
+  seat(ong,.80,[0,.70,1.02],a==='sofa'&&u<.32?{...sleep,UpperTorso:v(0,0,0),Neck:v(.08,-.25,0)}:sleep,[0,0,0],a==='sofa'&&u<.35?'happy':'sleepy');
+  pose(ro,.70,[1.55,-.32,0],{RightUpperArm:v(a==='shake'?1.55+.19*Math.sin(2*PI*T):.1,0,.12),RightLowerArm:v(.4,0,0),Neck:v(.1,-.2,.03)},[0,-PI/2,0],'scared');if(a==='shake')touch(ro,'Left',ong.rig.jointPosition('RightUpperArm',V(0,0,0)),'shake elder shoulder',.6);
  }
  if(a==='stairs'){stair.visible=true;pose(ro,.74,[-2.25,-1.15,0],{Neck:v(-.26,0,0)},[0,PI/2,0],'scared');}
  if(a==='drag'){
   drag.visible=true;drag.position.copy(W([0,-.25-2*k,.03]));
   lay(ong,.85,[0,-.25-2*k,0],{Neck:v(.12,0,-.1)},[PI/2,PI/2,0],.12,'sleepy');
-  pose(ro,.70,[-3.15,-.65-2*k,0],{Waist:v(.72,0,0),LeftUpperLeg:v(-1.15,0,0),RightUpperLeg:v(-1.15,0,0),LeftLowerLeg:v(1.38,0,0),RightLowerLeg:v(1.38,0,0),LeftUpperArm:v(1.45,0,-.1),RightUpperArm:v(1.45,0,.1)},[0,PI/2,0],'determined');touch(ro,'Left',W([-2.45,-.25-2*k+.52,.16]),'rug grip L');touch(ro,'Right',W([-2.45,-.25-2*k-.52,.16]),'rug grip R');
+  pose(ro,.68,[-2.95,-.65-2*k,0],{UpperTorso:v(-.78,0,0),LeftUpperLeg:v(1.26,0,0),RightUpperLeg:v(1.26,0,0),LeftLowerLeg:v(-1.55,0,0),RightLowerLeg:v(-1.55,0,0),LeftUpperArm:v(1.45,0,-.1),RightUpperArm:v(1.45,0,.1)},[0,PI/2,0],'determined');touch(ro,'Left',W([-2.45,-.25-2*k+.52,.16]),'rug grip L',.45);touch(ro,'Right',W([-2.45,-.25-2*k-.52,.16]),'rug grip R',.45);
  }
- if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[2.70,.57,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',W([2.15,.08,1.6]),'curtain hem');}
+ if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.65,.57,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',W([2.8,.08,1.6]),'curtain hem',.35);}
  if(a==='wake'||a==='punchline'){
   drape.visible=false;
-  lay(ong,.67,[.95,-1.25,0],{Neck:v(-.12,0,.04),RightUpperArm:v(.4+1.2*k,0,.12)},[-PI/2+.24*k,PI,0],.12,'happy');
-  lay(ro,.60,[-1.2,-1.22,0],{Neck:v(.03,.2,.1),RightUpperArm:v(.5,0,.1)},[-PI/2+.18*k,PI,0],.10,'scared');
+  seat(ong,.54,[.88,-1.30,.10],{...sleep,UpperTorso:v(0,0,0),Neck:v(.08,.15*k,0),RightUpperArm:v(.4+1.2*k,0,.12)},[0,.20,0],'happy');groundRig(ong.rig,.04,FEET);
+  seat(ro,.52,[-1.02,-1.3,.10],{...sleep,UpperTorso:v(0,0,0),Neck:v(.1,.2,.1)},[0,-.2,0],'scared');groundRig(ro.rig,.04,FEET);
  }
  let cp=W(shot.camera),target=W(shot.target),lens=shot.lens;
  const cams:Record<string,[number[],number[],number]>={
-  'bed-danger':[[-5.1,-11.5,6.65],[-.65,.15,4.8],21],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[-.4,-7.7,.95],[0,-3.25,.75],23],pillow:[[5.8,4.3,2.9],[1.6,-.7,1.1],23],
-  bank:[[-.8,-9.3,3.3],[0,.7,2.4],32],eat:[[0,-10.4,5.2],[0,1.2,3],23],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
-  sofa:[[-3.5,-11.2,4.1],[.6,.8,2.65],25],shake:[[-.5,-8.2,4],[.65,.2,2.9],32],clock:[[-3.9,-8.4,2.35],[0,-2,.55],28],drag:[[-1.3,-11.8,4.2],[-.5,-1.7,1.15],25],curtain:[[4.6,5,2.35],[.9,.15,1.5],20],
-  wake:[[0,-6.6,2],[-.15,-2.95,1.15],25],punchline:[[0,-6.6,2],[-.15,-2.95,1.15],25]};
+  'bed-danger':[[-5.1,-11.5,6.65],[-.65,1.2,4.6],21],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[-.4,-9.1,1.42],[.65,-4.25,.95],22],pillow:[[5.8,2.6,2.4],[2.5,-.7,1.1],24],
+  bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[0,-10.4,5.2],[0,1.2,3],23],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
+  sofa:[[-5.4,-10.8,4.8],[-1.6,.65,2.7],22],shake:[[-.5,-8.2,4],[.65,.2,2.9],32],clock:u<.45?[[.45,-7.5,5.6],[3.6,4.3,5.65],28]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[-1.3,-11.8,4.2],[-.5,-1.7,1.15],25],curtain:[[5.8,2.75,2.35],[1.4,.15,1.5],23],
+  knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}
  cp.add(target.clone().sub(cp).normalize().multiplyScalar(.25*k));cp.x+=.035*Math.sin(T*1.7);
- const fov=2*Math.atan(24/(2*lens))*180/PI;applyCamera(camera,{pos:cp,target,fov,near:.10,shake:0,roll:a==='tall'?-1.2:0},T);
+ const fov=2*Math.atan(24/(2*lens))*180/PI;applyCamera(camera,{pos:cp,target,fov,near:.10,shake:0,roll:a==='tall'?-.035:0},T);
  camera.updateMatrixWorld(true);g.updateMatrixWorld(true);post?.set({dof:.24,splitTone:.31,grade:.32});post?.focus(target,camera,[target]);
  shadows.update({ground:()=>.023});
  // Native projection/collision probe on actual scene geometry, separate world only; character rig list retains poses.
  const present=actors.filter(x=>x.rig.object.visible);
  if(R){
   const probe=createProbe(R,world);
-  const issues=probe.check(camera,present.map(x=>({name:x.name,rig:x.rig})),{captions:[.70,.80]});
+  const issues=probe.check(camera,present.map(x=>({name:x.name,rig:x.rig})),{captions:[.70,.80],seatLegs:true});
   const heads=reviewFaces(camera,present.map(x=>({name:x.name,head:x.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.62,0))})));
   console.log('EP03_NATIVE_QA '+JSON.stringify({shot:shot.id,frame,colliders:probe.colliders,issues,faces:heads,contacts}));probe.free();
  }
