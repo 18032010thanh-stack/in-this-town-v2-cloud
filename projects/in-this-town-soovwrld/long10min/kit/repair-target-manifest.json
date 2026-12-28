@@ -1,0 +1,37 @@
+{
+  "status": "R3 class sample JPG only; no broad gate",
+  "total_shots": 84,
+  "render_requested": [
+    1170,
+    1530,
+    4410,
+    5805,
+    6615,
+    7470,
+    8190,
+    9090,
+    10170,
+    11250,
+    13050,
+    14293
+  ],
+  "shot_map": {
+    "1170": "02.3",
+    "1530": "03.1",
+    "4410": "07.1",
+    "5805": "09.1",
+    "6615": "10.1",
+    "7470": "11.2",
+    "8190": "12.2",
+    "9090": "13.3",
+    "10170": "15.1",
+    "11250": "16.3",
+    "13050": "19.1",
+    "14293": "20.4"
+  },
+  "source_sha256": {
+    "long_still_engine-r3.py": "36721e34214e7c153c470b83ddd4e6df9329fbc868562503309e955435cd3108",
+    "long_repair_director.py": "4e53d733dfdcf8089f9fe6a3a071507e8c371bcaaf5daecae313d6d4f7972b21",
+    "long_repair_director_r3.py": "873389b00fa30ef15f6f7a8df8d7a10a55a3e9c727a1eb02433857192ea2afae"
+  }
+}

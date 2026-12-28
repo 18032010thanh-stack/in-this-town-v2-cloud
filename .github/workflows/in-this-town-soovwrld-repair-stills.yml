@@ -1,0 +1,117 @@
+name: In This Town 10min - R3 targeted JPG proof ONLY
+on:
+  push:
+    branches: [in-this-town-soovwrld-20261228]
+    paths: ['projects/in-this-town-soovwrld/long10min/**', '.github/workflows/in-this-town-soovwrld-repair-stills.yml']
+permissions:
+  contents: read
+concurrency:
+  group: town-long-repair-stills-${{ github.ref }}
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: projects/in-this-town-soovwrld/long10min
+jobs:
+  plan:
+    if: contains(github.event.head_commit.message, '[town-long-repair]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          p=json.load(open('kit/repair-target-manifest.json'))
+          frames=p['render_requested']
+          assert p['total_shots']==84 and frames and len(frames)==len(set(frames))
+          assert all(1<=f<=14400 and not(687<=f<=720 or 14367<=f<=14400) for f in frames)
+          n=min(4,len(frames));m=[dict(i=i,frames=','.join(map(str,frames[len(frames)*i//n:len(frames)*(i+1)//n]))) for i in range(n)]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as o:print('matrix='+json.dumps(dict(include=m),separators=(',',':')),file=o)
+          print('STILL ONLY',len(frames),'unique frame requests. No video renderer or post job.')
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/town-tools/blender-5.3.1-linux-x64.tar.xz
+          key: town-soov-blender-5.3.1-32949925325b
+      - env:
+          TOWN_TOOLS: ${{ runner.temp }}/town-tools
+        run: bash bootstrap.sh
+  stills:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/town-tools/blender-5.3.1-linux-x64.tar.xz
+          key: town-soov-blender-5.3.1-32949925325b
+      - env:
+          TOWN_TOOLS: ${{ runner.temp }}/town-tools
+          XDG_CACHE_HOME: ${{ runner.temp }}/town-cache
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          BLENDER_THREADS: '4'
+          OMP_NUM_THREADS: '4'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libglx-mesa0 libxkbcommon0 fonts-dejavu-core
+          bash bootstrap.sh
+          cd kit
+          mkdir -p "$XDG_CACHE_HOME"
+          "$TOWN_TOOLS/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -b set.blend --python-exit-code 1 -P long_still_engine-r3.py -- "${{ runner.temp }}/still-proof" 25 8 list "${{ matrix.frames }}" > "${{ runner.temp }}/still.log" 2>&1 || { grep -E 'Traceback|Error|Python:|FATAL|abort|terminate|RENDER DEVICE|SAVED' "${{ runner.temp }}/still.log" | tail -30 >&2; exit 1; }
+          grep -E 'RENDER DEVICE|FULL 84|SAVED FULL STILL' "${{ runner.temp }}/still.log"
+          python - "${{ runner.temp }}/still-proof" "${{ matrix.frames }}" <<'PY'
+          from pathlib import Path
+          import sys
+          actual={p.name for p in Path(sys.argv[1]).glob('*.jpg') if p.stat().st_size>5000}
+          expected={f'{int(f):05}.jpg' for f in sys.argv[2].split(',')}
+          assert actual==expected,(len(actual),len(expected))
+          print('Verified exact still set',len(actual))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: r3-still-plates-${{ matrix.i }}
+          path: ${{ runner.temp }}/still-proof/*.jpg
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+  consolidate:
+    needs: stills
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: r3-still-plates-*
+          path: ${{ runner.temp }}/all-stills
+          merge-multiple: true
+      - run: |
+          python - "${{ runner.temp }}/all-stills" <<'PY'
+          from pathlib import Path
+          import sys,json,hashlib
+          d=Path(sys.argv[1]);p=json.load(open('kit/repair-target-manifest.json'));exp={f'{f:05}.jpg' for f in p['render_requested']};actual={x.name for x in d.glob('*.jpg')}
+          assert exp==actual,(len(exp),len(actual),sorted(exp-actual))
+          json.dump(dict(stills_only=True,frame_count=len(actual),sha256={f:hashlib.sha256((d/f).read_bytes()).hexdigest() for f in sorted(actual)}),open(d/'receipt.json','w'),indent=2)
+          print('Verified all requested stills',len(actual))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Long10min-R3-targeted-stills
+          path: ${{ runner.temp }}/all-stills
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: error
