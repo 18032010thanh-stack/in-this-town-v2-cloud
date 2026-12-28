@@ -1,0 +1,89 @@
+--- a/src/Video.tsx
++++ b/src/Video.tsx
+@@ -316,9 +316,9 @@
+       {shot.id === "s11" && <Scanlines alpha={0.025} />}
+       <Vignette strength={0.26} />
+       <GlitchCut timeline={T} shots={["s05", "s07", "s10", "s12"]} />
+-      <Captions captions={T.CAPTIONS} layout={layout} />
+-
+-      <Soundtrack timeline={T} />
++      {/* No synced captions until measured Vietnamese WAV. In-world newspaper is the clue. */}
++
++      {/* Silent still proof. Do not load the CTF soundtrack. */}
+       {debug ? <DebugOverlay timeline={T} /> : null}
+     </AbsoluteFill>
+   );
+--- a/src/direction/performance.ts
++++ b/src/direction/performance.ts
+@@ -10,7 +10,7 @@
+ import type { Shot } from "../kit";
+ import type { WorldState } from "../world/World";
+ import { finalePerformance, streetWalk as winnerTravel, gust, RETURN } from "./Finale";
+-import { laneStart, createKeyTrack, reachHand, actingBeat, seedOf, poseAt, groundRig, FEET, type Layer, lookAt, talkBeats, placeTag, useDevice, walkAlong, V, smooth } from "blockrig/video";
++import { laneStart, createKeyTrack, reachHand, actingBeat, seedOf, poseAt, groundRig, FEET, type Layer, lookAt, talkBeats, placeTag, useDevice, walkAlong, humanScale, V, smooth } from "blockrig/video";
+ import * as C from "../cast/clips";
+ import { approach, approachProgress, handCues, stepDelay, formation, jumpStart } from "./cues.js";
+ import { clamp01, easeInOut, easeOut } from "blockrig/video";
+@@ -100,11 +100,19 @@
+   }
+   if (id === "s01") focus.set(0, 3, -10);
+   if (id === "s02") {
+-    const cust = crowd[0]; place(cust, BAKERY.x - 2.4, BAKERY.z - 2.43, PI / 2 + 0.4); play(cust, [{ clip: C.idle }], time, local<payoff-.32 ? "sidelong" : "gasp");
++    const cust = crowd[0]; place(cust, BAKERY.x - 2.95, BAKERY.z - 2.32, PI / 2 + 0.48); play(cust, [{ clip: C.idle }], time, local<payoff-.32 ? "sidelong" : "gasp");
+     const handoff = words.find(w => w.word === "hides")?.start ?? 1;
+-    play(baker, [{ clip: C.idle }, { clip: C.handOver, at: handoff - 0.45, fade: 0.22, weight: 1 - smooth((local - handoff - 0.5) / 0.46) }], local, local < handoff ? "happy" : "knowing", { cue:handoff, reaction:.29 });
++    play(baker, [{ clip: C.idle }, { clip: C.handOver, at: handoff - 0.45, fade: 0.22, weight: 1 - smooth((local - handoff - 0.5) / 0.46) }], local, local < handoff ? "happy" : "gasp", { cue:handoff, reaction:.29 });
+     actingBeat(cust.rig, local, { breath: 0, target: baker.rig.jointPosition("Neck"), cue: handoff - .48, reaction: .38 });
+     lookAt(baker.rig, V(5, 4.3, 1), { weight: 0.85 });
++    // Hold the LOWER CORNER rather than carrying the hand across the date/headline.
++    // Target measured in the native receipt plane's rotated basis; reachHand solves native R15 chain.
++    const rY=-PI/2+.5, handContact=V(0,.23,0);
++    const lowerCorner=V(BAKERY.x-1.64-.70*Math.cos(rY), .245+humanScale(5.1)(.92)+1.23-.93, BAKERY.z+.62+.70*Math.sin(rY));
++    if(local>=handoff-.08){
++      reachHand(cust.rig,"Left",lowerCorner,{contact:handContact,orientation:new THREE.Quaternion()});
++      grips.push({who:cust.name,side:"Left",target:lowerCorner,contact:handContact,tolerance:.2});
++    }
+     s.receipt = easeOut(clamp01((local - handoff + 0.08) / 0.25)); focus.set(BAKERY.x, 3, BAKERY.z);
+   }
+   if (id === "s03") {
+@@ -296,6 +304,7 @@
+   }
+   for (const q of all) if (q.rig.object.visible) q.rig.updateFace(0);
+   for (const q of all) {
++    if (id === "s02") continue; // no CTF game ranks in the newspaper story
+     if (!q.rig.object.visible) continue;
+     // Let the skyline and the dome read clearly above the crowd in the plaza wides.
+     if (!street && (crowd.includes(q) || ["s07", "s08", "s09", "s12"].includes(id))) continue;
+--- a/src/world/World.ts
++++ b/src/world/World.ts
+@@ -234,17 +234,20 @@
+   const signTex = canvasTex(1024, 256, (g) => neonText(g, "BAKERY", 512, 138, 178, "#fff2bc"));
+   holo(bakery, signTex, 6, 1.5, "#ffc35c", 1.95, 8.26, 0, -Math.PI / 2);
+   const receiptTex = canvasTex(512, 640, (g) => {
+-    g.fillStyle = "#101d36"; g.fillRect(0, 0, 512, 640);
+-    neonText(g, "BAKERY", 256, 74, 78, "#fff2bc");
+-    neonText(g, "RECEIPT  0x2A", 256, 145, 46, "#a1bdcb");
+-    neonText(g, "Bread     3.50", 28, 238, 50, "#ffffff", "left");
+-    neonText(g, "Roll      2.10", 28, 305, 50, "#ffffff", "left");
+-    g.fillStyle="#516879"; g.fillRect(26,354,460,4);
+-    neonText(g, "TOTAL     5.60", 28, 404, 50, "#ffffff", "left");
+-    g.fillStyle="#103833"; g.fillRect(18,470,476,142);
+-    neonText(g, "flag{bread}", 256, 540, 73, "#7dffb5");
++    // Printed notice adapted from the bakery receipt. Ivory sheet, dark ink; a tipped wedding cake reads without captions.
++    g.fillStyle="#fff0c5";g.fillRect(0,0,512,640);
++    g.fillStyle="#712b30";g.fillRect(16,16,480,79);g.fillStyle="#fff4db";g.textAlign="center";g.font="bold 50px Georgia";g.fillText("TIN NGÀY MAI",256,76);
++    g.fillStyle="#2d2030";g.font="bold 90px Georgia";g.fillText("BÁNH",256,197);g.fillText("SẼ RƠI",256,302);
++    g.fillRect(30,327,452,7);
++    g.save();g.translate(258,454);g.rotate(0.18);
++    for(const [x,y,ww,hh] of [[-148,36,296,65],[-109,-28,218,70],[-67,-82,134,65]]){
++      g.fillStyle="#a94d56";g.fillRect(x,y,ww,hh);g.fillStyle="#f2ce9c";g.fillRect(x+6,y+6,ww-12,17);
++      for(let i=x+14;i<x+ww-10;i+=23){g.beginPath();g.arc(i,y+20,9,0,Math.PI);g.fill();}
++    }
++    g.fillStyle="#452839";g.fillRect(-169,99,338,13);g.restore();
++    g.fillStyle="#43383a";g.fillRect(32,584,448,5);g.fillRect(32,598,284,4);
+   });
+-  const receipt = holo(bakery, receiptTex, 1.52, 1.9, "#39ff88", -1.64, top + 1.23, .62, -Math.PI / 2 + 0.5);
++  const receipt = holo(bakery, receiptTex, 1.52, 1.9, "#e1b187", -1.64, top + 1.23, .62, -Math.PI / 2 + 0.5);
+ 
+   // ---- school: building, a glitching sign, the SQL hologram ----
+   const school = new THREE.Group(); school.position.set(SCHOOL.x, 0, SCHOOL.z); school.userData.label = "school"; street.add(school);

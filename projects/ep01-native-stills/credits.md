@@ -1,0 +1,3 @@
+# EP01 — single-frame diagnostic only
+BlockRig sequences and original CTF bakery by dimasma0305, MIT; Kenney and Poly Haven CC0. Adaptations: typeset paper prop, hand contact, newspaper staging and framing. The catalog face pack is not in the author repository and is not fetched by this public job. Its absence is a FAIL for full cast parity. NO video, soundtrack, narration, source transcript or MP4 release.
+Characters and world by SoovWrld (https://github.com/Soovier/soovwrld-ultimate-animation-kit), CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Changed from original: quay bakery blocking, paper and original printed illustration, camera and lighting. SoovWrld kit code MIT. The full private script and credentials are intentionally not required or shipped.

@@ -1,0 +1,34 @@
+name: EP01 · paired native source stills
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-native-stills.yml', 'projects/ep01-native-stills/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-newspaper-stills
+  cancel-in-progress: false
+jobs:
+  render:
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [blockrig, soovwrld]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: projects/ep01-native-stills
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: matrix.renderer == 'blockrig'
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-native-stills/${{ matrix.renderer }}.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-${{ matrix.renderer }}-still-only
+          path: output/*.jpg
+          retention-days: 3
+          if-no-files-found: error
