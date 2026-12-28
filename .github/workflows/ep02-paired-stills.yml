@@ -1,0 +1,57 @@
+name: EP02 paired native stills
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/proof.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-paired-native-stills, cancel-in-progress: false}
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix: {engine: [blockrig, soovwrld]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - if: matrix.engine == 'blockrig'
+        uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - if: matrix.engine == 'blockrig'
+        uses: actions/setup-node@v4
+        with: {node-version: '22.16.0'}
+      - if: matrix.engine == 'blockrig'
+        run: bash production/ep02/a.sh
+      - if: matrix.engine == 'soovwrld'
+        uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+      - if: matrix.engine == 'soovwrld'
+        run: |
+          python -m venv "$RUNNER_TEMP/picture-tools"
+          source "$RUNNER_TEMP/picture-tools/bin/activate"
+          pip -q install pillow numpy
+          bash production/ep02/b.sh
+      - name: Still evidence only
+        run: |
+          test "$(find receipt -name '*.jpg' | wc -l)" = 1
+          cd receipt; sha256sum *.jpg > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep02-${{ matrix.engine }}-review-still
+          path: receipt/
+          retention-days: 7
+          if-no-files-found: error

@@ -1,0 +1,96 @@
+--- a/src/world/assets.ts
++++ b/src/world/assets.ts
+@@ -9,6 +9,7 @@
+ export const ASSETS: AssetList = {
+   skies: { day: "hdri/day.hdr", storm: "hdri/storm.hdr" },
+   models: {
++    yardGate:"kenney/nature-kit/fence_gate.glb",yardFence:"kenney/nature-kit/fence_planksDouble.glb",
+     palm:"kenney/nature-kit/tree_palmDetailedTall.glb",
+     sport:"kenney/car-kit/sedan-sports.glb",
+     ...Object.fromEntries(["radio","speakerSmall","plantSmall3","speaker","lampRoundTable","cabinetBedDrawer","pillowLong","rugRounded","plantSmall2","bookcaseOpen"].map(n=>[n,"kenney/furniture-kit/"+n+".glb"])),
+--- a/src/Video.tsx
++++ b/src/Video.tsx
+@@ -1,5 +1,6 @@
+ // The video: a ThreeCanvas with the city, the cast and the camera; the shot's weather (rain, lightning);
+ // glitch cuts, scanlines and a vignette; captions; narration and music; the debug overlay when { debug: true }.
++import {field as episodeField} from "./episode/Field";
+ import { useEffect, useMemo, useState } from "react";
+ import { AbsoluteFill, useCurrentFrame, useVideoConfig, delayRender, continueRender, cancelRender } from "remotion";
+ import {audience,filmFans,liveFeed,phoneCut} from "./world/Fans";
+@@ -67,6 +68,7 @@
+     ...budget.shadows,
+     transmission: { skin: cast.all.flatMap(({ rig }) => [rig.parts.Head, rig.parts.LeftHand, rig.parts.RightHand].filter(Boolean)) },
+   }), [gl, scene, lib, cast, budget]);
++  const yard=useMemo(()=>episodeField(lib),[lib]);
+   const assetIssues = useMemo(() => rapier ? world.audit() : [], [world, rapier]);
+   useEffect(() => () => world.dispose(), [world]);
+   const contacts = useMemo(() => contactShadows(cast.all.map(q => q.rig)), [cast]);
+@@ -257,6 +259,7 @@
+       <primitive object={wetFloor.mesh} />
+       {aura && <primitive object={aura.root} />}
+       <primitive object={world.root} />
++      <primitive object={yard} />
+       <primitive object={cast.winner} />
+       {cast.all.map(q => <group key={q.name}>
+         <primitive object={q.rig.object} />
+@@ -316,9 +319,9 @@
+       {shot.id === "s11" && <Scanlines alpha={0.025} />}
+       <Vignette strength={0.26} />
+       <GlitchCut timeline={T} shots={["s05", "s07", "s10", "s12"]} />
+-      <Captions captions={T.CAPTIONS} layout={layout} />
+-
+-      <Soundtrack timeline={T} />
++      {/* A/B still review: no captions or audio, identical proof conditions. */}
++
++
+       {debug ? <DebugOverlay timeline={T} /> : null}
+     </AbsoluteFill>
+   );
+--- a/src/direction/performance.ts
++++ b/src/direction/performance.ts
+@@ -72,6 +72,13 @@
+   const rank = words.find(w => /^rank/i.test(w.word))?.start ?? 0.8;
+   const payoff = words[words.length - 1]?.start ?? shot.dur * 0.72;
+ 
++  if(id==="s06"){
++    s.heroRank="hidden";
++    place(hero,-7.9,.1,.52);play(hero,[{clip:C.idle},{clip:C.lookUp,weight:.20}],.75,"determined",{cue:.15,reaction:.34});
++    hero.rig.nudgeJoint("RightUpperLeg",.16,0,-.035);hero.rig.nudgeJoint("RightLowerLeg",-.20,0,0);
++    hero.rig.nudgeJoint("Neck",-.11,-.22,0);groundRig(hero.rig,.245,FEET);hero.rig.updateFace(0);
++    focus.set(-7.62,2.42,.60);return {state:s,focus,grips,confettiZ};
++  }
+   if(street && (id !== "s04" || local < payoff)) s.heroRank="hidden";
+   if (street && id !== "s14" && id !== "s15") {
+     // townsfolk walking both ways along the pavements: one lane per direction (layout.ts LANES) and one speed per
+--- a/src/direction/camera.ts
++++ b/src/direction/camera.ts
+@@ -37,7 +37,7 @@
+       return { pos: h.clone().add(V(0.7, -0.65, lerp(6.2, 9.2, e))), target: h.clone().add(V(0, -0.55, 0)), fov: 47, shake: 0 };
+     }
+     case "s05": { const a = lerp(.55, .115, e), r = 79-8*e; return { pos: V(PX + Math.sin(a) * r, lerp(5, 9, e), VAULT.z + Math.cos(a) * r), target: V(PX, 17, VAULT.z), fov: 54, shake: 0 }; }
+-    case "s06": return frame(cast.pros.map(q => head(q.rig)), { from: V(1, .15-.24*e, -.73), faceY: 0.4, fov: 54, wide: lerp(1.12, 1, e) });
++    case "s06": return {pos:V(-2.92,2.90,6.95),target:V(-7.72,2.50,.25),fov:49,shake:0};
+     case "s07": {
+       let view = drift(cameraPath([
+         {t:0, pos:V(PX+46,8,25), target:V(PX,9,-10), span:57},
+--- /dev/null
++++ b/src/episode/Field.ts
+@@ -0,0 +1,18 @@
++// Two story-only props, layered into the unmodified CTF town; all CTF cast, sky and materials retained.
++import * as THREE from "three";
++import type {AssetLibrary} from "../kit";
++export function field(lib:AssetLibrary){
++ const root=new THREE.Group();root.name="EP02 / last ball at Gấu's yard";
++ const gl=new THREE.SphereGeometry(.68,40,28);
++ // Classify directions by nearest centre of the 12 pentagons and 20 hexagons; a shared 3D panel recipe.
++ const phi=(1+Math.sqrt(5))/2, vs:THREE.Vector3[]=[];
++ for(const a of [-1,1])for(const c of [-phi,phi])for(const p of [[0,a,c],[a,c,0],[c,0,a]])vs.push(new THREE.Vector3(...p).normalize());
++ const pn=vs.slice();
++ for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++)if(Math.max(vs[i].distanceTo(vs[j]),vs[j].distanceTo(vs[k]),vs[k].distanceTo(vs[i]))<1.07)pn.push(vs[i].clone().add(vs[j]).add(vs[k]).normalize());
++ const c=document.createElement('canvas');c.width=768;c.height=384;const ctx=c.getContext('2d')!,im=ctx.createImageData(768,384);const d=im.data;
++ for(let iy=0;iy<384;iy++){let lat=Math.PI*(iy+.5)/384;for(let ix=0;ix<768;ix++){const lon=2*Math.PI*(ix+.5)/768,x=Math.cos(lon)*Math.sin(lat),y=Math.cos(lat),z=Math.sin(lon)*Math.sin(lat);let a=-2,b=-2,k=0;for(let i=0;i<pn.length;i++){const p=pn[i],h=x*p.x+y*p.y+z*p.z;if(h>a){b=a;a=h;k=i;}else if(h>b)b=h}const v=k<12?[27,40,50]:[242,234,209],s=Math.min(1,.60+(a-b)*22),n=4*(iy*768+ix);d[n]=v[0]*s;d[n+1]=v[1]*s;d[n+2]=v[2]*s;d[n+3]=255;}}ctx.putImageData(im,0,0);
++ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
++ const ball=new THREE.Mesh(gl,new THREE.MeshStandardMaterial({map:tex,roughness:.56}));ball.name="Rô / last football";ball.castShadow=ball.receiveShadow=true;ball.position.set(-6.85,.925,1.95);ball.rotation.set(.13,.5,.1);root.add(ball);
++ for(let i=-2;i<=2;i++){const seg=lib.model(i===0?"yardGate":"yardFence",{width:4.20});seg.scale.y=2.45;seg.position.set(-10.7,.245,1.3+i*4.23);seg.rotation.y=Math.PI/2;root.add(seg);}
++ return root;
++}
