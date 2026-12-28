@@ -15,8 +15,8 @@ cp "$P/timing.json" full-timing.json
 mkdir -p "$GITHUB_WORKSPACE/output";export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 FR=$(/usr/bin/python3 - "$1" <<'PY'
 import json,sys
-j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*7:(g+1)*7] if s['id']!='s02']
-print(','.join(str(1+s['frame24']+int(s['seconds']*24*(.283 if s['id']=='s02' else (.86 if s['id']=='s07c' else .63)))) for s in a))
+j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*7:(g+1)*7] if s['id'] not in {'s02','s01','s01c','s03','s06c'}]
+print(','.join(str(1+s['frame24']+int(s['seconds']*24*(.283 if s['id']=='s02' else (.86 if s['id']=='s07c' else (.39 if s['id']=='s07' else .63))))) for s in a))
 PY
 )
 ./blender-5.3.1-linux-x64/blender --gpu-backend opengl -b set.blend -t 4 --python-exit-code 1 -P full_town.py -- "$GITHUB_WORKSPACE/output" 25 8 list "$FR"|tee "$GITHUB_WORKSPACE/output/render.log"
