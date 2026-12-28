@@ -14,7 +14,7 @@ def pose(n,t,T):
  return F.cape(a,T,.42),F.QUAY+Vector((-.55,.75,.14)),2,0
 F.act_s=pose
 def view(n,t,T,d):
- return (3.60,-12.35,3.05),(-.13,-1.75,2.61),43.,-2.0,2.7,(-.18,-2.5,2.75),.045,0
+ return (3.55,-15.05,3.74),(.70,-1.45,2.90),37.,-1.5,3.1,(-.18,-2.5,2.75),.045,0
 F.cam_at=view
 # Reuse native port at the original quay; add a short run of weathered timber fence, in the visual
 # vocabulary of the existing set. Actual background remains Port and quays, lighthouse, wharves and skyline.
@@ -27,11 +27,19 @@ def woodmesh(name,loc,dim,mat,angle=0):
  o.data.materials.append(mat);d=o.modifiers.new("Worn edges","BEVEL");d.width=.044;d.segments=2
  o.modifiers.new('Weighted normals','WEIGHTED_NORMAL');return o
 wood=[material('Fence timber '+str(i),c) for i,c in enumerate(['9c6c52','875e49','795644','98694a'])]
-for j in range(20):
- x=-11+.62*j;z=2.35+.04*math.sin(j*2.2)
- o=woodmesh("Neighbor's fence %02d"%j,(x,1.70,z/2+.13),(.55,.19,z),wood[j%4],.013*math.sin(j))
-for z in (.73,1.81):woodmesh('Fence rail',(-5.16,1.91,z),(12.35,.20,.17),wood[3])
-for x in (-9.45,-5.75,-2.03,1.32):woodmesh('Fence post',(x,1.76,1.42),(.3,.30,2.63),wood[1])
+for j in range(27):
+ x=-11+.62*j;z=3.32+.06*math.sin(j*2.2)
+ woodmesh("Neighbor's yard %02d"%j,(x,1.70,z/2+.13),(.55,.19,z),wood[j%4],.008*math.sin(j))
+for z in (.75,2.54):woodmesh('Fence rear rail',(-3.0,1.91,z),(16.55,.2,.17),wood[3])
+for x in (-8.92,-5.20,-1.48,1.0,4.73):woodmesh('Capped post',(x,1.72,1.94),(.34,.31,3.67),wood[1])
+# The target reads as a real hinged wood gate, not an undifferentiated backdrop.
+gatewood=material('Lighter top rails','bb8563')
+metal=material('Forged gate furniture','333a49',.31);brass=material('Padlock brass','d4a253',.31)
+for z in (.83,2.77):woodmesh('Hinge strap',(2.88,1.52,z),(3.61,.15,.18),gatewood)
+woodmesh('Diagonal brace',(2.87,1.50,1.80),(.16,.16,3.97),gatewood,-1.051)
+for z in (.88,2.71):woodmesh('Hinge plate',(4.37,1.35,z),(.63,.15,.16),metal)
+woodmesh('Slide latch',(1.27,1.37,1.72),(.82,.19,.16),metal)
+woodmesh('Brass padlock',(1.37,1.24,1.48),(.32,.16,.33),brass)
 bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=28,radius=.72,location=(.96,-2.88,.83));ball=bpy.context.object;ball.name="Rô · last football";ball.rotation_euler=(.09,.13,.36)
 bm=material('Stitched football','eee5cb',.55);ball.data.materials.append(bm);tex=bm.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(Path('ball-panels.png').resolve()));bm.node_tree.links.new(tex.outputs['Color'],bm.node_tree.nodes['Principled BSDF'].inputs['Base Color']);bpy.ops.object.shade_smooth()
 F.setup();F.S.render.compositor_device='CPU';F.S.render.compositor_denoise_device='CPU';F.S.cycles.adaptive_min_samples=8;F.S.render.threads_mode='FIXED';F.S.render.threads=2;F.bake()

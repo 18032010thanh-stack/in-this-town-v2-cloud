@@ -69,7 +69,7 @@
      }
      case "s05": { const a = lerp(.55, .115, e), r = 79-8*e; return { pos: V(PX + Math.sin(a) * r, lerp(5, 9, e), VAULT.z + Math.cos(a) * r), target: V(PX, 17, VAULT.z), fov: 54, shake: 0 }; }
 -    case "s06": return frame(cast.pros.map(q => head(q.rig)), { from: V(1, .15-.24*e, -.73), faceY: 0.4, fov: 54, wide: lerp(1.12, 1, e) });
-+    case "s06": return {pos:V(-2.92,2.90,6.95),target:V(-7.72,2.50,.25),fov:49,shake:0};
++    case "s06": return {pos:V(-4.35,3.65,12.96),target:V(-8.65,2.43,-.30),fov:55,shake:0};
      case "s07": {
        let view = drift(cameraPath([
          {t:0, pos:V(PX+46,8,25), target:V(PX,9,-10), span:57},

@@ -11,7 +11,7 @@ import json,pathlib
 p=pathlib.Path('docs/story.md');out="---\ntitle: EP02 isolated still proof\nslug: ep02-proof\nfps: 60\nsize: 1080x1920\n---\n# EP02 still\n\n## Shots\n\n"; 
 for k,sec in enumerate((15,14,13,13,16,14,23,12),1):
  out+=f'### s{k:02d} · street\n> Review frame.\n\n- captions: REVIEW FRAME.\n- action: Static continuity review.\n- camera: Protected shot on the actor and grounded ball.\n- emotion: serious\n- faces: hero=determined\n- weather: clear\n- time: day\n- mood: tense\n- min: {sec}\n\n'
-p.write_text(out);p=pathlib.Path('assets/audio');p.mkdir(exist_ok=True);(p/'timings.json').write_text('{"placeholder":true,"clips":{},"music":[],"total":0}')
+p.write_text(out);pathlib.Path('docs/audio.md').write_text('# Silent picture proof\nNo tracks, music or speech.');p=pathlib.Path('assets/audio');p.mkdir(exist_ok=True);(p/'timings.json').write_text('{"placeholder":true,"clips":{},"music":[],"total":0}')
 m=json.loads(pathlib.Path('assets/manifest.json').read_text());assert not set(m).intersection({'sfx','audio','music','tracks'})
 PY
 npm ci --no-fund --no-audit

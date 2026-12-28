@@ -1,1 +1,1 @@
-Authorized EP02 native picture proof, one still in each engine. No video or audio.
+EP02 still #2. Repair ground-ball framing and gate readability in both native engines. No video, audio or private face materials.
