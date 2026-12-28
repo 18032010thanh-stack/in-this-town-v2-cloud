@@ -473,8 +473,8 @@
 + sign(bus,['XE BUÝT'],0,3.78,5.18,2.69,.39);for(const side of [-1,1]){box(bus,'Headlamp',.40,.38,.12,side*1.18,1.52,5.18,cream);box(bus,'Tail lamp',.28,.47,.1,side*1.22,1.70,-5.18,m('#b52e22'))}
 + const house=lib.model('yardHouse',{height:8});house.position.set(-15.8,.245,3.8);house.rotation.y=Math.PI/2;root.add(house);
 + const crack=g(root,'Broken house window');const glass=m('#6aa4bc',.18),frame=m('#e9d6b0');
-+ box(crack,'Window wood',.35,2.65,3.15,-10.91,4.05,2.7,frame);box(crack,'Window glass',.36,2.28,2.78,-10.69,4.05,2.7,glass);
-+ for(let i=0;i<9;i++){const angle=.71*i+.19;const a=box(crack,'Radial crack',.014,.03,.7+.28*(i%3),-10.486,4.05+Math.sin(angle)*.38,2.7+Math.cos(angle)*.38,m('#102c37'));a.rotation.x=angle;}
++ box(crack,'House siding',.75,6.5,5.1,-15.51,3.25,2.7,lib.pbr('concrete',{repeat:[2,3],color:'#c08f60'}));box(crack,'Window wood',.35,2.65,3.15,-14.95,4.05,2.7,frame);box(crack,'Window glass',.36,2.28,2.78,-14.73,4.05,2.7,glass);
++ for(let i=0;i<9;i++){const angle=.71*i+.19;const a=box(crack,'Radial crack',.014,.03,.7+.28*(i%3),-14.526,4.05+Math.sin(angle)*.38,2.7+Math.cos(angle)*.38,m('#102c37'));a.rotation.x=angle;}
 + const stock=g(root,'Retained balls');stock.position.set(-11.95,0,1.25);const geom=ball.geometry,mat=ball.material;
 + const balls:THREE.Mesh[]=[];const rand=rng(33622);
 + for(let i=0;i<144;i++){let a=new THREE.Mesh(geom,i%4===0?m('#da7c2d',.62):i%5===0?m('#77c6cf',.45):mat);a.name='Stored ball '+i;a.castShadow=a.receiveShadow=true;const scale=.68+rand()*.58;a.scale.setScalar(scale);a.userData.base=V(-1.5-rand()*9,.70+Math.floor(i/42)*1.10,-8+rand()*17);a.userData.phase=rand()*6.283;stock.add(a);balls.push(a)}
@@ -504,8 +504,8 @@
 + function busAt(z:number,lift=0){bus.visible=true;bus.position.set(0,sy(z)+.02+lift,z);bus.rotation.set(z<-.5?.132:0,0,0);}
 + function toss(a:number,b:number,u:number){let r=E(u,a,b);ball.position.set(-6.85-6.15*r,.925+11.7*4*r*(1-r),1.95+1.1*r);ball.rotation.set(3*r,6*r,.2)}
 + switch(q.id){
-+ case '01a':case '01b':crack.visible=true; ball.position.set(-10.07+(1-p)*4.5,4.03+(1-p)*.35,2.7);if(q.id==='01b')ball.position.set(-10.05,Math.max(.925,3.8-8*p),2.68);
-+  view=cam([-4.7,4.45,7.6],[-10.7,3.55,2.70],48);focus.copy(ball.position);break;
++ case '01a':case '01b':crack.visible=true; ball.position.set(-13.78+(1-p)*1.05,4.03+(1-p)*.35,2.7);if(q.id==='01b')ball.position.set(-13.78,Math.max(.925,3.8-4.4*p),2.68);
++  view=cam([-11.12,3.75,3.50],[-14.77,2.64,2.70],64);focus.copy(ball.position);break;
 + case '01c': h(-7.7,1.2,.20,'sad',C.slump);place(owner,-12.3,1.9,-.5,.245,'angry',d);owner.rig.object.visible=p<.53; // elderly neighbor's face kept behind fence; his hand retrieves ball.
 +  ball.position.set(-10.4-2.7*E(p,.15,.64),.925+.40*E(p,.15,.35),1.6);view=cam([-4.6,3.9,10.6],[-9.8,2.5,1.3],53);break;
 + case '02a':setStock();stock.position.set(-12,0,1.25);shop.visible=true;for(let i=0;i<s.balls.length;i++)s.balls[i].visible=i<36+100*E(p,.0,.8);view=cam([-3.9,9.8,12.5],[-12.4,2.6,-1.4],59);focus.set(-12.5,2.6,-1.4);break;
