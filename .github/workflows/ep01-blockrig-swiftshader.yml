@@ -1,0 +1,30 @@
+name: EP01 BlockRig · headless WebGL proof
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-blockrig-swiftshader.yml','projects/ep01-blockrig-swiftshader/**']
+permissions:
+  contents: read
+jobs:
+  blockrig:
+    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-native-stills
+            projects/ep01-blockrig-swiftshader
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          python3 projects/ep01-blockrig-swiftshader/fix.py
+          bash projects/ep01-native-stills/blockrig.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-blockrig-native-swiftshader-still-diagnostic
+          path: output/*.jpg
+          if-no-files-found: error
+          retention-days: 3
