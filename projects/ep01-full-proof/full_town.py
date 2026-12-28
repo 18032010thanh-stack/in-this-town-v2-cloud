@@ -1,0 +1,207 @@
+"""EP01 adaptation on pinned SoovWrld film/rig/fx/water. Render any cut-local/global frame independently."""
+import os,sys,json,time,math
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent))
+import bpy
+from mathutils import Vector as V
+from math import sin,cos,pi,tau,radians
+from bpy_extras.object_utils import world_to_camera_view
+import film as F
+E=Path(__file__).parent
+timeline=E/'full-timing.json'
+if not timeline.exists():timeline=E.parent/'full-timing.json'
+cuts=json.loads(timeline.read_text());D={c['id']:c for c in cuts};S=F.S;CAM=F.CAM;SR=F.SR;DR=F.DR
+F.CUT=[(q['id'],1+q['frame24']) for q in cuts]+[('end',1+cuts[-1]['end12']*2)]
+def shot(f):
+ idx=max(0,max((i for i,(_,b) in enumerate(F.CUT[:-1]) if f>=b-.5),default=0));return F.CUT[idx][0],F.CUT[idx][1],F.CUT[idx+1][1]
+F.shot=shot
+def progress(n,t):return min(1,max(0,t/D[n]['seconds']))
+def pose(n,t,T,role):
+ p=progress(n,t);br=sin(tau*.43*T);st=sin(tau*1.5*t);a=F.biped(lean=2+1.6*br,l=(-8,12,0),r=(-8,12,0),le=-13,re=-13,lk=8,rk=8);x,y,z=0,-2.1,0;fc=0;vis=False
+ def action(kind):
+  if kind=='sad':return F.biped(lean=-5,pitch=-21,turn=4,l=(-13,8,0),r=(-13,8,0),lk=12,rk=11)
+  if kind=='fear':return F.biped(lean=6+br,pitch=9,l=(-45,22,-8),r=(-49,21,-11),le=-45,re=-55,lk=15,rk=13,spread=8)
+  if kind=='walk':return F.biped(lean=5,step=22*st,l=(-10+20*st,10,0),r=(-10-20*st,10,0),lk=13+10*max(st,0),rk=13+10*max(-st,0))
+  if kind=='read':return F.biped(lean=3+br,pitch=-14,turn=-15,l=(-30,9,0),r=(-35,10,0),le=-43,re=-47,lk=8,rk=8)
+  if kind=='point':return F.biped(lean=2,r=(-70,9,-5),re=-20,l=(-9,12,0),le=-12,turn=-8)
+  if kind=='push':return F.biped(lean=-14,pitch=7,l=(-85,12,0),r=(-85,12,0),le=-12,re=-12,step=24*st,lk=12,rk=14)
+  if kind=='celebrate':return F.biped(lean=3,pitch=4+br,l=(-100-12*st,35,0),r=(-100+12*st,36,0),le=-35,re=-34,lk=14,rk=13)
+  return a
+ if role=='hero':
+  if n in ['s01','s01c','s03','s03c','s04','s04c','s05','s05b','s05c','s06','s06b','s07c','s08','s08d']:
+   vis=True;x=1.5;fc=0;a=action('read')
+  if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=16;a=action('sad')
+  if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-3.0
+  if n=='s05b':x=2.65;fc=5;a=action('fear')
+  if n=='s05c':x=3.2;y=-3.4
+  if n=='s06b':x=-.9;y=-2.4;z=2.9*F.e(p);a=action('push');a['Hips']=(0,0,180)
+  if n=='s07c':x=1.1;fc=5;a=action('fear')
+  if n=='s08':x=1.06;y=-3.1;fc=4;a=action('push');a['Hips']=(0,0,-36)
+  if n=='s08d':x=.6;fc=1;a=action('celebrate')
+  if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=1
+  if n in ['s06c','s07b','s08b','s08c']:vis=n!='s06c';x=-1.8;fc=5 if n in ['s07b','s08b'] else 1;a=action('fear' if n in ['s07b','s08b'] else 'celebrate')
+  return F.cape(a,T,.45),V((x,y if vis else 62,z)),fc,0
+ if n=='s02':
+  a=F.biped(yaw=-4,lean=2+3*F.e(t,.8,2.15)+.5*sin(tau*.42*t),turn=-12,pitch=12,tilt=-4,l=(-20,10,1),r=(-36,12,1),le=-27,re=-46,lk=10,rk=6,step=2)
+  return a,V((.35,-2.1,0)),5
+ if n in ['s01b','s02b','s02c','s02d','s03b','s03c','s04','s04b','s04c','s05c','s06','s06c','s07','s07b','s08b','s08c','s08d']:
+  vis=True;x=.8;fc=0;a=action('point')
+ if n=='s01b':x=1.5;y=-2.45-F.e(p)*.8;fc=1;a=action('walk')
+ if n=='s02b':x=2.1;fc=5;a=action('fear')
+ if n=='s02c':x=1.6;fc=5;a=action('read')
+ if n=='s02d':x=0;y=-1.2-2*F.e(p);fc=5;a=action('walk' if p<.45 else 'fear');z=.5*(1-F.e(p,.35,.7));a['Chest']=(-32*F.e(p,.45,.72),0,9)
+ if n=='s03b':x=0;y=-2.0;fc=4;a=action('push')
+ if n in ['s03c','s04','s04c']:x=1.5;y=-1.3;fc=16 if n!='s03c' else 4;a=action('point')
+ if n=='s04b':x=2.7;y=-1.8
+ if n=='s04c':a['Head']=(3,0,-18+12*sin(tau*t))
+ if n=='s05c':x=0;y=-3.9;a=action('push');fc=4
+ if n=='s06':x=1.7;y=-1.8;fc=4;a=action('point')
+ if n=='s06c':x=.1;y=-2.1;fc=1;z=.4;a=action('celebrate')
+ if n=='s07':x=.25;y=-2.3;fc=1 if p<.28 else 5;a=action('celebrate' if p<.28 else 'fear');z=.4
+ if n=='s07b':x=1.7;y=-2.2;fc=5;a=action('fear')
+ if n=='s08b':x=1.6;y=-2;fc=5 if p<.64 else 1;a=action('fear')
+ if n=='s08c':x=1.4;y=-2.5;fc=1;a=action('celebrate')
+ if n=='s08d':x=2.9;y=-2.3;fc=1;a=action('celebrate')
+ return a,V((x,y if vis else 64,z)),fc
+F.act_s=lambda n,t,T:pose(n,t,T,'hero')
+F.act_d=lambda n,t,T:pose(n,t,T,'dad')
+def cam(n,t,T,d):
+ p=F.e(t,0,d);pos=V((.35+.35*p,-13.9+.6*p,4.4));tar=V((0,-2.75,3.05));lens=37;stop=3.0
+ if n=='s02':return V((-.97+.25*F.e(t,0,12),-12.15+.60*F.e(t,0,12),3.72)),V((-.35,-2.25,3.48)),38+2*p,1.8,1.6,V((0,-2.7,3.57)),.05,0
+ if n in ['s01b','s02c','s03b','s05b','s05c','s06c','s07b','s08b','s08c']:pos=V((.8,-18.2+.5*p,6.4));tar=V((0,-2.5,3));lens=34
+ if n in ['s04b']:pos=V((.4,-12.2,4.8));tar=V((.2,-2.5,3.85));lens=40
+ if n=='s06b':pos=V((1.0,-13.8,4.8+2.1*p));tar=V((-.7,-2.5,3.7+1.6*p))
+ if n=='s07c':pos=V((1.8,-13-1.8*F.e(p,.5,1),5.1+4.0*F.e(p,.5,1)));tar=V((0,-2.3,3.6));lens=35
+ if n=='s08':pos=V((2.0,-11.7,4.2));tar=V((-.2,-2.5,3.15))
+ return pos,tar,lens,0,stop,tar,.035,0
+F.cam_at=cam
+F.setup();S.render.compositor_device='CPU';S.render.compositor_denoise_device='CPU';S.cycles.adaptive_min_samples=min(F.SPP,12)
+S.frame_end=cuts[-1]['end12']*2
+for o in(F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.DROP,F.SPARK,F.COLD,F.MIST,F.SMOKE,F.CORE,F.EYE,*F.RING,*[v[0] for v in F.FL.values()]):o.hide_render=True
+for o in F.CROWD:o.hide_render=True
+for o in F.FERRY:o.hide_render=True
+for o in F.FERRY:
+ for ch in o.children_recursive:ch.hide_render=True
+for o in F.SR.children_recursive:o.hide_render=False
+for o in F.DR.children_recursive:o.hide_render=False
+for o in F.TOWN:o.hide_render=False
+F.BED.hide_render=True;F.FARP.hide_render=False
+for k in F.GL:
+ for o in F.GL[k]:o.hide_render=True
+def mat(n,c,m=0):
+ ma=bpy.data.materials.new(n);ma.diffuse_color=F.lin(c);ma.use_nodes=True;bs=ma.node_tree.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=F.lin(c);bs.inputs['Roughness'].default_value=.43;bs.inputs['Metallic'].default_value=m;return ma
+wood=mat('Town wood','63382a');trim=mat('Brass trim','be9b66',.18);cream=mat('Ceramic','e0d6b7');sand=mat('Sandbag linen','b5a080');steel=mat('Workshop steel','7a91a1',.5);stone=mat('Dam stone','84949d');rubber=mat('Tire','393c45');orange=mat('Coach enamel','cba156');glass=mat('Coach windows','506b7c',.24);red=mat('Flags','b64e54');blue=mat('Water bottle','73a8bd');bread=mat('Bread','c28352')
+props={};anims={}
+def add(id,o):
+ props.setdefault(id,[]).append(o);return o
+def cube(id,n,p,d,ma,bevel=.045):
+ bpy.ops.mesh.primitive_cube_add(size=1,location=p);o=bpy.context.object;o.name=n;o.dimensions=d;bpy.ops.object.transform_apply(location=False,rotation=False,scale=True);o.data.materials.append(ma)
+ if min(d)>.02 and bevel:mod=o.modifiers.new('Soft toy edges','BEVEL');mod.width=min(bevel,min(d)*.23);mod.segments=3;o.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+ return add(id,o)
+def cylinder(id,n,p,r,d,ma,rot=(0,0,0)):
+ bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=r,depth=d,location=p,rotation=rot);o=bpy.context.object;o.name=n;o.data.materials.append(ma);return add(id,o)
+def page(id,key,p,w,h):
+ verts=[(-w/2,0,-h/2),(w/2,0,-h/2),(w/2,0,h/2),(-w/2,0,h/2)];me=bpy.data.meshes.new('Newsprint mesh');me.from_pydata(verts,[],[(0,1,2,3)]);me.update();uv=me.uv_layers.new(name='Print')
+ for lp in me.loops:uv.data[lp.index].uv=[(0,0),(1,0),(1,1),(0,1)][lp.vertex_index]
+ ob=bpy.data.objects.new('Newspaper: '+key,me);S.collection.objects.link(ob);ob.location=p;ma=mat('Ink '+key,'fff0c5');bs=ma.node_tree.nodes['Principled BSDF'];tex=ma.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(E/('gazette.png' if key=='cake' else 'town-pages/'+key+'.png')),check_existing=True);ma.node_tree.links.new(tex.outputs['Color'],bs.inputs['Base Color']);bs.inputs['Roughness'].default_value=.85;me.materials.append(ma);return add(id,ob)
+def desk(id,x=0,y=-3.7):
+ cube(id,'Counter', (x,y,.95),(5.9,1.18,1.9),wood,.075);cube(id,'Counter trim',(x,y,1.9),(6.05,1.3,.16),cream,.06)
+ for j in [-1,0,1]:cube(id,'Counter slat',(x+j*1.5,y-.59,.98),(.12,.11,1.65),trim)
+def wall(id,y=-1.35,h=4.8,w=11):
+ cube(id,'Old stone wall',(0,y,h/2),(w,.7,h),stone)
+ for i in range(3):
+  for j in range(int(w/1.7)):cube(id,'Masonry facing',(-w/2+.85+j*1.7,y-.4,(i+.5)*h/3),(1.62,.12,h/3-.06),stone)
+def festival(id):
+ cube(id,'Festival platform',(0,-1.25,.2),(10,4.8,.4),wood)
+ for x in [-4.85,4.85]:cube(id,'Banner post',(x,.8,2.9),(.22,.23,5.6),trim)
+ cube(id,'Banner top',(0,.8,5.6),(9.8,.14,.12),trim)
+ for k in range(7):cube(id,'Festival flags',(-4+k*1.33,.8,5.15),(.72,.08,.92),red if k%2 else orange)
+def bus(id,y=-.3):
+ kids=[];kids.append(cube(id,'Coach chassis',(0,y,.87),(4.5,6.5,.65),steel,.12));kids.append(cube(id,'Coach body',(0,y,2.25),(4.3,6.2,2.9),orange,.12))
+ for k in range(3):
+  for x in [-2.18,2.18]:kids.append(cube(id,'Coach window',(x,y-1.95+k*1.95,2.95),(.10,1.45,1.05),glass,.08))
+ for x in [-2.16,2.16]:
+  for a in [-2.0,2.0]:kids.append(cylinder(id,'Coach wheel',(x,y+a,.6),.63,.45,rubber,(0,pi/2,0)))
+ kids.append(cube(id,'Coach front window',(0,y-3.13,2.95),(3.6,.10,1.02),glass,.05));kids.append(cube(id,'Coach bumper',(0,y-3.24,1),(4.4,.28,.28),steel))
+ return [(o,o.location.copy()) for o in kids]
+def wheel(id,center):
+ bpy.ops.mesh.primitive_torus_add(major_radius=1.03,minor_radius=.10,major_segments=48,minor_segments=12,location=center,rotation=(pi/2,0,0));o=bpy.context.object;o.name='Iron valve';o.data.materials.append(trim);add(id,o);g=bpy.data.objects.new('Valve axis',None);S.collection.objects.link(g);g.location=center;add(id,g);bpy.context.view_layer.update();o.parent=g;o.matrix_parent_inverse=g.matrix_world.inverted()
+ for j in range(6):
+  spoke=cube(id,'Valve spoke',center,(.12,.13,2.0),steel);spoke.rotation_euler.y=j*pi/3;spoke.parent=g;spoke.matrix_parent_inverse=g.matrix_world.inverted()
+ return g
+desk('s01',-1.2);page('s01','rain',(-1.7,-4.16,3.15),2.0,2.45)
+for x,rot in [(-2.3,0),(1.5,.13)]:
+ cylinder('s01b','Umbrella pole',(x,-3.3,4.0),.036,2.6,steel);bpy.ops.mesh.primitive_cone_add(vertices=12,radius1=1.37,radius2=0,depth=.68,location=(x,-3.3,5.48));o=bpy.context.object;o.data.materials.append(red);add('s01b',o)
+desk('s01c',-1.4);page('s01c','lottery',(-1.7,-4.16,3.37),2.3,2.65)
+desk('s02',-.30);cube('s02','Paper holder',(-1.26,-4.085,2.15),(1.86,.30,.25),trim,.035);p=page('s02','cake',(-1.26,-4.16,3.28),1.67,2.0875);p.rotation_euler.z=radians(3)
+for y in (0,1):
+ for j in range(3):
+  bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=12,location=(.35+j*.54,-4.0+y*.32,2.10));o=bpy.context.object;o.scale=(.32,.20,.145);o.data.materials.append(bread);add('s02',o)
+wall('s02b',y=-1.6,h=5.7,w=7.5);cube('s02b','Closed door',(0,-2.05,2.2),(2.5,.22,4.4),wood);page('s02b','closed',(0,-2.19,3.65),1.60,1.95)
+bus('s02c',y=1.1);parcel=cube('s02c','Wedding cake box',(.7,-3.35,2.3),(1.8,1.6,1.15),cream,.06)
+for i in range(3):cube('s02d','Stair',(0,-1.3-i*.92,.15+i*.14),(4.9,.92,.30+i*.28),stone)
+layers=[(cylinder('s02d','Cake tier',(0,-4.3,.25+i*.43),.94-i*.22,.42,cream if i%2==0 else red),i) for i in range(3)]
+desk('s03',-1.5);page('s03','flood',(-1.9,-4.2,3.33),2.2,2.7)
+for r in range(2):
+ for j in range(4):cube('s03b','Sandbag',(-2.9+j*1.74+r*.3,-3.7,.32+r*.59),(1.65,.76,.58),sand,.13)
+desk('s03c');cylinder('s03c','Glass bottle',(0,-3.6,2.36),.23,.85,blue);cylinder('s03c','Bottle stopper',(0,-3.6,2.86),.175,.14,steel)
+desk('s04');page('s04','editor',(0,-2.8,4.2),2.6,2.75)
+desk('s04b');cube('s04b','Printing machine',(0,-3.1,3.3),(3.3,.5,2.5),steel,.1)
+rollers=[cylinder('s04b','Ink roller',(0,-3.5,2.77+i*.79),.35,2.9,trim,(0,pi/2,0)) for i in range(2)];news=page('s04b','rain',(0,-3.9,2.9),1.9,2.35);page('s04b','clock',(0,-3.1,5.5),1.85,1.85)
+desk('s04c');page('s04c','archive',(0,-2.7,4.3),2.6,2.5)
+for j in range(5):cube('s04c','Saved editions',(0,-3.7,2.02+j*.06),(2.9,1.0,.05),cream)
+desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25)
+coach=bus('s05b',.5);page('s05b','exit',(-3.5,-2,2.7),2.25,2.75);coachpush=bus('s05c',.6)
+cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,4.1),2.25,2.5)
+wall('s06b',y=-1.6,h=3.8,w=10)
+for j in range(5):cube('s06b','Climb foothold',(-.9,-2.05,.39+j*.7),(1.23,.66,.25),stone)
+for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
+torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
+wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(-1.0,-1.85,2.9))
+desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
+F.bake()
+def update(n,t,T):
+ p=progress(n,t)
+ for id,obs in props.items():
+  for o in obs:o.hide_render=id!=n
+ for o in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.DROP,F.SPARK,F.COLD,F.MIST,F.SMOKE,*[v[0] for v in F.FL.values()]):o.hide_render=True
+ for l in (F.RIM,F.FILL,F.WARM,F.P1,F.P2,F.P3,F.BEACON,F.KEY):l.data.energy=0
+ F.face('Soovierr',pose(n,t,T,'hero')[2]);F.face('Dad',pose(n,t,T,'dad')[2])
+ F.SKY['sky'].default_value=.5 if n=='s02' else .47;F.SKY['flash'].default_value=0
+ F.SKY['moon'].inputs[0].default_value,F.SKY['moon'].inputs[1].default_value,F.SKY['moon'].inputs[2].default_value=V((.3,-1,.62)).normalized()
+ S.view_settings.exposure=.18;F.CMP['fog'].default_value=(.030,.050,.085,1);F.CMP['amt'].default_value=.30;S.world.mist_settings.start=16;S.world.mist_settings.depth=120;S.world.mist_settings.falloff='LINEAR'
+ F.KEY.data.color=(.55,.75,1);F.fx.aim(F.KEY,(20,-60,45),(0,0,0));F.KEY.data.energy=.95
+ F.light(F.WARM,(-3.45,-5,5.05),940,'ffb26d',(0,-2.1,3.4));F.light(F.RIM,(3.3,.5,6.5),1650,'89bdff',(0,-2.1,3.4));F.light(F.FILL,(1.8,-7.6,3.9),365,'9dc0ff',(0,-2.1,3.2))
+ F.CMP['glare'].inputs['Strength'].default_value=.32;F.CMP['lens'].inputs['Distortion'].default_value=-.012;F.CMP['lens'].inputs['Dispersion'].default_value=.006
+ for chain,sh in [(coach,'s05b'),(coachpush,'s05c')]:
+  if n==sh:
+   for o,v in chain:o.location=v+V((0,1.65*F.e(p) if n=='s05c' else -2*F.e(p,0,.48),0))
+ if n=='s02c':parcel.location=F.bone(DR,'R_Wrist',(0,-.25,0))+V((-.4,-.2,.3))
+ if n=='s02d':
+  u=F.e(p,.44,.84);h=F.bone(DR,'R_Wrist',(0,-.2,0))
+  for o,i in layers:o.location=(h+V((0,-.2,.2+i*.43))).lerp(V((.6,-4.1,.25+i*.32)),u);o.rotation_euler.y=-1.15*u
+ if n=='s04b':news.location.z=3.75-1.2*F.e(p);[setattr(o.rotation_euler,'y',p*16) for o in rollers]
+ if n=='s07':
+  u=F.e(p,.30,.70);h=F.bone(DR,'R_Wrist',(0,-.1,.05));torch.location=h.lerp(V((-2,-3.5,.6)),u);torch.rotation_euler.y=2.0*u;F.flame('fire0',torch.location+V((.35*sin(2*u),0,.8-.5*u)),.46);F.light(F.P1,torch.location,180,'ff9e39')
+ if n=='s07b':
+  for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.95)),1.05+.2*sin(t*4+i),1.2)
+  F.light(F.P1,(-2.6,-3,1.4),650,'ff922e');F.light(F.P2,(2.6,-3,1.4),680,'ff9f36')
+ if n=='s08':valve.rotation_euler.y=2.2*F.e(p)
+ if n in ['s07c','s08b','s08c']:
+  # Native FFT SWELL/CHOP and shader water from author's current pinned kit.
+  F.W.tick(T)
+  level=3.3 if n=='s07c' else (.12+.48*F.e(p))
+  cy=3.4 if n=='s07c' else -4.2
+  F.water(F.SEA,F.W.sea(0,cy,span=14 if n=='s07c' else 19,n=560,level=level,rough=.12))
+  if n=='s08b' and p<.7:
+   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.75)),max(.03,1.15*(1-F.e(p,.25,.7))))
+   F.light(F.P1,(0,-3.2,1),600*(1-F.e(p,.25,.7)),'ff922e')
+ for v,k in F.fx.CLOCK:v.default_value=T*k
+# Validate exact native 24-fps cut receipts and render only requested still/frame ranges.
+os.makedirs(F.OUT,exist_ok=True)
+for fr in F.FR:
+ n,s0,s1=shot(fr);t=(fr-s0)/24;T=(fr-1)/24;t0=time.time();S.frame_set(fr);bpy.context.view_layer.update();update(n,t,T);bpy.context.view_layer.update()
+ for role,rig in [('hero',SR),('dad',DR)]:
+  if pose(n,t,T,role)[1].y<50:
+   h=F.bone(rig,'Head',(0,-.55,.05));q=world_to_camera_view(S,CAM,h);print('QA_FACE',n,fr,role,[round(v,3) for v in q],flush=True)
+ p=f'{F.OUT}/{fr:04}.jpg';S.render.filepath=os.path.abspath(p);bpy.ops.render.render(write_still=True);print('SAVED',fr,n,round(time.time()-t0,2),flush=True)

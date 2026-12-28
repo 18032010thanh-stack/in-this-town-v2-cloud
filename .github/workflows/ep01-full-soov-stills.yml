@@ -1,0 +1,30 @@
+name: EP01 · SoovWrld all cut still proof (no motion)
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-full-soov-stills.yml','projects/ep01-full-proof/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-native-all-cut-proofs
+  cancel-in-progress: false
+jobs:
+  stills:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: projects/ep01-full-proof
+          persist-credentials: false
+      - run: bash projects/ep01-full-proof/render-soov.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-soov-full-proof-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
