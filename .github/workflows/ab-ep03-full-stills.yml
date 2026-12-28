@@ -1,4 +1,4 @@
-name: EP03 native Soov shot coverage
+name: EP03 native Soov contact and staging repair
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -17,11 +17,13 @@ jobs:
       matrix:
         include:
           - part: 1
-            frames: '236,409,551,652,740,817'
+            frames: '69,236,409,551,652,740'
           - part: 2
-            frames: '881,1003,1320,1432,1515,1637'
+            frames: '817,881,1003,1165,1320,1432'
           - part: 3
-            frames: '1759,2051,2160,2293,2459,2611,2739'
+            frames: '1515,1637,1759,1906,2051,2160'
+          - part: 4
+            frames: '2293,2459,2611,2739'
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -55,7 +57,7 @@ jobs:
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-soov-shot-coverage-${{ matrix.part }}
+          name: ep03-soov-contact-repair-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7

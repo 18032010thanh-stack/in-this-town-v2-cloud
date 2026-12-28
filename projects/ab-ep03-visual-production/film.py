@@ -94,6 +94,7 @@ for ob in DR.children_recursive:
  if ob.type=='MESH' and ob.name.endswith('RightFoot'):
   for k in range(len(ob.data.materials)):ob.data.materials[k]=sockmat
 # Story-specific grey visitor shoes; keep the native geometric silhouette and armature.
+PIP_ORIGINAL={o:tuple(o.data.materials) for o in PR.children_recursive if o.type=='MESH'}
 charcoal=M('Visitor charcoal felt','54616d',.6,.03)
 for ob in PR.children_recursive:
  if ob.type=='MESH' and ('Foot' in ob.name or 'LowerLeg' in ob.name):
@@ -140,7 +141,9 @@ def collection(f):
  before=set(S.objects);f();new=set(S.objects)-before;return new
 def parent_room():
  for i in range(-10,11):B('Floor timber',(i*.8,0,-.085),(.79,19,.17),wood,.012)
- B('Blue wall',(0,4.6,4.5),(17,.25,9),navy,.06)
+ B('Blue wall',(0,4.6,4.5),(24,.25,9),navy,.06)
+ B('House ceiling',(0,.6,9.15),(24,11.5,.2),navy,.04)
+ B('Right wall return',(11.7,.6,4.5),(.25,9.5,9),navy,.04)
  B('Panel frame',(0,4.42,4.25),(16,.12,.18),warm,.025)
  for x in [-6.5,6.5]:B('Wall timber upright',(x,4.4,4.5),(.2,.2,9),wood,.03)
  B('Window moon panel',(-4.35,4.38,5.55),(3.5,.18,3.0),glass,.04)
@@ -169,13 +172,16 @@ def dogset():
  E('Puppy tummy',(0,-.2,4.2),(.67,1.05,.38),dogmat)
  E('Puppy head',(0,.79,4.23),(.51,.52,.46),dogmat)
  E('Puppy muzzle',(0,1.11,4.31),(.38,.30,.22),cream)
- E('Puppy nose',(0,1.32,4.40),(.18,.12,.10),earmat)
+ E('Puppy nose',(0,1.37,4.40),(.18,.12,.10),earmat)
+ for x in [-.23,.23]:E('Puppy dark eye',(x,1.19,4.46),(.068,.038,.075),earmat)
  for x in [-.38,.38]:
   E('Puppy floppy ear',(x,.88,4.06),(.19,.40,.16),earmat)
   for y in [-.83,.34]:
    E('Puppy paw',(x,y,4.56),(.17,.19,.53),dogmat)
  E('Puppy tail',(0,-1.14,4.18),(.21,.44,.18),dogmat)
 dog=collection(dogset)
+for o in dog:
+ o.location.x=-o.location.x;o.location.y=-o.location.y;o.rotation_euler.z+=pi
 def living_set():
  B('Sofa block base',(0,1.07,.67),(5.85,2.57,1.34),green,.19)
  B('Sofa seat upholstery',(0,.61,1.48),(5.2,1.83,.48),green,.16)
@@ -254,6 +260,30 @@ def place(r,sc,angles,loc,rot=(0,0,0),anchor='Hips',support=None):
   d=bpy.context.evaluated_depsgraph_get();pts=[(v.matrix_world@V(q)).z for o in obs for v in [o.evaluated_get(d)] for q in v.bound_box]
   if pts:r.location.z+=support-min(pts)
  bpy.context.view_layer.update()
+def seated(br=0):
+ a=biped(lean=10+br,pitch=25+br,l=(-18,9,0),r=(-18,9,0),le=-31,re=-31,lk=65,rk=65,spread=5)
+ for lab in ('L','R'):
+  a[lab+'_Hip']=(-86,0,0);a[lab+'_Knee']=(91,0,0);a[lab+'_Ankle']=(-5,0,0)
+ return a
+def point_hand(r,side,target,steps=8):
+ # Native armature CCD in actual joint space. No hand proxy, report residual after bounded rotations.
+ target=V(target);w=side+'_Wrist'
+ for i in range(steps):
+  for name in (side+'_Elbow',side+'_Shoulder'):
+   pb=r.pose.bones[name];a=bone(r,w,(0,0,0));p=bone(r,name,(0,0,0))
+   aa=a-p;bb=target-p
+   if aa.length<1e-5 or bb.length<1e-5:continue
+   delta=aa.rotation_difference(bb);qg=r.matrix_world.to_quaternion()@pb.matrix.to_quaternion()
+   delta=Quaternion(delta.axis,min(delta.angle,.38))
+   pb.rotation_quaternion=pb.rotation_quaternion@(qg.inverted()@delta@qg)
+   bpy.context.view_layer.update()
+ return (bone(r,w,(0,0,0))-target).length
+def visitor_wardrobe(visitor):
+ for o,mats in PIP_ORIGINAL.items():
+  for i,m in enumerate(mats):
+   if visitor and not 'Head' in o.name and not 'Face' in o.name:
+    o.data.materials[i]=charcoal
+   else:o.data.materials[i]=m
 def face_at(r,i):
  role=r.name.split('_')[0];face(role,i)
 def envelope(a,b,u):
@@ -266,7 +296,7 @@ def restored(r):
 def stage(f):
  shot=next(s for s in CLOCK if s['start24']<=f<=s['end24'])
  action=shot['action'];kind=shot['stage'];T=(f-1)/24;u=(f-shot['start24'])/max(1,shot['end24']-shot['start24']);br=1.1*sin(tau*.42*T);k=envelope(.18,.83,u);ramp=envelope(.05,.8,u)
- S.frame_set(f)
+ S.frame_set(f);visitor_wardrobe(action in ('bed-danger','tall','knees','under','reach','pull','exit'));CONTACT=[]
  for o in room|bed|dog|living|bank|dining|hall|stairs|{pillow,drag_rug}|under_objects:o.hide_render=True
  for r in native_rigs:show(r,False)
  for o in shoe_parts:o.location=shoe_home[o]
@@ -277,31 +307,42 @@ def stage(f):
   if action=='under':pass
   if action=='reach':
    # Rigged native arm reaches, knees still straight. Lean from hips, not a knee bend.
-   place(PR,(.80,.88,1.48),biped(lean=45+36*k,r=(-75-37*k,6,0),re=-3,lk=-5,rk=-5,spread=5),( -.32,2.28,3.00),rot=(0,0,.14),support=.02)
+   place(PR,(.80,.88,1.48),biped(lean=78+12*k,r=(-102,3,0),re=-5,lk=-5,rk=-5,spread=5),(-.32,2.28,3.00),rot=(0,0,.14),support=None)
+   ground(PR,'Foot')
+   PR.pose.bones['R_Elbow'].scale=(1,1.42,1);bpy.context.view_layer.update()
+   goal=(.30,.48,.58)
+   CONTACT.append(('visitor reach',round(point_hand(PR,'R',goal),3)))
   if action=='pull':
    DR.location.y-=1.9*k
+   place(SR,.62,cape(biped(l=(-86,10,0),r=(-90,6,0),le=-14,re=-20,lk=5,rk=5),T,.10),(-1.7,-1.35,.68),rot=(-pi/2,0,pi/2),support=.05)
+   bpy.context.view_layer.update();goal=bone(DR,'R_Ankle',(0,0,0));CONTACT.append(('hero to elder ankle',round(point_hand(SR,'R',goal),3)))
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4
-   show(SR,False)
+   show(SR,True)
   if action=='exit':
    DR.location.y-=1.9
-   PR.location.y+=3.7*k
+   place(PR,(.80,.88,1.48),biped(lean=3,pitch=0,lk=-5,rk=-5,step=6*sin(tau*T*.7),r=(-14,3,0),re=-10),(-.32,2.28+3.7*k,3),support=.02)
+   hand=bone(PR,'R_Wrist',(0,0,0));shift=hand-V((.15,.4,.48));shift.z-=.12
    for o in shoe_parts:
-    o.location.y+=3.7*k;o.location.z+=.9*k
+    o.location=shoe_home[o]+shift
     if o.name.startswith('Sock behind'):o.hide_render=True
   CAM.location=under_cam[0]+V((.035*wob(T,3,.6),-.055*k,.025*wob(T,6,.7)))
   CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3];CAM.data.dof.aperture_fstop=1.6
   # 06a remains the same exact camera at the shot midpoint; no geometry change.
   if action=='under':CAM.location=under_cam[0]
-  bpy.context.view_layer.update();return shot
+  if action=='pull':
+   CAM.location=V((-1.18,-3.0,1.20));tg=V((.40,.2,.75));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=20;CAM.data.dof.focus_distance=(tg-CAM.location).length
+  if action=='exit':
+   CAM.location=V((-4.8,1.1,2.3));tg=V((-.32,2.28+3.7*k,3.0));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=21;CAM.data.dof.focus_distance=(tg-CAM.location).length
+  shot['contacts']=CONTACT;bpy.context.view_layer.update();return shot
  enable(room)
  if kind in ('hall','stairs'):enable(hall)
  if kind=='stairs':enable(stairs)
  if kind=='bed':enable(bed)
  if kind=='living' or kind=='drag':enable(living)
  if kind=='bank':enable(bank)
- if kind in ('dining','dining-open'):enable(dining)
+ if kind=='dining-open':enable(dining)
  if kind in ('dining','ending'):
   for o in under_objects:
    if any(o.name.startswith(z) for z in ('Woven hanging','Sewn linen','Table walnut leg','Family table','Rug textile','Rug woven border')):o.hide_render=False
@@ -320,50 +361,69 @@ def stage(f):
   place(PR,(.80,.88,1.48),biped(lean=(8+10*sin(u*pi)) if action=='knees' else br,lk=-5,rk=-5,spread=5,l=(-4,10,0),r=(-4,11,0),step=0),(0,1.8,3),support=0);face_at(PR,17)
  if action=='dog':enable(dog)
  if action=='heels':
-  place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.5,1.0),(pi/2,0,0),support=.06);face_at(SR,16)
+  place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.9,1.0),(-pi/2,0,0),support=.06);face_at(SR,16)
   place(GR,.83,regular(r=(-71,9,0),re=-30,turn=-14),(3.41,-.4,2.4),support=0);face_at(GR,14)
  if action=='pillow':
-  place(GR,.77,biped(lean=br,r=(-90,4,0),re=-20,lk=45,rk=45),(2.3,-1.4,1.8),support=0);face_at(GR,0)
-  pillow.hide_render=False;pillow.location=(.4,-1.3,.30+.45*(1-k))
+  place(GR,.73,biped(lean=26+br,r=(-65,8,0),re=-20,lk=78,rk=78),(2.9,-.3,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
+  pillow.hide_render=False;pillow.location=(1.8,-.56,.30+.45*(1-k));CONTACT.append(('mother pillow',round(point_hand(GR,'R',pillow.location+V((.45,0,.23))),3)))
  if action=='bank':
-  place(DR,.82,sleepy(),(0,.76,1.65),support=None);face_at(DR,23)
+  place(DR,.80,seated(br),(0,.76,1.95),support=None);face_at(DR,23)
   place(GR,.80,regular(turn=-10),(3.8,.3,2.4),support=0);face_at(GR,0)
  if action=='eat':
-  place(DR,.82,sleepy(),(-2.1,1.95,1.68));face_at(DR,23)
-  place(SR,.72,cape(regular(turn=-17),T,.1),(1.95,1.95,1.74));face_at(SR,14)
+  place(DR,.80,seated(br),(-1.85,1.95,1.99));face_at(DR,23)
+  place(SR,.67,cape(seated(br),T,.1),(1.85,1.95,1.99));face_at(SR,14)
  if action=='catch':
   place(DR,.85,biped(lean=13+24*k,pitch=20+10*k,rk=16,lk=14),(0,0,2.20),rot=(0,.10+.18*k,0),support=0);face_at(DR,23)
-  place(PR,.98,regular(r=(-88,12,0),re=-24,turn=20),(-2.15,-.3,2.4),rot=(0,0,.55),support=0);face_at(PR,14)
+  place(PR,.98,regular(r=(-88,12,0),re=-24,turn=20),(-2.05,-.3,2.4),rot=(0,0,.55),support=0);face_at(PR,14)
+  CONTACT.append(('father support elder',round(point_hand(PR,'L',bone(DR,'R_Shoulder',(0,0,0))),3)))
  if action=='handoff':
   place(SR,.72,cape(regular(l=(-88,9,0),r=(-89,9,0),le=-45,re=-45),T,.12),(-1.85,-1.0,2.0),rot=(0,0,.34),support=0);face_at(SR,0)
   place(PR,.95,regular(l=(-73,5,0),r=(-84,6,0),le=-24,re=-26),(1.55,.4,2.4),rot=(0,0,-.47),support=0);face_at(PR,0)
   place(GR,.90,regular(turn=-8),(3.6,2,2.5),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(.25-1.1*k,-1.2,2.25-.2*k)
+  CONTACT.append(('hero pillow',round(point_hand(SR,'R',pillow.location+V((-.55,0,.12))),3)));CONTACT.append(('father pillow',round(point_hand(PR,'R',pillow.location+V((.55,0,.12))),3)))
  if action in ('sofa','shake','clock'):
-  place(DR,.82,sleepy() if action!='shake' else biped(lean=15+br,pitch=25+3*sin(3*T),l=(-26,9,0),r=(-26,9,0),le=-31,re=-42,lk=65,rk=65),(0,.9,1.87));face_at(DR,23 if action!='sofa' or u>.32 else 0)
+  place(DR,.80,seated(br),(0,.70,1.99));face_at(DR,23 if action!='sofa' or u>.32 else 0)
   place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.4,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
+  if action=='shake':CONTACT.append(('hero elder shoulder',round(point_hand(SR,'L',bone(DR,'L_Shoulder',(0,0,0))),3)))
  if action=='stairs':
   place(SR,.74,cape(regular(pitch=-20,turn=8),T,.2),(-1.95,-1.15,2.2),rot=(0,0,.3),support=0);face_at(SR,14)
  if action=='drag':
   drag_rug.hide_render=False;drag_rug.location=(.0,-.25-2*k,.08)
   place(DR,.85,biped(lk=4,rk=10,pitch=10),(0,-.25-2*k,.85),(-pi/2,0,-pi/2),support=.15);face_at(DR,23)
-  place(SR,.73,cape(biped(lean=-20+4*sin(tau*T),l=(-88,13,0),r=(-90,13,0),le=-15,re=-15,lk=30,rk=30),T,.12),(-2.6,-.66-2*k,1.9),rot=(0,0,pi/2),support=.02);face_at(SR,17)
+  place(SR,.70,cape(biped(lean=42+4*sin(tau*T),l=(-65,13,0),r=(-65,13,0),le=-15,re=-15,lk=76,rk=76),T,.12),(-3.15,-.66-2*k,1.65),rot=(0,0,pi/2),support=.02);face_at(SR,17)
+  for side,dy in [('L',.48),('R',-.48)]:CONTACT.append(('rug grip '+side,round(point_hand(SR,side,(-2.45,-.25-2*k+dy,.16)),3)))
  if action=='curtain':
-  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(2.60,-1.75,2.0),rot=(0,0,-.45),support=0);face_at(SR,14)
+  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(2.70,.57,2.0),rot=(0,0,-.45),support=0);face_at(SR,14)
+  CONTACT.append(('curtain hem',round(point_hand(SR,'R',(2.15,.08,1.6)),3)))
   # Rug visible as physical reason for elder transfer.
   drag_rug.hide_render=False;drag_rug.location=(0,-2.0,.08)
  if action in ('wake','punchline'):
   # camera looks into low opposite side of the table, no high mesh blocks the face.
-  place(DR,.80,biped(lean=18+br,pitch=-6-15*k,r=(-28-50*k,12,0),re=-23,lk=25,rk=25),(.9,-1.6,1.25),rot=(-1.05+.36*k,0,-pi/2),support=.12);face_at(DR,0 if action=='wake' else 8)
-  place(SR,.70,cape(biped(lean=10,pitch=-6,l=(-50,10,0),r=(-40,10,0),le=-20,lk=32,rk=32),T,.10),(-1.45,-2.0,1.35),rot=(-.95,0,pi/2),support=.1);face_at(SR,14)
+  place(DR,.67,biped(lean=18+br,pitch=-6-15*k,r=(-28-50*k,12,0),re=-23,lk=25,rk=25),(.9,-1.25,1.05),rot=(-pi/2+.25*k,0,pi),support=.12);face_at(DR,0 if action=='wake' else 16)
+  place(SR,.60,cape(biped(lean=10,pitch=-6,l=(-50,10,0),r=(-40,10,0),le=-20,lk=32,rk=32),T,.10),(-1.20,-1.22,1.0),rot=(-pi/2+.18*k,0,pi),support=.1);face_at(SR,14)
  # Motion/camera direction sampled from measured clock. Native 24mm-height vertical lens.
  cp=V(shot['camera']);tg=V(shot['target']);lens=shot['lens']
  if action=='bed-danger':cp=V((-5.1,-11.5,6.35));tg=V((-.65,.15,4.60));lens=21
  if action in ('sofa','shake','clock'):cp=V((-3.5,-11.2,4.10));tg=V((.6,.8,2.65));lens=25
+ if action=='dog':cp=V((-4.1,-8.3,6.7));tg=V((0,0,3.5));lens=29
+ if action=='heels':cp=V((-.4,-7.7,.95));tg=V((0,-3.25,.75));lens=23
+ if action=='pillow':cp=V((5.8,4.3,2.9));tg=V((1.6,-.7,1.1));lens=23
+ if action=='bank':cp=V((-.8,-9.3,3.3));tg=V((0,.7,2.4));lens=32
+ if action=='eat':cp=V((0,-10.4,5.2));tg=V((0,1.2,3.0));lens=23
+ if action=='catch':cp=V((-.8,-11.2,4.4));tg=V((-.9,0,2.58));lens=24
+ if action=='handoff':cp=V((-.8,-12,4.6));tg=V((.45,.1,2.60));lens=24
+ if action=='shake':cp=V((-.5,-8.2,4));tg=V((.65,.2,2.9));lens=32
+ if action=='clock':
+  cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.45,1,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.45,1,u));lens=28
+ if action=='drag':cp=V((-1.3,-11.8,4.2));tg=V((-.5,-1.7,1.15));lens=25
+ if action=='curtain':cp=V((4.6,5.0,2.35));tg=V((.9,.15,1.5));lens=20
+ if action in ('wake','punchline'):cp=V((.0,-6.6,2.0));tg=V((-.15,-2.95,1.15));lens=25
+
  cp+=(tg-cp).normalized()*(.25*k)+V((.045*wob(T,3,.6),.032*wob(T,4,.5),.045*wob(T,6,.8)))
  CAM.location=cp;CAM.rotation_quaternion=(tg-cp).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1.5 if action in ('tall','knees','drag') else .6))).to_quaternion()
  CAM.data.lens=lens;CAM.data.dof.focus_distance=(tg-cp).length;CAM.data.dof.aperture_fstop=1.6
- bpy.context.view_layer.update();return shot
+ shot['contacts']=CONTACT;bpy.context.view_layer.update();return shot
 # restore original close lighting for each under shot even when previous still was wide
 old_stage=stage
 def stage(f):
@@ -387,7 +447,7 @@ def lens_check(f,shot):
    p=inv@V((mnx+(mxx-mnx)*a,mny+(mxy-mny)*b,z))
    hit,loc,normal,index,obj,matrix=S.ray_cast(d,origin,(p-origin).normalized(),distance=.82)
    if hit and not obj.hide_render:res.append({'ray':[a,b],'object':obj.name,'depth':round((loc-origin).length,4)})
- return {'frame':f,'shot':shot['id'],'clip_start':CAM.data.clip_start,'near_hits':res}
+ return {'frame':f,'shot':shot['id'],'clip_start':CAM.data.clip_start,'near_hits':res,'contacts':shot.get('contacts',[])}
 out=Path(OUT);out.mkdir(parents=True,exist_ok=True);receipts=[]
 # Gate only; native still for requested frame list.
 for f in FR:
