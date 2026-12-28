@@ -1,1 +1,1 @@
-Rerun the two rejected window stills and complete pending 18 SoovWrld native proof stills. Fix native rig helper import. No motion.
+Selective B stills revision: retain accepted 01a; repair other 18 and revalidate 06a because new harbor lane may enter frame. Reserve geometry lane, hand/face framing, grounded bus. Still gate only.
