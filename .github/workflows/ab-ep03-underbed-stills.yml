@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   blockrig:
+    if: "!contains(github.event.head_commit.message, '[B only]')"
     name: A · author CTF · one still
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -37,7 +38,7 @@ jobs:
           cp "$p/EP03Still.tsx" "$p/proof-entry.tsx" src/
           npm run assets
           mkdir -p "$GITHUB_WORKSPACE/ep03-a"
-          test -f assets/kenney/furniture-kit/table.glb
+          test -f assets/kenney/furniture-kit/tableCross.glb
           node_modules/.bin/remotion still src/proof-entry.tsx UnderbedProof "$GITHUB_WORKSPACE/ep03-a/BlockRig-EP03.png" --frame=0 --concurrency=1 --gl=swangle --timeout=120000 --log=warn
           cd "$GITHUB_WORKSPACE/ep03-a"; python "$p/verify_still.py" BlockRig-EP03.png 540 960; sha256sum BlockRig-EP03.png > sha256.txt
       - uses: actions/upload-artifact@v4
@@ -47,6 +48,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   soov:
+    if: "!contains(github.event.head_commit.message, '[A only]')"
     name: B · native SoovWrld kit · one still
     runs-on: ubuntu-24.04
     timeout-minutes: 25

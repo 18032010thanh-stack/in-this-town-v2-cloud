@@ -9,7 +9,7 @@ import {bedroom} from "./world/Estate";
 import {pieces,finish} from "./world/ShowPieces";
 import {useAssetLibrary,type AssetLibrary} from "./kit/assets";
 import {usePost,POST_DEFAULTS} from "./kit/post";
-const MODELS=Object.fromEntries(["pillowLong","radio","books","plantSmall1","plantSmall3","cabinetBedDrawer","lampRoundTable","table","rugRectangle","loungeSofa","televisionVintage","bookcaseOpen"].map(n=>[n,"kenney/furniture-kit/"+n+".glb"])); MODELS.herb=MODELS.plantSmall1;
+const MODELS=Object.fromEntries(["pillowLong","radio","books","plantSmall1","plantSmall3","cabinetBedDrawer","lampRoundTable","tableCross","rugRectangle","loungeSofa","televisionVintage","bookcaseOpen"].map(n=>[n,"kenney/furniture-kit/"+n+".glb"])); MODELS.herb=MODELS.plantSmall1;
 const AS={models:MODELS,pbr:{fabric:"textures/fabric",concrete:"textures/concrete"}};
 const Z=4.7;
 function ellipse(root:THREE.Group,x:number,y:number,z:number,a:number,b:number,c:number,mat:THREE.Material){
@@ -26,7 +26,7 @@ function Scene({lib}:{lib:AssetLibrary}){
    // Fine boards continue the source bedroom timber floor.
    for(let i=-12;i<=12;i++){p.box(.018,.012,20,i,.001,4,finish("#543c2b",.04,.62));}
    p.model("loungeSofa",2.48,4.85,.002,-1.8,-.9);p.model("bookcaseOpen",5.3,-4.95,0,-3.6,.3);
-   const dining=p.model("table",2.92,0,0,Z+2.04);const size=dining.userData.size;dining.scale.set(7/size.x,1,4.2/size.z);
+   const dining=p.model("tableCross",2.92,0,0,Z+2.04);const size=dining.userData.size;dining.scale.set(7/size.x,1,4.2/size.z);
    const rug=p.model("rugRectangle",.067,.70,.003,Z+1.62,.03);rug.scale.x*=3.75/rug.userData.size.x;rug.scale.z*=5.40/rug.userData.size.z;
    const cloth=lib.pbr("fabric",{color:"#176465",repeat:[3,1]});
    // Hem partly lifted by the rug. Surface and folds single mesh; one slit at feet.
@@ -45,7 +45,7 @@ function Scene({lib}:{lib:AssetLibrary}){
    ro.rig.object.updateMatrixWorld(true);const hand=ro.rig.jointPosition("RightHand",V());ro.rig.object.position.add(V(-.77,.47,Z+.33).sub(hand));/* The boy IS this floor POV; his body cannot occupy his own lens. R15 remains staged to camera-left. */ro.rig.object.visible=false;g.add(ro.rig.object);
    const fg=lib.pbr("fabric",{repeat:[2,2]});fabricFinish(ro.rig,fg,{strength:.64});fabricFinish(ong.rig,fg,{strength:.64});
    // Locked knees; make the guest tall without creating a replacement skeleton.
-   const r=guest.rig;r.object.scale.set(.72,1.51,.91);r.object.rotation.y=Math.PI+.14;r.setPose({LeftUpperLeg:[0,0,-.05],RightUpperLeg:[.012,0,.06],LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0]});r.object.position.set(-.25,0,Z-2.18);groundRig(r,0,FEET);g.add(r.object);
+   const r=guest.rig;r.object.scale.set(.72,1.51,.91);r.object.rotation.y=Math.PI+.14;r.setPose({LeftUpperLeg:[0,0,-.05],RightUpperLeg:[.012,0,.06],LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0]});r.object.position.set(-.25,0,Z-2.18);groundRig(r,0,FEET);g.add(r.object);const grounded=contactShadows([r]);grounded.update({ground:()=>.023});g.add(grounded.root);
    // Story-specific sock/slipper visually distinct against the timber; retain the underlying R15 ankle.
    const terr=finish("#ae3c2e",.02,.91),seam=finish("#f5c3a0",.01,.78),sole=finish("#4a2530",.04,.75);
    const sock=finish("#e8d7b7",.02,.91); if(ong.rig.parts.RightFoot)ong.rig.parts.RightFoot.material=sock;
@@ -60,7 +60,7 @@ function Scene({lib}:{lib:AssetLibrary}){
    return g;
  },[lib]);
  applyCamera(camera,{pos:V(-.52,.73,Z+2.45),target:V(.04,.80,Z-.7),fov:62,near:.11,shake:0},1);
- camera.updateMatrixWorld(true);
+ camera.updateMatrixWorld(true);fx?.set({dof:.24,splitTone:.31,grade:.32});fx?.focus(V(.1,.45,Z-.4),camera,[V(.15,.42,Z-.40),V(-.43,.75,Z-2.18)]);
  return <primitive object={all}/>;
 }
 const Proof=()=>{const lib=useAssetLibrary(AS);return <AbsoluteFill style={{background:"#1b222c"}}>{lib&&<ThreeCanvas width={540} height={960} shadows dpr={1} gl={{antialias:false,outputColorSpace:THREE.SRGBColorSpace,preserveDrawingBuffer:true}}><Scene lib={lib}/></ThreeCanvas>}</AbsoluteFill>};
