@@ -1,0 +1,401 @@
+[
+  {
+    "word": "ở",
+    "start": 0.1,
+    "end": 0.2498,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "thị",
+    "start": 0.2502,
+    "end": 0.46,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "trấn",
+    "start": 0.46,
+    "end": 0.73,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "tôi",
+    "start": 0.73,
+    "end": 1.12,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "cứ",
+    "start": 1.24,
+    "end": 1.42,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "nói",
+    "start": 1.42,
+    "end": 1.75,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "dối",
+    "start": 1.75,
+    "end": 1.96,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "là",
+    "start": 1.96,
+    "end": 2.11,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "nước",
+    "start": 2.11,
+    "end": 2.32,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "dâng",
+    "start": 2.32,
+    "end": 2.56,
+    "method": "vosk measured",
+    "line": 1
+  },
+  {
+    "word": "tôi",
+    "start": 4.2333,
+    "end": 4.3527,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "bảo",
+    "start": 4.3527,
+    "end": 4.5633,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "bố",
+    "start": 4.5633,
+    "end": 4.8634,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "đèn",
+    "start": 4.8636,
+    "end": 5.1944,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "biển",
+    "start": 5.2233,
+    "end": 5.4633,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "sáng",
+    "start": 5.4933,
+    "end": 5.7933,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "rồi",
+    "start": 5.854,
+    "end": 6.1533,
+    "method": "vosk measured",
+    "line": 2
+  },
+  {
+    "word": "sóng",
+    "start": 8.205,
+    "end": 8.625,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "lập",
+    "start": 8.625,
+    "end": 8.895,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "tức",
+    "start": 8.895,
+    "end": 9.135,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "tràn",
+    "start": 9.135,
+    "end": 9.465,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "qua",
+    "start": 9.495,
+    "end": 9.705,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "mái",
+    "start": 9.705,
+    "end": 9.915,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "nhà",
+    "start": 9.915,
+    "end": 10.275,
+    "method": "vosk measured",
+    "line": 3
+  },
+  {
+    "word": "tôi",
+    "start": 11.3585,
+    "end": 11.4481,
+    "method": "vosk measured",
+    "line": 4
+  },
+  {
+    "word": "chộp",
+    "start": 11.4481,
+    "end": 11.7183,
+    "method": "vosk measured",
+    "line": 4
+  },
+  {
+    "word": "bộ",
+    "start": 11.7189,
+    "end": 11.8983,
+    "method": "vosk measured",
+    "line": 4
+  },
+  {
+    "word": "đàm",
+    "start": 11.9283,
+    "end": 12.2283,
+    "method": "vosk measured",
+    "line": 4
+  },
+  {
+    "word": "bố",
+    "start": 14.6617,
+    "end": 14.9917,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "ơi",
+    "start": 14.993,
+    "end": 15.3817,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "con",
+    "start": 15.5317,
+    "end": 15.7717,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "làm",
+    "start": 15.7717,
+    "end": 15.9817,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "vỡ",
+    "start": 15.9817,
+    "end": 16.1917,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "đèn",
+    "start": 16.1917,
+    "end": 16.5217,
+    "method": "vosk measured",
+    "line": 5
+  },
+  {
+    "word": "nước",
+    "start": 18.025,
+    "end": 18.205,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "rút",
+    "start": 18.205,
+    "end": 18.445,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "thuyền",
+    "start": 18.6746,
+    "end": 18.8546,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "bố",
+    "start": 18.8546,
+    "end": 19.0046,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "thoát",
+    "start": 19.0046,
+    "end": 19.1846,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "ra",
+    "start": 19.1846,
+    "end": 19.5146,
+    "method": "vosk measured",
+    "line": 6
+  },
+  {
+    "word": "mẹ",
+    "start": 21.3883,
+    "end": 21.7183,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "gọi",
+    "start": 21.7183,
+    "end": 21.9883,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "về",
+    "start": 21.9883,
+    "end": 22.4377,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "mẹ",
+    "start": 22.5583,
+    "end": 22.9183,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "không",
+    "start": 22.9483,
+    "end": 23.1883,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "sợ",
+    "start": 23.1883,
+    "end": 23.4883,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "chút",
+    "start": 23.4883,
+    "end": 23.6983,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "nào",
+    "start": 23.6983,
+    "end": 23.9983,
+    "method": "vosk measured",
+    "line": 7
+  },
+  {
+    "word": "sau",
+    "start": 25.555,
+    "end": 25.765,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "lưng",
+    "start": 25.765,
+    "end": 26.035,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "mẹ",
+    "start": 26.035,
+    "end": 26.305,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "cả",
+    "start": 26.335,
+    "end": 26.605,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "mặt",
+    "start": 26.605,
+    "end": 26.815,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "biển",
+    "start": 26.815,
+    "end": 27.085,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "bỗng",
+    "start": 27.085,
+    "end": 27.325,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "dựng",
+    "start": 27.325,
+    "end": 27.565,
+    "method": "vosk measured",
+    "line": 8
+  },
+  {
+    "word": "đứng",
+    "start": 27.595,
+    "end": 27.925,
+    "method": "vosk measured",
+    "line": 8
+  }
+]

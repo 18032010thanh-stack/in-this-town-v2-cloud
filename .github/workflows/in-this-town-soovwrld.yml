@@ -1,0 +1,105 @@
+name: In This Town - SoovWrld isolated render
+on:
+  push:
+    branches: [in-this-town-soovwrld-20261228]
+    paths: [projects/in-this-town-soovwrld/**, .github/workflows/in-this-town-soovwrld.yml]
+permissions:
+  contents: read
+concurrency:
+  group: town-soovwrld-${{ github.ref }}
+  cancel-in-progress: false
+defaults:
+  run:
+    working-directory: projects/in-this-town-soovwrld
+jobs:
+  plan:
+    if: contains(github.event.head_commit.message, '[town-draft]') || contains(github.event.head_commit.message, '[town-final]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: plan
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python - <<'PY'
+          import os,json
+          mode='final' if '[town-final]' in os.environ['MESSAGE'] else 'draft'
+          if mode=='final':
+              assert os.path.isfile('draft-approved.json'), 'Draft must be reviewed before final'
+              a=json.load(open('draft-approved.json'));assert a['reviewed_full_draft'] is True and a['draft_commit'] and a['draft_run']
+          step=2 if mode=='draft' else 1
+          frames=list(range(1,687,step))
+          count=16 if mode=='draft' else 20
+          matrix=[dict(i=i,start=s[0],end=s[-1],step=step) for i in range(count) if (s:=frames[len(frames)*i//count:len(frames)*(i+1)//count])]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as o:
+              print('mode='+mode,file=o);print('matrix='+json.dumps({'include':matrix},separators=(',',':')),file=o)
+          PY
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/town-tools/blender-5.3.1-linux-x64.tar.xz
+          key: town-soov-blender-5.3.1-32949925325b
+      - env:
+          TOWN_TOOLS: ${{ runner.temp }}/town-tools
+        run: bash bootstrap.sh
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/town-tools/blender-5.3.1-linux-x64.tar.xz
+          key: town-soov-blender-5.3.1-32949925325b
+      - env:
+          TOWN_TOOLS: ${{ runner.temp }}/town-tools
+        run: |
+          bash bootstrap.sh
+          bash render-range.sh "${{ needs.plan.outputs.mode }}" "${{ matrix.start }}" "${{ matrix.end }}" "${{ matrix.step }}" "${{ runner.temp }}/town-plates"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: town-plates-${{ matrix.i }}
+          path: ${{ runner.temp }}/town-plates/*.jpg
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: town-plates-*
+          path: ${{ runner.temp }}/town-all-plates
+          merge-multiple: true
+      - run: |
+          python -m venv "${{ runner.temp }}/post-env"
+          "${{ runner.temp }}/post-env/bin/pip" install numpy opencv-python-headless pillow
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          export PATH="${{ runner.temp }}/post-env/bin:$PATH"
+          bash assemble.sh "${{ needs.plan.outputs.mode }}" "${{ runner.temp }}/town-all-plates" "${{ runner.temp }}/In-This-Town-${{ needs.plan.outputs.mode }}.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: In-This-Town-${{ needs.plan.outputs.mode }}
+          path: |
+            ${{ runner.temp }}/In-This-Town-${{ needs.plan.outputs.mode }}.mp4
+            ${{ runner.temp }}/In-This-Town-${{ needs.plan.outputs.mode }}.probe.json
+          retention-days: 30
+          if-no-files-found: error
