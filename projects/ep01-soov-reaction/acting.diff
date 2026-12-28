@@ -1,0 +1,26 @@
+--- a/projects/ep01-native-stills/proof.py
++++ b/projects/ep01-native-stills/proof.py
+@@ -14,11 +14,11 @@
+ F.act_s=lambda n,t,T:(F.biped(),V((0,62,0)),0,0)
+ def acting(n,t,T):
+  brace=F.e(t,.8,2.15);pulse=.5*sin(tau*.42*t)
+- return F.biped(yaw=6,lean=2+3*brace+pulse,turn=-13,pitch=5,tilt=-3,
+-  l=(-20,10,1),r=(-36,12,1),le=-27,re=-46,lk=10,rk=6,step=2),V((.35,-2.1,0)),14
++ return F.biped(yaw=-4,lean=2+3*brace+pulse,turn=-12,pitch=12,tilt=-4,
++  l=(-20,10,1),r=(-36,12,1),le=-27,re=-46,lk=10,rk=6,step=2),V((.35,-2.1,0)),5
+ F.act_d=acting
+ def cam(n,t,T,d):
+- a=F.e(t,0,12);return V((-.6+.25*a,-12.9+.6*a,3.65)),V((-.35,-2.25,3.48)),36+2*a,1.8,1.6,V((0,-2.7,3.57)),.05,0
++ a=F.e(t,0,12);return V((-.97+.25*a,-12.15+.60*a,3.72)),V((-.35,-2.25,3.48)),38+2*a,1.8,1.6,V((0,-2.7,3.57)),.05,0
+ F.cam_at=cam;F.bake();f=57;S.frame_set(f);bpy.context.view_layer.update()
+ for o in(F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.DROP,F.SPARK,F.COLD,F.MIST,F.SMOKE,F.CORE,F.EYE,*F.RING,*[v[0] for v in F.FL.values()]):o.hide_render=True
+ for o in F.CROWD:o.hide_render=True
+@@ -32,7 +32,7 @@
+ for l in (F.RIM,F.FILL,F.WARM,F.P1,F.P2,F.P3,F.BEACON,F.KEY):l.data.energy=0
+ for k in F.GL:
+  for o in F.GL[k]:o.hide_render=True
+-F.face('Dad',14);F.SKY['sky'].default_value=.5;F.SKY['flash'].default_value=0;F.SKY['moon'].inputs[0].default_value,F.SKY['moon'].inputs[1].default_value,F.SKY['moon'].inputs[2].default_value=V((.3,-1,.62)).normalized()
++F.face('Dad',5);F.SKY['sky'].default_value=.5;F.SKY['flash'].default_value=0;F.SKY['moon'].inputs[0].default_value,F.SKY['moon'].inputs[1].default_value,F.SKY['moon'].inputs[2].default_value=V((.3,-1,.62)).normalized()
+ S.view_settings.exposure=.18;F.CMP['fog'].default_value=(.030,.050,.085,1);F.CMP['amt'].default_value=.30
+ S.world.mist_settings.start=16;S.world.mist_settings.depth=120;S.world.mist_settings.falloff='LINEAR'
+ F.KEY.data.color=(.55,.75,1);F.fx.aim(F.KEY,(20,-60,45),(0,0,0));F.KEY.data.energy=.95

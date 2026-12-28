@@ -1,0 +1,28 @@
+name: EP01 SoovWrld · baker reaction
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-reaction.yml','projects/ep01-soov-reaction/**']
+permissions:
+  contents: read
+jobs:
+  one-still:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-native-stills
+            projects/ep01-soov-reaction
+          persist-credentials: false
+      - run: |
+          git apply --check projects/ep01-soov-reaction/acting.diff
+          git apply projects/ep01-soov-reaction/acting.diff
+          bash projects/ep01-native-stills/soovwrld.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-soovwrld-baker-reaction-one-frame
+          path: output/SoovWrld-EP01-S02.jpg
+          if-no-files-found: error
+          retention-days: 3
