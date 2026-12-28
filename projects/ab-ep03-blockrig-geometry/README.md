@@ -1,0 +1,2 @@
+BlockRig original examples/ctf visual geometry staging. Author pinned dimasma0305/blockrig@fc34e95149f1aa0188ba1cab161a682e400047ba (MIT).
+No Roblox catalog downloads/auth bypass. No face images or external face code here. Geometry-only stills, not approved actors/face or motion. Kenney Furniture Kit and Poly Haven materials are CC0 via author's asset setup. No narration, caption or media source is committed.

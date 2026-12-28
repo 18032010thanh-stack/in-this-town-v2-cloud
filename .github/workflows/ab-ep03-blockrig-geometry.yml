@@ -1,0 +1,52 @@
+name: EP03 native BlockRig geometry stills
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-blockrig-geometry.yml'
+      - 'projects/ab-ep03-blockrig-geometry/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-geometry-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  blockrig-geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: author-blockrig
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Native CTF geometry only
+        run: |
+          set -euo pipefail
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-blockrig-geometry"
+          cd author-blockrig
+          npm ci --no-audit --no-fund
+          cp -a examples/ctf examples/ep03-geometry
+          cd examples/ep03-geometry
+          npm ci --no-audit --no-fund
+          cp "$p/EP03Film.tsx" "$p/UnderScene.tsx" "$p/full-entry.tsx" "$p/ep03-clock.json" src/
+          cp "$p/characters.ts" src/cast/
+          npm run assets
+          mkdir -p "$GITHUB_WORKSPACE/ep03-geometry"
+          for f in 1628 4761; do
+            node_modules/.bin/remotion still src/full-entry.tsx Episode03GeometryStills "$GITHUB_WORKSPACE/ep03-geometry/$f.png" --frame=$f --concurrency=1 --gl=swangle --timeout=120000 --log=verbose | tee "$RUNNER_TEMP/ep03-$f.log"
+            grep 'EP03_NATIVE_QA ' "$RUNNER_TEMP/ep03-$f.log" > "$GITHUB_WORKSPACE/ep03-geometry/$f.qa.txt" || true
+          done
+          cd "$GITHUB_WORKSPACE/ep03-geometry"
+          sha256sum *.png > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep03-blockrig-native-geometry-stills
+          path: ep03-geometry/
+          if-no-files-found: error
+          retention-days: 7
