@@ -29,49 +29,55 @@ def pose(n,t,T,role):
   return a
  if role=='hero':
   if n in ['s01','s01c','s03','s03c','s04','s04c','s05','s05b','s05c','s06','s06b','s07c','s08','s08d']:
-   vis=True;x=1.5;fc=0;a=action('read')
-  if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=16;a=action('sad')
+   vis=True;x=1.5;fc=14;a=action('read')
+  if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=5;a=action('sad')
   if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-3.0
   if n=='s05b':x=2.65;fc=5;a=action('fear')
   if n=='s05c':x=3.2;y=-3.4
   if n=='s06b':x=-.9;y=-2.4;z=2.9*F.e(p);a=action('push');a['Hips']=(0,0,180)
   if n=='s07c':x=1.1;fc=5;a=action('fear')
   if n=='s08':x=1.06;y=-3.1;fc=4;a=action('push');a['Hips']=(0,0,-36)
-  if n=='s08d':x=.6;fc=1;a=action('celebrate')
-  if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=1
-  if n in ['s06c','s07b','s08b','s08c']:vis=n!='s06c';x=-1.8;fc=5 if n in ['s07b','s08b'] else 1;a=action('fear' if n in ['s07b','s08b'] else 'celebrate')
+  if n=='s08d':x=.6;fc=24;a=action('celebrate')
+  if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=24
+  if n in ['s06c','s07b','s08b','s08c']:vis=n!='s06c';x=-1.8;fc=11 if n in ['s07b','s08b'] else 24;a=action('fear' if n in ['s07b','s08b'] else 'celebrate')
   return F.cape(a,T,.45),V((x,y if vis else 62,z)),fc,0
  if n=='s02':
   a=F.biped(yaw=-4,lean=2+3*F.e(t,.8,2.15)+.5*sin(tau*.42*t),turn=-12,pitch=12,tilt=-4,l=(-20,10,1),r=(-36,12,1),le=-27,re=-46,lk=10,rk=6,step=2)
   return a,V((.35,-2.1,0)),5
  if n in ['s01b','s02b','s02c','s02d','s03b','s03c','s04','s04b','s04c','s05c','s06','s06c','s07','s07b','s08b','s08c','s08d']:
   vis=True;x=.8;fc=0;a=action('point')
- if n=='s01b':x=1.5;y=-2.45-F.e(p)*.8;fc=1;a=action('walk')
+ if n=='s01b':x=1.5;y=-2.45-F.e(p)*.8;fc=14;a=action('walk')
  if n=='s02b':x=2.1;fc=5;a=action('fear')
  if n=='s02c':x=1.6;fc=5;a=action('read')
- if n=='s02d':x=0;y=-1.2-2*F.e(p);fc=5;a=action('walk' if p<.45 else 'fear');z=.5*(1-F.e(p,.35,.7));a['Chest']=(-32*F.e(p,.45,.72),0,9)
+ if n=='s02d':x=0;y=-1.2-2*F.e(p);fc=5;a=action('walk' if t<.36 else 'fear');z=.5*(1-F.e(p,.35,.7));a['Chest']=(-32*F.e(t,.36,1.0),0,9)
  if n=='s03b':x=0;y=-2.0;fc=4;a=action('push')
  if n in ['s03c','s04','s04c']:x=1.5;y=-1.3;fc=16 if n!='s03c' else 4;a=action('point')
- if n=='s04b':x=2.7;y=-1.8
+ if n=='s04b':x=2.1;y=-1.4
  if n=='s04c':a['Head']=(3,0,-18+12*sin(tau*t))
  if n=='s05c':x=0;y=-3.9;a=action('push');fc=4
- if n=='s06':x=1.7;y=-1.8;fc=4;a=action('point')
- if n=='s06c':x=.1;y=-2.1;fc=1;z=.4;a=action('celebrate')
- if n=='s07':x=.25;y=-2.3;fc=1 if p<.28 else 5;a=action('celebrate' if p<.28 else 'fear');z=.4
+ if n=='s06':x=1.8;y=-1.8;fc=0;a=action('point')
+ if n=='s06c':x=.1;y=-2.1;fc=14;z=.4;a=action('celebrate')
+ if n=='s07':x=.25;y=-2.3;fc=14 if p<.28 else 5;a=action('celebrate' if p<.28 else 'fear');z=.4
  if n=='s07b':x=1.7;y=-2.2;fc=5;a=action('fear')
- if n=='s08b':x=1.6;y=-2;fc=5 if p<.64 else 1;a=action('fear')
- if n=='s08c':x=1.4;y=-2.5;fc=1;a=action('celebrate')
- if n=='s08d':x=2.9;y=-2.3;fc=1;a=action('celebrate')
+ if n=='s08b':x=1.6;y=-2;fc=5 if p<.64 else 14;a=action('fear')
+ if n=='s08c':x=1.4;y=-2.5;fc=14;a=action('celebrate')
+ if n=='s08d':x=2.9;y=-2.3;fc=14;a=action('celebrate')
  return a,V((x,y if vis else 64,z)),fc
 F.act_s=lambda n,t,T:pose(n,t,T,'hero')
 F.act_d=lambda n,t,T:pose(n,t,T,'dad')
 def cam(n,t,T,d):
  p=F.e(t,0,d);pos=V((.35+.35*p,-13.9+.6*p,4.4));tar=V((0,-2.75,3.05));lens=37;stop=3.0
+ if n in ['s01','s03','s01c','s05','s08d']:
+  pos=V((-.1,-16.6+.5*p,4.5));tar=V((-.65,-2.75,3.2));lens=35
  if n=='s02':return V((-.97+.25*F.e(t,0,12),-12.15+.60*F.e(t,0,12),3.72)),V((-.35,-2.25,3.48)),38+2*p,1.8,1.6,V((0,-2.7,3.57)),.05,0
  if n in ['s01b','s02c','s03b','s05b','s05c','s06c','s07b','s08b','s08c']:pos=V((.8,-18.2+.5*p,6.4));tar=V((0,-2.5,3));lens=34
- if n in ['s04b']:pos=V((.4,-12.2,4.8));tar=V((.2,-2.5,3.85));lens=40
+ if n=='s04b':pos=V((.4,-15.2,5.0));tar=V((.15,-2.5,3.7));lens=34
+ if n in ['s02b','s04','s04c']:pos=V((-1.7,-15.1+.45*p,4.85));tar=V((.05,-2.3,3.15));lens=33
+ if n in ['s02c','s05b','s05c']:pos=V((6.5,-19.1+.6*p,6.0));tar=V((0,-.8,2.7));lens=32
+ if n=='s06':pos=V((.3,-15.5,5.25));tar=V((0,-2.65,3.45));lens=35
  if n=='s06b':pos=V((1.0,-13.8,4.8+2.1*p));tar=V((-.7,-2.5,3.7+1.6*p))
- if n=='s07c':pos=V((1.8,-13-1.8*F.e(p,.5,1),5.1+4.0*F.e(p,.5,1)));tar=V((0,-2.3,3.6));lens=35
+ if n=='s02d':pos=V((2.7,-14.6,5.2));tar=V((0,-2.8,2.6));lens=38
+ if n=='s07c':pos=V((1.8,-13-1.8*F.e(t,4.75,5.75),5.1+4.0*F.e(t,4.75,5.75)));tar=V((0,-2.3,3.6));lens=35
  if n=='s08':pos=V((2.0,-11.7,4.2));tar=V((-.2,-2.5,3.15))
  return pos,tar,lens,0,stop,tar,.035,0
 F.cam_at=cam
@@ -145,14 +151,14 @@ desk('s03',-1.5);page('s03','flood',(-1.9,-4.2,3.33),2.2,2.7)
 for r in range(2):
  for j in range(4):cube('s03b','Sandbag',(-2.9+j*1.74+r*.3,-3.7,.32+r*.59),(1.65,.76,.58),sand,.13)
 desk('s03c');cylinder('s03c','Glass bottle',(0,-3.6,2.36),.23,.85,blue);cylinder('s03c','Bottle stopper',(0,-3.6,2.86),.175,.14,steel)
-desk('s04');page('s04','editor',(0,-2.8,4.2),2.6,2.75)
+desk('s04');page('s04','editor',(0,-2.0,5.6),2.6,2.75)
 desk('s04b');cube('s04b','Printing machine',(0,-3.1,3.3),(3.3,.5,2.5),steel,.1)
-rollers=[cylinder('s04b','Ink roller',(0,-3.5,2.77+i*.79),.35,2.9,trim,(0,pi/2,0)) for i in range(2)];news=page('s04b','rain',(0,-3.9,2.9),1.9,2.35);page('s04b','clock',(0,-3.1,5.5),1.85,1.85)
-desk('s04c');page('s04c','archive',(0,-2.7,4.3),2.6,2.5)
+rollers=[cylinder('s04b','Ink roller',(0,-3.5,2.77+i*.79),.35,2.9,trim,(0,pi/2,0)) for i in range(2)];news=page('s04b','rain',(0,-3.9,2.9),1.72,1.7);page('s04b','clock',(0,-3.1,5.5),1.85,1.85)
+desk('s04c');page('s04c','archive',(0,-2.0,5.6),2.6,2.5)
 for j in range(5):cube('s04c','Saved editions',(0,-3.7,2.02+j*.06),(2.9,1.0,.05),cream)
 desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25)
 coach=bus('s05b',.5);page('s05b','exit',(-3.5,-2,2.7),2.25,2.75);coachpush=bus('s05c',.6)
-cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,4.1),2.25,2.5)
+cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
 for j in range(5):cube('s06b','Climb foothold',(-.9,-2.05,.39+j*.7),(1.23,.66,.25),stone)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
@@ -160,8 +166,30 @@ torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
 wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(-1.0,-1.85,2.9))
 desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
 F.bake()
+EXTRAS=[bpy.data.objects['Grandma_Rig'],bpy.data.objects['Pip_Rig']]
+crowd_cuts={'s03b','s05c','s06c','s07b','s08b','s08c'}
+from rig import insert_bone_keyframe,action_curves
+for k,r in enumerate(EXTRAS):
+ r.location=(0,0,0);r.animation_data_clear();sc=r.scale[0]
+ want=set()
+ for fr in F.FR:
+  if shot(fr)[0] in crowd_cuts:
+   want.update([fr-1,fr-.49,fr,fr+.49,fr+1])
+ for f in sorted(want):
+  n,s0,s1=shot(f);t=(f-s0)/24;T=(f-1)/24
+  cheer=n in {'s06c','s08c'};panic=n in {'s07b','s08b'};v=sin(tau*.92*t+k)
+  a=F.biped(lean=2+v,turn=-6+7*k,l=(-90-8*v if cheer else -46 if panic else -31,23,0),r=(-91+8*v if cheer else -52 if panic else -29,20,0),le=-25,re=-37,lk=9,rk=9)
+  # Native small and old actor rigs have their own scales. Marks behind foreground performers.
+  pos=V((-3.65+6.6*k,.12+k*.62,.40 if n=='s06c' else 0))
+  b=(pos+V((0,0,sc*2.038)))/sc
+  for nm,ang in a.items():
+   if nm in r.pose.bones:insert_bone_keyframe(r,nm,f,ang,b if nm=='Hips' else None)
+ for fc in action_curves(r):
+  for key in fc.keyframe_points:key.interpolation='LINEAR'
 def update(n,t,T):
  p=progress(n,t)
+ for r in EXTRAS:
+  for o in r.children_recursive:o.hide_render=n not in crowd_cuts
  for id,obs in props.items():
   for o in obs:o.hide_render=id!=n
  for o in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.DROP,F.SPARK,F.COLD,F.MIST,F.SMOKE,*[v[0] for v in F.FL.values()]):o.hide_render=True
@@ -175,27 +203,27 @@ def update(n,t,T):
  F.CMP['glare'].inputs['Strength'].default_value=.32;F.CMP['lens'].inputs['Distortion'].default_value=-.012;F.CMP['lens'].inputs['Dispersion'].default_value=.006
  for chain,sh in [(coach,'s05b'),(coachpush,'s05c')]:
   if n==sh:
-   for o,v in chain:o.location=v+V((0,1.65*F.e(p) if n=='s05c' else -2*F.e(p,0,.48),0))
+   for o,v in chain:o.location=v+V((0,1.65*F.e(p) if n=='s05c' else -2*F.e(t,0,2.04),0))
  if n=='s02c':parcel.location=F.bone(DR,'R_Wrist',(0,-.25,0))+V((-.4,-.2,.3))
  if n=='s02d':
-  u=F.e(p,.44,.84);h=F.bone(DR,'R_Wrist',(0,-.2,0))
+  u=F.e(t,.36,1.0);h=F.bone(DR,'R_Wrist',(0,-.2,0))
   for o,i in layers:o.location=(h+V((0,-.2,.2+i*.43))).lerp(V((.6,-4.1,.25+i*.32)),u);o.rotation_euler.y=-1.15*u
- if n=='s04b':news.location.z=3.75-1.2*F.e(p);[setattr(o.rotation_euler,'y',p*16) for o in rollers]
+ if n=='s04b':news.location.z=2.66-.37*F.e(p);[setattr(o.rotation_euler,'y',p*16) for o in rollers]
  if n=='s07':
-  u=F.e(p,.30,.70);h=F.bone(DR,'R_Wrist',(0,-.1,.05));torch.location=h.lerp(V((-2,-3.5,.6)),u);torch.rotation_euler.y=2.0*u;F.flame('fire0',torch.location+V((.35*sin(2*u),0,.8-.5*u)),.46);F.light(F.P1,torch.location,180,'ff9e39')
+  u=F.e(t,1.56,2.25);h=F.bone(DR,'R_Wrist',(0,-.1,.05));torch.location=h.lerp(V((-2,-3.5,.6)),u);torch.rotation_euler.y=2.0*u;F.flame('fire0',torch.location+V((.35*sin(2*u),0,.8-.5*u)),.46);F.light(F.P1,torch.location,180,'ff9e39')
  if n=='s07b':
   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.95)),1.05+.2*sin(t*4+i),1.2)
   F.light(F.P1,(-2.6,-3,1.4),650,'ff922e');F.light(F.P2,(2.6,-3,1.4),680,'ff9f36')
- if n=='s08':valve.rotation_euler.y=2.2*F.e(p)
- if n in ['s07c','s08b','s08c']:
+ if n=='s08':valve.rotation_euler.y=2.2*F.e(t,1.2,2.3)
+ if n in ['s08b','s08c'] or (n=='s07c' and t>=4.78):
   # Native FFT SWELL/CHOP and shader water from author's current pinned kit.
   F.W.tick(T)
-  level=3.3 if n=='s07c' else (.12+.48*F.e(p))
+  level=3.3 if n=='s07c' else (.12+.48*F.e(t,.39,2.16))
   cy=3.4 if n=='s07c' else -4.2
   F.water(F.SEA,F.W.sea(0,cy,span=14 if n=='s07c' else 19,n=560,level=level,rough=.12))
-  if n=='s08b' and p<.7:
-   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.75)),max(.03,1.15*(1-F.e(p,.25,.7))))
-   F.light(F.P1,(0,-3.2,1),600*(1-F.e(p,.25,.7)),'ff922e')
+  if n=='s08b' and t<2.3:
+   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.75)),max(.03,1.15*(1-F.e(t,1.5,2.16))))
+   F.light(F.P1,(0,-3.2,1),600*(1-F.e(t,1.5,2.16)),'ff922e')
  for v,k in F.fx.CLOCK:v.default_value=T*k
 # Validate exact native 24-fps cut receipts and render only requested still/frame ranges.
 os.makedirs(F.OUT,exist_ok=True)
