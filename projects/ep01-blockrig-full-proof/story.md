@@ -10,6 +10,7 @@ size: 1080x1920
 ### s01 · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -20,6 +21,7 @@ size: 1080x1920
 ### s01b · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -30,6 +32,7 @@ size: 1080x1920
 ### s01c · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -40,6 +43,7 @@ size: 1080x1920
 ### s02 · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -50,6 +54,7 @@ size: 1080x1920
 ### s02b · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -60,6 +65,7 @@ size: 1080x1920
 ### s02c · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -70,6 +76,7 @@ size: 1080x1920
 ### s02d · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -80,6 +87,7 @@ size: 1080x1920
 ### s03 · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -90,6 +98,7 @@ size: 1080x1920
 ### s03b · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -100,6 +109,7 @@ size: 1080x1920
 ### s03c · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -110,6 +120,7 @@ size: 1080x1920
 ### s04 · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -120,6 +131,7 @@ size: 1080x1920
 ### s04b · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -130,6 +142,7 @@ size: 1080x1920
 ### s04c · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -140,6 +153,7 @@ size: 1080x1920
 ### s05 · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -150,6 +164,7 @@ size: 1080x1920
 ### s05b · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -160,6 +175,7 @@ size: 1080x1920
 ### s05c · street
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -170,6 +186,7 @@ size: 1080x1920
 ### s06 · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -180,6 +197,7 @@ size: 1080x1920
 ### s06b · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -190,6 +208,7 @@ size: 1080x1920
 ### s06c · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -200,6 +219,7 @@ size: 1080x1920
 ### s07 · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -210,6 +230,7 @@ size: 1080x1920
 ### s07b · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -220,6 +241,7 @@ size: 1080x1920
 ### s07c · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -230,6 +252,7 @@ size: 1080x1920
 ### s08 · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -240,6 +263,7 @@ size: 1080x1920
 ### s08b · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -250,6 +274,7 @@ size: 1080x1920
 ### s08c · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
@@ -260,6 +285,7 @@ size: 1080x1920
 ### s08d · plaza
 > Private audio placeholder.
 
+- captions: PRIVATE | AUDIO | PLACEHOLDER.
 - action: Review native staging.
 - camera: Authored per cut.
 - mood: tense
