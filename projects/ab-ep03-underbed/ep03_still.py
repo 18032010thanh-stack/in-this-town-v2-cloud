@@ -26,7 +26,7 @@ for r in (SR,DR,PR):
  for b in r.pose.bones:b.matrix_basis.identity()
  for o in r.children_recursive:o.hide_render=False
 CAM.animation_data_clear();CAM.data.animation_data_clear()
-skey=fx.world();CMP=fx.compositor((.02,.05,.09,1));setup();S.render.fps=24;S.view_settings.exposure=.15
+skey=fx.world();CMP=fx.compositor((.02,.05,.09,1));setup();S.render.compositor_device="CPU";S.render.compositor_denoise_device="CPU";S.cycles.denoising_use_gpu=False;S.cycles.adaptive_min_samples=min(12,SPP);S.render.fps=24;S.view_settings.exposure=.15
 CMP['amt'].default_value=.25;CMP['glare'].inputs['Strength'].default_value=.32
 CMP['lens'].inputs['Dispersion'].default_value=.006;CMP['lens'].inputs['Distortion'].default_value=-.012
 S.world.mist_settings.start=16;S.world.mist_settings.depth=100
