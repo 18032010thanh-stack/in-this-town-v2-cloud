@@ -1,0 +1,33 @@
+name: EP01 · BlockRig no face all cut still proof
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-full-blockrig-stills.yml','projects/ep01-blockrig-full-proof/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-native-blockrig-all-cut-proofs
+  cancel-in-progress: false
+jobs:
+  stills:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: projects/ep01-blockrig-full-proof
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-blockrig-full-proof/runner.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-blockrig-no-face-proof-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
