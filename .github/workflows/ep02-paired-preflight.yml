@@ -1,0 +1,35 @@
+name: EP02 paired still preflight
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: ['.github/workflows/ep02-paired-preflight.yml','production/ep02/preflight.py']
+permissions:
+  contents: read
+concurrency:
+  group: ep02-paired-stills-independent-preflight
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            examples/ctf
+            examples/template
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+          lfs: true
+      - name: Verify both original kits, without rendering or fetching music
+        run: python production/ep02/preflight.py
