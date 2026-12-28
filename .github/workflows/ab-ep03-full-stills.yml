@@ -1,0 +1,51 @@
+name: EP03 full-story Soov native still preflight
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-full-stills.yml'
+      - 'projects/ab-ep03-visual-production/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-full-stills-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  soov-preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: author-soov
+          persist-credentials: false
+      - name: Install tested CPU OpenGL backend, verify source and Blender
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libxkbcommon0
+          echo 'ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2  author-soov/kit/set.blend' | sha256sum -c -
+          curl -fsSL --retry 3 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o blender.tar.xz
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
+          tar xf blender.tar.xz -C "$RUNNER_TEMP"
+      - name: Render three representative stills only
+        env: {OMP_NUM_THREADS: '2'}
+        run: |
+          set -eu
+          export SOOV_KIT="$GITHUB_WORKSPACE/author-soov/kit"
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-visual-production"
+          export EP03_CLOCK="$p/public-clock.json"
+          mkdir ep03-visual-b
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-visual-b 25 8 list 69,1165,1906
+          cd ep03-visual-b
+          sha256sum *.jpg > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep03-full-soov-three-frame-preflight
+          path: ep03-visual-b/
+          if-no-files-found: error
+          retention-days: 7
