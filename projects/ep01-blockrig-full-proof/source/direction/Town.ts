@@ -54,26 +54,50 @@ export function buildTown(lib:AssetLibrary){
  const blame=group('s03');add(blame,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',3.1,4.1),-2.5,3.0,1.2);b(blame,3.25,.18,.42,'#7e6550',-2.5,.92,1.1);b(blame,.25,.83,.28,'#7e6550',-2.5,.43,1.1);b(blame,1.1,.14,.75,'#7e6550',-2.5,.07,1.1);
  const sand=group('s03b');for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=shape(new THREE.SphereGeometry(1,20,12),'#bca17b');o.scale.set(.86,.34,.49);add(sand,o,-3+i*1.57+(j%2)*.45,.33+j*.60,-.15);o.rotation.y=.1*Math.sin(i+j);}
  const water=group('s03c');desk(water,0,-.5);const bottle=shape(new THREE.CylinderGeometry(.27,.32,1.02,18),'#83b9d0');add(water,bottle,0,2.74,.2);b(water,.35,.15,.35,'#2b76a2',0,3.30,.2);
- const edit=group('s04');desk(edit,0,0);add(edit,sign('TÒA SOẠN',['ĐỔI TIN?'],'plain',2.8,2.6),-.2,6.1,-1.7);
+ const edit=group('s04');desk(edit,0,0);add(edit,sign('TÒA SOẠN',['ĐỔI TIN?'],'plain',2.8,2.6),-.2,6.1,-1.7);for(const x of [-1.25,.85]){b(edit,.20,4.95,.22,'#795d49',x,2.47,-1.82);b(edit,.64,.14,.66,'#795d49',x,.07,-1.82);}
  const press=group('s04b');desk(press,0,0);b(press,3.6,2.5,.42,'#526474',0,3.45,-.51);const rollers:THREE.Object3D[]=[];for(let j=0;j<2;j++){const o=shape(new THREE.CylinderGeometry(.42,.42,3.1,24),'#95a6ae');o.rotation.z=Math.PI/2;rollers.push(add(press,o,0,3.10+j*.87,-.05));}const slip=add(press,sign('TIN NGÀY MAI',['5 GIỜ'],'plain',2.4,2.7),0,2.82,.6);add(press,sign('ĐỒNG HỒ',['05:00'],'plain',2.2,2),0,5.6,-.38);motion.s04b=p=>{slip.position.y=3.92-1.12*S(p);rollers.forEach(o=>o.rotation.x=p*21);};
  const archive=group('s04c');desk(archive,0,0);for(let i=0;i<5;i++)b(archive,3.4-i*.08,.09,1.14,'#ddcba4',0,2.34+i*.092,.04);add(archive,sign('LƯU TRỮ',['50 NĂM'],'plain',2.7,2.4),0,4.4,-1.4);
  const ticket=group('s05');desk(ticket,-2.25,-.6);add(ticket,sign('VÉ XE',['SA MẠC'],'plain',2.3,2.6),-2.25,3.65,-.2);const handTicket=sign('VÉ',['SA MẠC'],'plain',.65,.82);add(ticket,handTicket);motion.s05=(p,t,c)=>{handTicket.position.copy(c.hero.rig.jointPosition('RightHand')).add(V(0,.33,.38));};
- const stall=group('s05b');const coach=bus(stall);add(stall,sign('RỜI THỊ TRẤN',['TẠM BIỆT'],'plain',3.3,2.5),-3.3,5.4,-2);motion.s05b=(p,t)=>{coach.position.z=-7+4*S(t/2.04);};
- const push=group('s05c');const coach2=bus(push);coach2.position.set(0,0,-.6);motion.s05c=(p,t,c)=>{coach2.position.z=-.6-.9*S(p);coach2.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(coach2);const meshes:THREE.Object3D[]=[];coach2.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});const ray=new THREE.Raycaster();for(let j=0;j<2;j++){const who=c.crowd[j],cx=bounds.getCenter(V(0,0,0)).x+(j?1:-1)*Math.max(.95,(bounds.max.x-bounds.min.x)*.37);who.rig.object.position.x=cx;who.rig.object.position.z=bounds.max.z+1.45+.16*j;who.rig.object.rotation.y=Math.PI;who.rig.object.updateMatrixWorld(true);for(const side of ['Left','Right'] as const){const x=cx+(side==='Right'?.42:-.42);ray.set(V(x,2.75,bounds.max.z+1),V(0,0,-1));const hit=ray.intersectObjects(meshes,false)[0];if(hit){const miss=reachHand(who.rig,side,hit.point,{contact:V(0,.15,0)});console.log('[town-coach-grip]',who.name,side,miss,hit.object.name)}else console.log('[town-coach-grip]',who.name,side,'NO_SURFACE');}}};
- const gate=group('s06');b(gate,9,.22,.3,'#e7b160',0,3.1,-.7);for(const x of [-4.4,4.4])b(gate,.33,4.4,.33,'#ae5a4d',x,2.2,-.7);add(gate,sign('LỄ HỘI',['KHÔNG','PHẬN SỰ'],'plain',2.7,2.3),0,6.15,-.6);
+ const stall=group('s05b');const coach=bus(stall);add(stall,sign('RỜI THỊ TRẤN',['TẠM BIỆT'],'plain',3.3,2.5),-3.3,5.4,-2);for(const x of [-4.4,-2.2]){b(stall,.18,4.3,.18,'#617181',x,2.15,-2.08);b(stall,.6,.14,.6,'#617181',x,.07,-2.08);}motion.s05b=(p,t)=>{coach.position.z=-7+4*S(t/2.04);};
+ const push=group('s05c');const coach2=bus(push);coach2.position.set(0,0,-.6);
+ motion.s05c=(p,t,c)=>{
+  coach2.position.z=-.6-.9*S(p);coach2.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(coach2),mid=bounds.getCenter(V(0,0,0));const meshes:THREE.Object3D[]=[];coach2.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});
+  for(let j=0;j<2;j++){
+   const who=c.crowd[j],rig=who.rig,root=rig.object;const rear=j===0,axis=rear?V(0,0,1):V(-1,0,0),tangent=rear?V(1,0,0):V(0,0,1);
+   const yaw=rear?Math.PI:Math.PI/2,seed=rear?V(mid.x,2.75,bounds.max.z+1):V(bounds.min.x-1,2.75,mid.z);
+   const saved=Object.values(rig.bones).filter((o:any)=>o?.quaternion).map((o:any)=>[o,o.quaternion.clone()] as const),ray=new THREE.Raycaster();
+   type Option={targets:THREE.Intersection[],mark:THREE.Vector3,gaps:number[],score:number};
+   let best:Option|undefined;
+   const reset=(mark:THREE.Vector3)=>{for(const [bone,q] of saved)bone.quaternion.copy(q);root.position.x=mark.x;root.position.z=mark.z;root.rotation.y=yaw;root.updateWorldMatrix(true,true);};
+   const solve=(targets:THREE.Intersection[],mark:THREE.Vector3)=>{reset(mark);const sides=['Right','Left'] as const;return sides.map((side,k)=>reachHand(rig,side,targets[k].point,{contact:V(0,.15,0),followForearm:true}));};
+   for(const y of [2.45,2.75,3.05])for(const spacing of [.45,.62,.76]){
+    const hits:THREE.Intersection[]=[];for(const side of [1,-1]){const from=seed.clone().addScaledVector(tangent,spacing*side);from.y=y;ray.set(from,axis.clone().negate());const hit=ray.intersectObjects(meshes,false)[0];if(hit)hits.push(hit);}
+    if(hits.length!==2)continue;const center=hits[0].point.clone().add(hits[1].point).multiplyScalar(.5);
+    // At yaw PI the right hand lies on +X; at +PI/2 the right lies +Z.
+    for(const distance of [1.00,1.12,1.27,1.42,1.58])for(const shift of [-.18,0,.18]){
+     const mark=center.clone().addScaledVector(axis,distance).addScaledVector(tangent,shift),gaps=solve(hits,mark),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1]);
+     if(!best||score<best.score)best={targets:hits,mark,gaps,score};
+     if(score<.008)break;
+    }
+   }
+   if(best){const g=solve(best.targets,best.mark);for(let k=0;k<2;k++)console.log('[town-coach-grip]',who.name,k===0?'Right':'Left',g[k],best.targets[k].object.name,'target',best.targets[k].point.toArray(),'mark',best.mark.toArray());}
+   else console.log('[town-coach-grip]',who.name,'NO_SURFACE');
+  }
+ };
+ const gate=group('s06');b(gate,9,.22,.3,'#e7b160',0,6.03,-.7);for(const x of [-4.4,4.4]){b(gate,.33,6.3,.33,'#ae5a4d',x,3.15,-.7);b(gate,.69,.15,.69,'#ae5a4d',x,.075,-.7);}add(gate,sign('LỄ HỘI',['KHÔNG','PHẬN SỰ'],'plain',2.7,2.3),0,6.15,-.6);
  const climb=group('s06b');wall(climb,0,-.2,12,4.2);for(let j=0;j<5;j++)b(climb,2.5,.23,1.25,'#9da4a9',-1.4,.43+j*.79,.81);
  function festival(id:string){
   const g=group(id);b(g,12,.55,5,'#77564c',0,.275,-3.0);for(let j=0;j<2;j++)b(g,.32,6,.32,'#c18454',-5.7+j*11.4,3,-5.1);b(g,12,.25,.22,'#c18454',0,5.6,-5.1);for(let j=0;j<9;j++){const flag=shape(new THREE.ConeGeometry(.42,.95,3),['#e9bb57','#b84f55','#6cb9ca'][j%3]);flag.rotation.z=Math.PI;add(g,flag,-5+j*1.25,5.1,-4.95);}return g;
  }
  festival('s06c');
  const flame=(g:THREE.Group,x:number,y:number,z:number)=>{const f=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.31-i*.075,1.1+i*.03,12),new THREE.MeshStandardMaterial({color:i===1?'#ffe286':'#ff6835',emissive:i===1?'#ff8b15':'#d92409',emissiveIntensity:2.2,transparent:true,opacity:.9}));m.position.set(i*.1,.35+i*.09,0);m.rotation.z=(i-1)*.18;f.add(m)}const l=new THREE.PointLight('#ff8939',80,7);f.add(l);const halo=glow('#ff802d',2.15,.73);halo.position.y=.62;f.add(halo);add(g,f,x,y,z);return f};
- const drop=festival('s07');const torch=new THREE.Group();b(torch,.16,1.55,.18,'#76533a',0,0,0);flame(torch,0,.85,0);add(drop,torch,0,5,-.7);motion.s07=(p,t,c)=>{const u=S((t-1.56)/.69);const hand=c.crowd[0].rig.jointPosition('RightHand').sub(origin('s07'));torch.position.copy(hand).lerp(V(-1.9,.65,1.65),u);torch.rotation.z=-2.6*u;};
+ const drop=festival('s07');const torch=new THREE.Group();b(torch,.23,1.62,.24,'#76533a',0,0,0);b(torch,.31,.28,.32,'#d4ac65',0,-.66,0);flame(torch,0,.85,0);add(drop,torch,0,5,-.7);motion.s07=(p,t,c)=>{const u=S((t-1.56)/.69);const hand=c.crowd[0].rig.jointPosition('RightHand').sub(origin('s07'));torch.position.copy(hand).lerp(V(-2.8,.82,3.2),u);torch.rotation.z=-2.10*u;};
  const fire=festival('s07b');const flames=[-4,-2,1,4].map((x,i)=>flame(fire,x,.58,3.0));const sparks=flames.map((f,i)=>{const burst=particleBurst({count:35,seed:818+i,colors:['#ffac55','#ffe1a0'],size:.10,life:1.4,speed:1.5,up:4,spread:.4,acceleration:V(0,-2,0)});f.add(burst.root);return burst});motion.s07b=(p,t)=>flames.forEach((f,i)=>{f.scale.setScalar((1.50+.18*i)*(.9+.12*Math.sin(8*t+i)));sparks[i].update((t+i*.21)%1.4);});
  const dam=group('s07c');wall(dam,0,-1,16,4.9);const valve=wheel();add(dam,valve,-1.2,3.12,.1);const hiddenLake=river(16,8);add(dam,hiddenLake.o,0,3.48,-5.7);motion.s07c=(p,t)=>{hiddenLake.o.visible=t>=4.78;hiddenLake.pose(t)};
- const turn=group('s08');wall(turn,0,-1,12,4.9);const wheel2=wheel();add(turn,wheel2,-1.4,3,.1);b(turn,.27,.27,1.1,'#656f7d',-1.4,3,-.38);motion.s08=(p,t)=>{wheel2.rotation.z=-2.6*S((t-1.2)/1.1);};
+ const turn=group('s08');wall(turn,0,-1,12,4.9);const wheel2=wheel();add(turn,wheel2,-1.4,3.12,.1);b(turn,.27,.27,1.1,'#656f7d',-1.4,3.12,-.38);motion.s08=(p,t)=>{wheel2.rotation.z=-2.6*S((t-1.2)/1.1);};
  const flood=festival('s08b');const fl=[-3,-1,2].map(x=>flame(flood,x,.55,-1.5));const surf=river(19,20);add(flood,surf.o,0,.38,-5);surf.o.scale.z=.1;motion.s08b=(p,t)=>{surf.o.scale.z=.10+.9*S((t-.39)/1.4);surf.o.position.z=-5+4*S((t-.39)/1.4);surf.pose(t);fl.forEach((o,i)=>o.scale.setScalar(Math.max(.001,2*(1-S((t-1.5-i*.12)/.66)))));};
  const rescue=festival('s08c');const still=river(19,20);add(rescue,still.o,0,.35,0);motion.s08c=(p,t)=>still.pose(t);
- const thanks=group('s08d');add(thanks,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',3,4),-3,3,1.0);b(thanks,3.2,.18,.45,'#835d44',-3,.94,.9);b(thanks,.27,.85,.28,'#835d44',-3,.43,.9);b(thanks,1.12,.14,.74,'#835d44',-3,.07,.9);
+ const thanks=group('s08d');add(thanks,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',2.75,3.7),-2.6,3,1.0);b(thanks,2.95,.18,.45,'#835d44',-2.6,1.1,.9);b(thanks,.27,1.0,.28,'#835d44',-2.6,.5,.9);b(thanks,1.12,.14,.74,'#835d44',-2.6,.07,.9);
  for(const [id,g] of Object.entries(by)){g.position.copy(origin(id));g.visible=false;root.add(g);}
  function update(id:string,p:number,t:number,cast:Cast){for(const [key,g] of Object.entries(by))g.visible=key===id;motion[id]?.(p,t,cast);}
  return {root,update,dispose:()=>root.traverse((o:any)=>{if(o.isMesh)o.geometry.dispose()})}
@@ -107,17 +131,24 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
  case 's04c':put(hero,-2.2,1.1,.4,'sad',C.slump,.5);put(c[0],1.7,-1.4,-.3,'serious',C.point,.75);break;
  case 's05':put(hero,1.5,.35,-.28,'nervous',C.disbelief,.65);break;
  case 's05b':put(hero,3.4,2.7,-.28,'surprised',C.gasp,.55);break;
- case 's05c':for(let i=0;i<2;i++)put(c[i],-1.3+i*2.6,3.5-.9*S(p),Math.PI,'determined',C.aim,.8);put(c[2],-3.8,1.0,1.25,'determined',C.aim,.55);put(hero,4.2,4.0,.02,'sad',C.slump,.85);break;
+ case 's05c':put(c[0],0,3.0-.9*S(p),Math.PI,'determined',C.aim,.8);put(c[1],-3.7,-.5,Math.PI/2,'determined',C.aim,.8);put(c[2],2.8,-2.0,-1.25,'determined',C.aim,.55);put(hero,4.0,4.9,.02,'sad',C.slump,.85);break;
  case 's06':put(hero,-2.3,1.55,.40,'sad',C.slump,.75);put(mayor,2.25,.2,-.45,'angry',C.shrug,.85);look(hero,mayor);look(mayor,hero);break;
- case 's06b':{const rung=.545+.79*Math.min(4,Math.floor(5*S(p)));put(hero,-1.35,1.24,Math.PI,'determined',C.aim,.65,rung);if(audit)for(const f of ['LeftFoot','RightFoot']){const o=hero.rig.parts[f];if(o){o.updateWorldMatrix(true,true);console.log('[town-foot]',id,f,'height-gap',new THREE.Box3().setFromObject(o).min.y-rung)}}}break;
+ case 's06b':{const rung=.545+.79*Math.min(4,Math.floor(5*S(p)));put(hero,-1.35,1.24,Math.PI,'determined',C.aim,.65,rung+.050);if(audit)for(const f of ['LeftFoot','RightFoot']){const o=hero.rig.parts[f];if(o){o.updateWorldMatrix(true,true);console.log('[town-foot]',id,f,'height-gap',new THREE.Box3().setFromObject(o).min.y-rung)}}}break;
  case 's06c':for(let i=0;i<5;i++)put(c[i],-4.4+i*2.2,-2.4+(i%2)*.8,.1+turn(),'happy',C.cheer,.8,.55);break;
  case 's07':put(c[0],0,-1.7,.0,p>.3?'gasp':'happy',p>.3?C.gasp:C.cheer,.85,.55);put(c[1],3,-1.8,-.25,'surprised',C.gasp,.8,.55);break;
  case 's07b':for(let i=0;i<4;i++)put(c[i],-4.0+i*2.6,1.2+(i%2),.4-.2*i,'scared',C.panic,.95);break;
  case 's07c':put(hero,1.2,.5,-.5,'surprised',C.lookUp,.55);break;
- case 's08':put(hero,-1.4,2.0,Math.PI,'determined',C.aim,.8);{
-   const a=-2.6*S((local-1.2)/1.1), center=base.clone().add(V(-1.4,3,.1));
-   for(const [side,phase] of [['Right',0],['Left',Math.PI]] as const){const target=center.clone().add(V(1.15*Math.cos(a+phase),1.15*Math.sin(a+phase),.09));const contact=V(0,.15,0);const miss=reachHand(hero.rig,side,target,{contact});grips.push({who:hero.name,side,target,contact,tolerance:.20});if(audit)console.log('[town-grip]',id,side,miss);}
-  }break;
+ case 's08':{
+   const spin=-2.6*S((local-1.2)/1.1),a=((spin+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2,center=base.clone().add(V(-1.4,3.12,.1));
+   const targets=[center.clone().add(V(1.15*Math.cos(a),1.15*Math.sin(a),.09)),center.clone().add(V(-1.15*Math.cos(a),-1.15*Math.sin(a),.09))];
+   const sides=['Right','Left'] as const,contact=V(0,.15,0);
+   type Mark={x:number,z:number,yaw:number,gaps:number[],score:number};
+   let best:Mark|undefined;const solve=(x:number,z:number,yaw:number)=>{put(hero,x,z,yaw,'determined',C.aim,.75);return sides.map((side,k)=>reachHand(hero.rig,side,targets[k],{contact,followForearm:true}));};
+   outer:for(const z of [1.15,1.30,1.45,1.60,1.80])for(const x of [-1.4,-1.6,-1.2,-1.85,-.95])for(const yaw of [Math.PI,Math.PI-.16,Math.PI+.16,Math.PI-.35,Math.PI+.35]){
+    const gaps=solve(x,z,yaw),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1]);if(!best||score<best.score)best={x,z,yaw,gaps,score};if(score<.008)break outer;
+   }
+   if(best){const g=solve(best.x,best.z,best.yaw);for(let k=0;k<2;k++){grips.push({who:hero.name,side:sides[k],target:targets[k],contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],g[k],'mark',best.x,best.z,best.yaw,'target',targets[k].toArray());}}
+ }break;
  case 's08b':for(let i=0;i<3;i++)put(c[i],-3+i*3,1.9+(i%2),.12,p>.65?'surprised':'scared',C.gasp,.65,.10);break;
  case 's08c':for(let i=0;i<4;i++)put(c[i],-3.6+i*2.4,-.4+(i%2),.1,'happy',C.lookUp,.75,.10);break;
  case 's08d':put(hero,.65,.35,.17,'happy',C.idle,.6);put(mayor,3.65,-.55,-.25,'happy',C.shrug,.52);look(mayor,hero);break;
@@ -129,11 +160,12 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  const set=(pos:THREE.Vector3,aim:THREE.Vector3,f=47)=>{from=pos;target=aim;fov=f};
  switch(id){
  case 's01':case 's03':set(V(-.25,4.65,16.9),V(-.85,3.18,.1),45);break;
- case 's08d':set(V(.7,5.05,20.5),V(.0,3.3,.1),46);break;
+ case 's08d':set(V(-.7,5.05,23.0),V(-.65,3.3,.1),46);break;
  case 's01b':set(V(.9,7.15,23.6),V(0,4.0,-.5),48);break;
  case 's02d':set(V(2.85,5.15,13.5),V(.2,2.7,.25),48);break;
  case 's02b':set(V(-.6,5.25,19.2),V(0,3.5,-.5),45);break;
- case 's02c':case 's05b':case 's05c':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
+ case 's02c':case 's05b':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
+ case 's05c':set(V(-13.8,7.3,16.2),V(.2,3.15,-.7),44);break;
  case 's04c':set(V(1.2,5.0,14.9),V(0,3.2,0),46);break;
  case 's03c':set(V(.5,5,17.7),V(0,3.2,0),46);break;
  case 's04':set(V(.8,5.6,18.9),V(0,3.7,0),46);break;
@@ -143,9 +175,9 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's06b':set(V(4.7,5.1+2.3*S(p),16.5),V(-.65,3.6+1.8*S(p),.0),47);break;
  case 's06c':set(V(1.7,8.2,21.4),V(0,3,-1.1),49);break;
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
- case 's07':set(V(2.5,5.9,14.3),V(0,3.2,-1.2),46);break;
+ case 's07':set(V(-1.2,5.9,17.0),V(-.6,3.0,.2),46);break;
  case 's07c':set(V(2.0+6*S((local-4.75)/1.0),6.2+6.6*S((local-4.75)/1.0),14+2*S((local-4.75)/1.0)),V(0,3.7,-1.7),46);break;
- case 's08':set(V(6.8,5.0,12.5),V(-1.2,3.15,.3),45);break;
+ case 's08':set(V(7.5,7.0,13),V(-1.2,3.4,.3),45);break;
  }
  from.x+=.5*S(p);from.z-=.45*S(p);return {pos:from.add(O),target:target.add(O),fov,shake:0};
 }
