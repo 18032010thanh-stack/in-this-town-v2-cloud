@@ -36,6 +36,7 @@ npm run assets
 npm run docs
 case "$1" in
  05b) FIRST=3595; LAST=3625;;
+ 07b) FIRST=5388; LAST=5406;;
  07d) FIRST=6290; LAST=6320;;
  08a) FIRST=6585; LAST=6615;;
  *) exit 3;;

@@ -515,7 +515,7 @@
 + case '04a':busAt(-25.4);ball.visible=false;view=cam([10.4,41.8,38.9],[0,1,-2.0],61);focus.set(0,2,-18);break;
 + case '04b':busAt(-25.4);ball.visible=false;view=cam([11.2,10.2,-9.8],[0,sy(-25)+2.6,-25],61);focus.set(0,sy(-25)+3,-24);break;
 + case '05a':busAt(-25+7*E(p,.28,.95));let z=-23+1.5*p;place(baker,4.55,z,.45,.025+sy(z),'shocked',d,C.handOver);cup.visible=true;cup.position.copy(baker.rig.jointPosition('RightHand')).add(V(.10,.27,.61));view=cam([11.2,9.6,-8.6],[1.8,sy(-24)+2.55,-24],61);focus.set(1.5,sy(-24)+2.5,-24);ball.visible=false;break;
-+ case '05b':let bz=-18+10*p, dz=bz-6.4;busAt(bz);walk(baker,4.45,dz,0,.025+sy(dz),6*p,'shocked',d);view=cam([10.7,sy(bz)+8.6,bz+18.8],[1.4,sy(bz)+2.4,bz-2.55],62);focus.copy(bus.position).add(V(0,2,0));ball.visible=false;break;
++ case '05b':let bz=-18+10*p, dz=bz-6.4;busAt(bz);walk(baker,4.45,dz,0,.025+sy(dz),10*p,'shocked',d,{path:k=>({pos:V(4.45,.025+sy(-24.4+k),-24.4+k),heading:0}),ground:(x,z)=>.025+sy(z)});view=cam([10.7,sy(bz)+8.6,bz+18.8],[1.4,sy(bz)+2.4,bz-2.55],62);focus.copy(bus.position).add(V(0,2,0));ball.visible=false;break;
 + case '05c':h(-7.9,.1,.52,'shocked',C.gasp);ball.position.copy(tangentClearBall(hero,'RightHand',ball,hero.rig.jointPosition('RightHand').add(V(.05,.24,.52))));busAt(-8+4*p);view=cam([-4.0,3.3,13.3],[-6.9,2.65,.8],57);break;
 + case '06a':h(); // approved ground mark; exact camera / ball / gate composition
 +   view=cam([-4.35,3.65,12.96],[-8.65,2.43,-.30],55);break;
