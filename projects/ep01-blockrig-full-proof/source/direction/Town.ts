@@ -165,7 +165,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's02d':set(V(2.85,5.15,13.5),V(.2,2.7,.25),48);break;
  case 's02b':set(V(-.6,5.25,19.2),V(0,3.5,-.5),45);break;
  case 's02c':case 's05b':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
- case 's05c':set(V(-13.8,7.3,16.2),V(.2,3.15,-.7),44);break;
+ case 's05c':set(V(-19.8,9.4,8.0),V(-1.05,3.05,-.9),46);break;
  case 's04c':set(V(1.2,5.0,14.9),V(0,3.2,0),46);break;
  case 's03c':set(V(.5,5,17.7),V(0,3.2,0),46);break;
  case 's04':set(V(.8,5.6,18.9),V(0,3.7,0),46);break;
@@ -177,7 +177,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
  case 's07':set(V(-1.2,5.9,17.0),V(-.6,3.0,.2),46);break;
  case 's07c':set(V(2.0+6*S((local-4.75)/1.0),6.2+6.6*S((local-4.75)/1.0),14+2*S((local-4.75)/1.0)),V(0,3.7,-1.7),46);break;
- case 's08':set(V(7.5,7.0,13),V(-1.2,3.4,.3),45);break;
+ case 's08':set(V(12.0,7.8,5.7),V(-1.4,3.24,.55),46);break;
  }
  from.x+=.5*S(p);from.z-=.45*S(p);return {pos:from.add(O),target:target.add(O),fov,shake:0};
 }
