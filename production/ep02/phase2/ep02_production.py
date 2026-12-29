@@ -12,6 +12,7 @@ CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
 if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{1961})
 elif mode=='near':assert F.SCALE==10 and F.SPP==1 and all(1<=f<=2880 for f in F.FR)
+elif mode=='bakeqa':assert F.SCALE==10 and F.SPP==1 and 0<len(F.FR)<=24 and all(1<=f<=2880 for f in F.FR)
 else:raise RuntimeError("Motion gate closed until complete still/near QA")
 S=F.S;CAM=S.camera;R=F.SR;D=F.DR;P=bpy.data.objects['Pip_Rig'];G=bpy.data.objects['Grandma_Rig']
 # Preserve the native meshes, hair, painted face sheets, glove and cape, and rig.
@@ -161,7 +162,7 @@ cup=group('Paper coffee cup');cyl('Cup',(0,0,0),.26,.58,cream,parent=cup);cyl('C
 slippers=group('Plush slippers');pink=mat('Slipper velvet','ba98a4',.96)
 for x in (-.58,.58):B('Soft slipper',(x,-.27,.10),(.91,1.20,.33),pink,slippers,.13)
 props=[pile,bus,window,count,shop,cup,slippers]
-active=[];groundMarks={};cameratarget=V((0,0,2))
+active=[];groundMarks={};EP02_FRAMEKEY=1.0;cameratarget=V((0,0,2))
 def smooth(x):x=max(0,min(1,x));return x*x*(3-2*x)
 def E(x,a,b):return smooth((x-a)/(b-a))
 def pose(r,pos,yaw,T,face,body=None,scale=1):
@@ -171,7 +172,7 @@ def pose(r,pos,yaw,T,face,body=None,scale=1):
  # Native shared rig bind rotation and hip mark. Key all joints at requested frame, and pose via original helper.
  sc=r.scale[0];z=(V(pos)+V((0,0,sc*2.038)))/sc
  for bone,v in a.items():
-  if bone in r.pose.bones:insert_bone_keyframe(r,bone,S.frame_current,v,z if bone=='Hips' else None)
+  if bone in r.pose.bones:insert_bone_keyframe(r,bone,EP02_FRAMEKEY,v,z if bone=='Hips' else None)
  # original expression atlas; some secondary rigs have fewer cells.
  if r in (R,D):F.face(ROLES[r],face)
  else:
@@ -183,7 +184,8 @@ def pose(r,pos,yaw,T,face,body=None,scale=1):
 def walk(r,pos,yaw,d,T,face,scale=1):
  w=sin(tau*d*.55);a=F.biped(yaw=yaw,lean=9,step=23*w,l=(-12-16*w,13,0),r=(-12+16*w,13,0),le=-18,re=-18,lk=10+14*max(w,0),rk=10+14*max(-w,0));pose(r,pos,yaw,T,face,a,scale)
 def stage(f):
- T=(f-1)/24;q=next((a for a in CUTS if a['start']<=T<a['end']),CUTS[-1]);p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
+ global EP02_FRAMEKEY
+ EP02_FRAMEKEY=float(f);T=(f-1)/24;mark=(max(1,min(2880,int(math.floor(float(f)+.5))))-1)/24;q=next((a for a in CUTS if a['start']<=mark<a['end']),CUTS[-1]);T=max(q['start'],min(q['end']-1e-7,T));p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
  for r in (R,D,P,P2,G):see(r,False)
  for o in props:see(o,False)
  gate.rotation_euler.z=0;see(gate,True);see(fence,True);see(ball,True);ball.location=(.96,-2.88,.83);ball.rotation_euler=(.09,.13,.36)
@@ -269,7 +271,7 @@ F.CMP['glare'].inputs['Strength'].default_value=.32;F.CMP['lens'].inputs['Disper
 F.KEY.data.color=(.55,.75,1.);F.fx.aim(F.KEY,(20,-60,45),(0,0,0));F.KEY.data.energy=1.1;F.light(F.BEACON,(0,12.5,15.6),2600)
 F.GLOW.default_value=.55
 def update(f,near_only=False):
- S.frame_set(f);q,v=stage(f);p,t,lens,fs,roll=v
+ S.frame_set(int(math.floor(f)),subframe=float(f)-math.floor(f));q,v=stage(f);p,t,lens,fs,roll=v
  CAM.rotation_mode='QUATERNION';CAM.location=p;CAM.rotation_quaternion=(t-p).to_track_quat('-Z','Y')@Euler((0,0,math.radians(roll))).to_quaternion();CAM.data.lens=lens;CAM.data.dof.aperture_fstop=fs;CAM.data.dof.focus_distance=(t-p).length
  if not near_only:F.W.tick((f-1)/24);F.water(F.SEA,F.W.sea(0,-10,rough=.82))
  for node,k in F.fx.CLOCK:node.default_value=(f-1)/24*k
@@ -279,6 +281,7 @@ def update(f,near_only=False):
 out=Path(F.OUT);out.mkdir(parents=True,exist_ok=True)
 # Native still batch only. Lens/project checks produce receipt for each requested frame.
 if mode=='near':exec(compile(Path('ep02_near.py').read_text(),'ep02_near.py','exec'));sys.exit(0)
+if mode=='bakeqa':exec(compile(Path('ep02_bake_probe.py').read_text(),'ep02_bake_probe.py','exec'));sys.exit(0)
 for f in F.FR:
  st=time.time();q=update(f);path=out/f"{q['id']}.jpg"
  from bpy_extras.object_utils import world_to_camera_view
