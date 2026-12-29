@@ -1,0 +1,12 @@
+import fs from "node:fs";import path from "node:path";import {fromProject} from "./project.mjs";import {getBundle,withStory} from "./bundle.mjs";import {motionReports} from "./motion-reports.mjs";
+const {renderFrames,selectComposition,ensureBrowser,openBrowser}=await fromProject("@remotion/renderer");
+const out=process.env.EP01_OUT,browserExecutable=fs.readFileSync(".browser-path","utf8").trim(),chromiumOptions={gl:"swangle"};
+const which=Number(process.argv[2]);const ranges=which===0?[[1048,1048],[1795,1795],[4655,4655],[5304,5304]]:[[5800,5800],[6735,6737],[6810,6810],[7053,7053]];
+await ensureBrowser({browserExecutable});const {serveUrl}=await getBundle(),browser=await openBrowser("chrome",{browserExecutable,chromiumOptions});
+const inputProps=withStory({roblox:false,debug:false,pictureOnly:true,quality:"cinematic",cinematic:{film:true,review:true},collide:true});
+const composition=await selectComposition({serveUrl,id:"Story",browserExecutable,chromiumOptions,inputProps,puppeteerInstance:browser});const rows=new Map(),fatal=[],t=Date.now();
+try{for(const frameRange of ranges){await renderFrames({composition,serveUrl,inputProps,outputDir:out,frameRange,imageFormat:"jpeg",jpegQuality:94,scale:.25,muted:true,concurrency:2,browserExecutable,chromiumOptions,puppeteerInstance:browser,timeoutInMilliseconds:180000,onStart:()=>{},onFrameUpdate:()=>{},onBrowserLog:l=>{if(l.text.startsWith("COLLIDE ")){const x=JSON.parse(l.text.slice(8));if(x.frame>=frameRange[0]&&x.frame<=frameRange[1])rows.set(x.frame,x)}else if(/CONTEXT LOST|Shader Error|WebGL context lost/i.test(l.text))fatal.push(l.text.slice(0,300))}})}}
+finally{await browser.close({silent:true})}
+const expected=ranges.flatMap(([a,b])=>Array.from({length:b-a+1},(_,i)=>a+i)),r=[...rows.values()].sort((a,b)=>a.frame-b.frame),motion=motionReports(r,60),issues=r.flatMap(x=>(x.issues??[]).map(y=>({frame:x.frame,shot:x.shot,...y})));
+const result={source:process.env.GITHUB_SHA,which,ranges,expected,actual:r.length,seconds:(Date.now()-t)/1000,rows:r,motion,issues,fatal,status:r.length!==expected.length||!expected.every((f,i)=>r[i]?.frame===f)||fatal.length||issues.length||motion?.issues?.length?"FAIL":"PASS"};
+fs.writeFileSync(path.join(out,"combined-native-probe.json"),JSON.stringify(result,null,1));console.log(JSON.stringify({status:result.status,issues,motionIssues:motion?.issues,actual:r.length,expected:expected.length,seconds:result.seconds}));if(result.status==="FAIL")process.exit(1)

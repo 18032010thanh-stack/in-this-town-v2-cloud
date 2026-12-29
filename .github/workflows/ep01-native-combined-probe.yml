@@ -1,0 +1,36 @@
+name: EP01 · Native combined world and Town per-frame Rapier proof
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-native-combined-probe.yml','projects/ep01-native-combined-probe/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-native-combined-probe-proof
+  cancel-in-progress: false
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-native-combined-probe
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-native-combined-probe/runner.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-native-combined-probe-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error

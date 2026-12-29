@@ -71,6 +71,8 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
     transmission: { skin: cast.all.flatMap(({ rig }) => [rig.parts.Head, rig.parts.LeftHand, rig.parts.RightHand].filter(Boolean)) },
   }), [gl, scene, lib, cast, budget]);
   const town = useMemo(()=>buildTown(lib),[lib]);
+  // Both native world and adapted story solids share an identity layout root for the native Rapier probe.
+  const layoutRoot = useMemo(()=>{const g=new THREE.Group();g.add(world.root,town.root);return g},[world,town]);
   useEffect(()=>()=>town.dispose(),[town]);
   const assetIssues = useMemo(() => rapier ? world.audit() : [], [world, rapier]);
   useEffect(() => () => world.dispose(), [world]);
@@ -189,7 +191,7 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
   } : undefined);
   fx?.set({ splitTone: storm ? .68 : walk ? .44 : .31, grade: storm ? .39 : .32 });
   const weatherReview: WeatherReview[] | undefined = rapier ? [] : undefined;
-  world.update(pose.state, clock, pose.focus, { gloss:finish.gloss, audit: weatherReview, gust: walk ? gust(local) : 0, rigs: cast.all.map(c => c.rig), traffic: shot.id === "s01" ? local : -1, weather: weatherAt(shot, p), daylight: daylightAt(shot, p), storm: storm || moon || flying, local, camera, people: cast.all.map(q => q.rig.object), stagedRoots: [town.root] });
+  world.update(pose.state, clock, pose.focus, { gloss:finish.gloss, audit: weatherReview, gust: walk ? gust(local) : 0, rigs: cast.all.map(c => c.rig), traffic: shot.id === "s01" ? local : -1, weather: weatherAt(shot, p), daylight: daylightAt(shot, p), storm: storm || moon || flying, local, camera, people: cast.all.map(q => q.rig.object), stagedRoots: [layoutRoot] });
   world.hideCompetition(); town.update(shot.id,p,local,cast); if(cinema?.review)town.audit(shot.id,camera,cast);
   // Private still proof: measure whether visible cast geometry occludes the original author receipt.
   if(shot.id === "s02" && world.receipt.visible){
@@ -242,9 +244,10 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
     lights.rim.intensity *= 1 + 6.2*rimHit(local);
     lights.key.intensity *= 1 + .21*rimHit(local);
   }
-  const probe = useMemo(() => rapier ? createProbe(rapier, water?.root ?? eclipse?.root ?? world.root) : null, [rapier, world, water, eclipse, shot.id]);
+  const probe = useMemo(() => rapier ? createProbe(rapier, water?.root ?? eclipse?.root ?? layoutRoot) : null, [rapier, layoutRoot, water, eclipse, frame]);
   useEffect(() => () => probe?.free(), [probe]);
   if (probe) {
+    layoutRoot.updateMatrixWorld(true);
     const people = flying ? [{name: cast.hero.name, rig: cast.hero.rig, airborne: true}]
       : surfing && local>=encore.leap ? cast.all.map(c=>c===cast.hero ? {...c,airborne:true} : c) : cast.all;
     const motion=motionSample(camera,people,{
@@ -271,8 +274,7 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
       <primitive object={glass.mesh} />
       <primitive object={wetFloor.mesh} />
       {aura && <primitive object={aura.root} />}
-      <primitive object={world.root} />
-      <primitive object={town.root} />
+      <primitive object={layoutRoot} />
       <primitive object={cast.winner} />
       {cast.all.map(q => <group key={q.name}>
         <primitive object={q.rig.object} />
