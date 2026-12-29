@@ -250,7 +250,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
    });
    type Mark={x:number,z:number,yaw:number,gaps:number[],visible:number,score:number};
    let best:Mark|undefined;
-   const cam=base.clone().add(V(6.6,6.5,15)),ray=new THREE.Raycaster();
+   const cam=base.clone().add(V(9,5.5,6)),ray=new THREE.Raycaster();
    const solve=(x:number,z:number,yaw:number)=>{
     put(hero,x,z,yaw,'determined',C.aim,.75);
     const gaps=sides.map((side,k)=>reachHand(hero.rig,side,targets[k].target,{contact,followForearm:true}));
@@ -291,7 +291,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
  case 's07':set(V(-1.8,6.9,20.4),V(-.85,2.9,.7),50);break;
  case 's07c':set(V(2.0+6*S((local-4.75)/1.0),6.2+6.6*S((local-4.75)/1.0),14+2*S((local-4.75)/1.0)),V(0,3.7,-1.7),46);break;
- case 's08':set(V(6.6,6.5,15),V(-2.35,3.0,.35),45);break;
+ case 's08':set(V(9,5.5,6),V(-2.35,3.0,.35),44);break;
  }
  from.x+=.5*S(p);from.z-=.45*S(p);return {pos:from.add(O),target:target.add(O),fov,shake:0};
 }
