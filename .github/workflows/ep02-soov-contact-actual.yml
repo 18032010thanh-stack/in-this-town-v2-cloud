@@ -1,0 +1,52 @@
+name: EP02 SoovWrld native repaired contact actual stills and near QA
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase2/soov-contact-actual.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-soov-contact-actual-proof, cancel-in-progress: false}
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: {shot: ["01c","03a","03b","05c","06b"]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender.tar.xz
+          key: ep02-official-blender-5.3.1-32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+      - run: |
+          python -m venv "$RUNNER_TEMP/picture-tools"
+          source "$RUNNER_TEMP/picture-tools/bin/activate"
+          pip -q install pillow numpy
+          bash production/ep02/phase2/soov-contact-actual.sh ${{ matrix.shot }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-soov-repair-picture-${{ matrix.shot }}
+          path: receipt/*.jpg
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-soov-repair-sha-${{ matrix.shot }}
+          path: receipt/SHA256SUMS
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ep02-soov-repair-near-${{ matrix.shot }}
+          path: receipt/near.json
+          retention-days: 7

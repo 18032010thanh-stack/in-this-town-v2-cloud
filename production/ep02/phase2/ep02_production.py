@@ -10,7 +10,7 @@ from rig import insert_bone_keyframe
 assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2'
 CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
-if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{1961})
+if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{728,1899,1961})
 elif mode=='near':assert F.SCALE==10 and F.SPP==1 and all(1<=f<=2880 for f in F.FR)
 elif mode=='bakeqa':assert F.SCALE==10 and F.SPP==1 and 0<len(F.FR)<=24 and all(1<=f<=2880 for f in F.FR)
 else:raise RuntimeError("Motion gate closed until complete still/near QA")
@@ -347,8 +347,10 @@ out=Path(F.OUT);out.mkdir(parents=True,exist_ok=True)
 # Native still batch only. Lens/project checks produce receipt for each requested frame.
 if mode=='near':exec(compile(Path('ep02_near.py').read_text(),'ep02_near.py','exec'));sys.exit(0)
 if mode=='bakeqa':exec(compile(Path('ep02_bake_probe.py').read_text(),'ep02_bake_probe.py','exec'));sys.exit(0)
+if mode=='stills' and os.getenv('EP02_BAKED_STILLS')=='1':
+ exec(compile(Path('ep02_bake_probe.py').read_text().split('# Read only author-near')[0],'ep02_bake_native','exec'));print('NATIVE_STILL_BAKE',json.dumps(ep02_bake_motion(F.FR)),flush=True)
 for f in F.FR:
- st=time.time();q=update(f);path=out/f"{q['id']}.jpg"
+ st=time.time();q=update(f);path=out/(f"{q['id']}-{f:04}.jpg" if os.getenv('EP02_LABEL_FRAME')=='1' else f"{q['id']}.jpg")
  from bpy_extras.object_utils import world_to_camera_view
  visible={o.name:list(round(x,4) for x in world_to_camera_view(S,CAM,o.matrix_world.translation)) for o in [ball,bus,gate] if not o.hide_render}
  print('QA_STILL',q['id'],f,json.dumps(visible),'rigs',','.join(r.name for r in active),flush=True)
