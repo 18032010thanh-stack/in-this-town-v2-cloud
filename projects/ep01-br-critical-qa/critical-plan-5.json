@@ -1,0 +1,108 @@
+{
+  "scope": "Native fixed-stance candidate exact actual GH sharded recheck: full original 51 samples + analytic worst + selected still, no whole motion/audio",
+  "fps": 60,
+  "totalFrames": 7800,
+  "shard": 5,
+  "cuts": [
+    "s08"
+  ],
+  "events": [
+    {
+      "cut": "s08",
+      "id": "rotation-end",
+      "local_seconds": 2.3,
+      "frame": 6803,
+      "from": 6801,
+      "to": 6805,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R2-close",
+      "local_seconds": 1.9251517981756479,
+      "frame": 6781,
+      "from": 6780,
+      "to": 6782,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L3-open",
+      "local_seconds": 1.9378129391465335,
+      "frame": 6781,
+      "from": 6780,
+      "to": 6782,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L3-close",
+      "local_seconds": 2.0349943359848113,
+      "frame": 6787,
+      "from": 6786,
+      "to": 6788,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "selected-still-contact",
+      "local_seconds": 2.4166666666666665,
+      "frame": 6810,
+      "from": 6809,
+      "to": 6811,
+      "scope": "actual selected image native pose"
+    }
+  ],
+  "criticalFrames": [
+    6780,
+    6781,
+    6782,
+    6786,
+    6787,
+    6788,
+    6801,
+    6802,
+    6803,
+    6804,
+    6805,
+    6809,
+    6810,
+    6811
+  ],
+  "frames": [
+    6778,
+    6779,
+    6780,
+    6781,
+    6782,
+    6783,
+    6784,
+    6785,
+    6786,
+    6787,
+    6788,
+    6801,
+    6802,
+    6803,
+    6804,
+    6805,
+    6809,
+    6810,
+    6811
+  ],
+  "ranges": [
+    [
+      6778,
+      6788
+    ],
+    [
+      6801,
+      6805
+    ],
+    [
+      6809,
+      6811
+    ]
+  ],
+  "supplementalCount": 5
+}

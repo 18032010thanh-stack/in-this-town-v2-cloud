@@ -1,5 +1,5 @@
 {
-  "scope": "Native valve-only recheck final actual fixed stance, contact/hand spacing, no whole film",
+  "scope": "Native fixed-stance candidate exact actual GH sharded recheck: full original 51 samples + analytic worst + selected still, no whole motion/audio",
   "fps": 60,
   "totalFrames": 7800,
   "shard": 3,
@@ -36,15 +36,6 @@
     },
     {
       "cut": "s08",
-      "id": "rotation-end",
-      "local_seconds": 2.3,
-      "frame": 6803,
-      "from": 6801,
-      "to": 6805,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
       "id": "regrip-L1-open",
       "local_seconds": 1.5089191877748818,
       "frame": 6756,
@@ -63,60 +54,6 @@
     },
     {
       "cut": "s08",
-      "id": "regrip-R1-close",
-      "local_seconds": 1.6990853298921138,
-      "frame": 6767,
-      "from": 6766,
-      "to": 6768,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
-      "id": "regrip-L2-open",
-      "local_seconds": 1.727423216542229,
-      "frame": 6769,
-      "from": 6768,
-      "to": 6770,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
-      "id": "regrip-L2-close",
-      "local_seconds": 1.8066101677250117,
-      "frame": 6773,
-      "from": 6772,
-      "to": 6774,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
-      "id": "regrip-R2-close",
-      "local_seconds": 1.9251517981756479,
-      "frame": 6781,
-      "from": 6780,
-      "to": 6782,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
-      "id": "regrip-L3-open",
-      "local_seconds": 1.9378129391465335,
-      "frame": 6781,
-      "from": 6780,
-      "to": 6782,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
-      "id": "regrip-L3-close",
-      "local_seconds": 2.0349943359848113,
-      "frame": 6787,
-      "from": 6786,
-      "to": 6788,
-      "scope": "authored-action"
-    },
-    {
-      "cut": "s08",
       "id": "regrip-R1-open",
       "local_seconds": 1.5995832406450063,
       "frame": 6761,
@@ -126,15 +63,20 @@
     },
     {
       "cut": "s08",
-      "id": "regrip-R2-open",
-      "local_seconds": 1.8066101677250117,
-      "frame": 6773,
-      "from": 6772,
-      "to": 6774,
-      "scope": "corrected reachable non-overlap regrip"
+      "id": "native-analytical-max-reach",
+      "local_seconds": 0.6166666666666667,
+      "frame": 6702,
+      "from": 6700,
+      "to": 6704,
+      "scope": "native analytic 230-frame verified candidate maximum"
     }
   ],
   "criticalFrames": [
+    6700,
+    6701,
+    6702,
+    6703,
+    6704,
     6735,
     6736,
     6737,
@@ -150,28 +92,14 @@
     6757,
     6760,
     6761,
-    6762,
-    6766,
-    6767,
-    6768,
-    6769,
-    6770,
-    6772,
-    6773,
-    6774,
-    6780,
-    6781,
-    6782,
-    6786,
-    6787,
-    6788,
-    6801,
-    6802,
-    6803,
-    6804,
-    6805
+    6762
   ],
   "frames": [
+    6700,
+    6701,
+    6702,
+    6703,
+    6704,
     6735,
     6736,
     6737,
@@ -193,50 +121,21 @@
     6761,
     6762,
     6763,
-    6764,
-    6765,
-    6766,
-    6767,
-    6768,
-    6769,
-    6770,
-    6771,
-    6772,
-    6773,
-    6774,
-    6775,
-    6776,
-    6777,
-    6778,
-    6779,
-    6780,
-    6781,
-    6782,
-    6783,
-    6784,
-    6785,
-    6786,
-    6787,
-    6788,
-    6801,
-    6802,
-    6803,
-    6804,
-    6805
+    6764
   ],
   "ranges": [
+    [
+      6700,
+      6704
+    ],
     [
       6735,
       6739
     ],
     [
       6748,
-      6788
-    ],
-    [
-      6801,
-      6805
+      6764
     ]
   ],
-  "supplementalCount": 16
+  "supplementalCount": 6
 }

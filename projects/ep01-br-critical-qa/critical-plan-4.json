@@ -1,0 +1,79 @@
+{
+  "scope": "Native fixed-stance candidate exact actual GH sharded recheck: full original 51 samples + analytic worst + selected still, no whole motion/audio",
+  "fps": 60,
+  "totalFrames": 7800,
+  "shard": 4,
+  "cuts": [
+    "s08"
+  ],
+  "events": [
+    {
+      "cut": "s08",
+      "id": "regrip-R1-close",
+      "local_seconds": 1.6990853298921138,
+      "frame": 6767,
+      "from": 6766,
+      "to": 6768,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L2-open",
+      "local_seconds": 1.727423216542229,
+      "frame": 6769,
+      "from": 6768,
+      "to": 6770,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L2-close",
+      "local_seconds": 1.8066101677250117,
+      "frame": 6773,
+      "from": 6772,
+      "to": 6774,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R2-open",
+      "local_seconds": 1.8066101677250117,
+      "frame": 6773,
+      "from": 6772,
+      "to": 6774,
+      "scope": "corrected reachable non-overlap regrip"
+    }
+  ],
+  "criticalFrames": [
+    6766,
+    6767,
+    6768,
+    6769,
+    6770,
+    6772,
+    6773,
+    6774
+  ],
+  "frames": [
+    6765,
+    6766,
+    6767,
+    6768,
+    6769,
+    6770,
+    6771,
+    6772,
+    6773,
+    6774,
+    6775,
+    6776,
+    6777
+  ],
+  "ranges": [
+    [
+      6765,
+      6777
+    ]
+  ],
+  "supplementalCount": 5
+}

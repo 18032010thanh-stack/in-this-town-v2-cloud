@@ -193,7 +193,8 @@ export function buildTown(lib:AssetLibrary){
   if(id==='s07c')state.reveal={lakeVisible:hiddenLake.o.visible,expected:t>=4.78,water:boxRecord(hiddenLake.o)};
   if(id==='s08'){
    const center=wheel2.getWorldPosition(V(0,0,0)),plan=cast.hero.rig.object.userData.valveQA;
-   state.valve={center:center.toArray(),rotation:wheel2.rotation.z,actorRoot:cast.hero.rig.object.position.toArray(),actorYaw:cast.hero.rig.object.rotation.y,contacts:(plan??[]).map((c:any)=>{const target=V(0,0,0).fromArray(c.target),actual=handPoint(cast.hero.rig,c.side,V(0,.15,0)),v=actual.clone().sub(center);return {...c,actual:actual.toArray(),actualAngle:Math.atan2(v.y,v.x),radialGap:Math.abs(Math.hypot(v.x,v.y)-1.15),gap:actual.distanceTo(target)}})};
+   const bodyBox=new THREE.Box3();for(const part of ['Head','UpperTorso','LowerTorso','LeftUpperLeg','LeftLowerLeg','LeftFoot','RightUpperLeg','RightLowerLeg','RightFoot'] as const){const o=cast.hero.rig.parts[part];if(o)bodyBox.union(new THREE.Box3().setFromObject(o));}
+   state.valve={bodyMinZ:bodyBox.min.z,wallFront:-.52,wallClearance:bodyBox.min.z+.52,center:center.toArray(),rotation:wheel2.rotation.z,actorRoot:cast.hero.rig.object.position.toArray(),actorYaw:cast.hero.rig.object.rotation.y,contacts:(plan??[]).map((c:any)=>{const target=V(0,0,0).fromArray(c.target),actual=handPoint(cast.hero.rig,c.side,V(0,.15,0)),v=actual.clone().sub(center);return {...c,actual:actual.toArray(),actualAngle:Math.atan2(v.y,v.x),radialGap:Math.abs(Math.hypot(v.x,v.y)-1.15),gap:actual.distanceTo(target)}})};
   }
   if(id==='s08b')state.flood={water:boxRecord(surf.o),waterScaleZ:surf.o.scale.z,flames:fl.map(o=>o.scale.x)};
   return state;
@@ -265,7 +266,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
    };
    // Keep a single real stance at the proven visible side mark across the
    // entire turn. No switching between independently fit actor root marks.
-   {const x=-3.20,z=1.0,yaw=2.25,{gaps,visible}=solve(x,z,yaw);best={x,z,yaw,gaps,visible,score:Math.max(...gaps)};}
+   {const x=-3.10,z=.90,yaw=2.45,{gaps,visible}=solve(x,z,yaw);best={x,z,yaw,gaps,visible,score:Math.max(...gaps)};}
    if(best){const {gaps,visible}=solve(best.x,best.z,best.yaw);hero.rig.object.userData.valveQA=targets.map((c,k)=>({side:sides[k],target:c.target.toArray(),theta:c.theta,attached:c.attached}));for(let k=0;k<2;k++){if(targets[k].attached)grips.push({who:hero.name,side:sides[k],target:targets[k].target,contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],gaps[k],'mark',best.x,best.z,best.yaw,'rim-visible',visible,'attached',targets[k].attached,'theta',targets[k].theta,'spin',q,'target',JSON.stringify(targets[k].target.toArray()));}}
  }break;
  case 's08b':for(let i=0;i<3;i++)put(c[i],-3+i*3,1.9+(i%2),.12,p>.65?'surprised':'scared',C.gasp,.65,.10);break;

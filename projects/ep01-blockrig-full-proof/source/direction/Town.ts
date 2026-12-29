@@ -255,7 +255,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
    };
    // Keep a single real stance at the proven visible side mark across the
    // entire turn. No switching between independently fit actor root marks.
-   {const x=-3.20,z=1.0,yaw=2.25,{gaps,visible}=solve(x,z,yaw);best={x,z,yaw,gaps,visible,score:Math.max(...gaps)};}
+   {const x=-3.10,z=.90,yaw=2.45,{gaps,visible}=solve(x,z,yaw);best={x,z,yaw,gaps,visible,score:Math.max(...gaps)};}
    if(best){const {gaps,visible}=solve(best.x,best.z,best.yaw);for(let k=0;k<2;k++){if(targets[k].attached)grips.push({who:hero.name,side:sides[k],target:targets[k].target,contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],gaps[k],'mark',best.x,best.z,best.yaw,'rim-visible',visible,'attached',targets[k].attached,'theta',targets[k].theta,'spin',q,'target',JSON.stringify(targets[k].target.toArray()));}}
  }break;
  case 's08b':for(let i=0;i<3;i++)put(c[i],-3+i*3,1.9+(i%2),.12,p>.65?'surprised':'scared',C.gasp,.65,.10);break;

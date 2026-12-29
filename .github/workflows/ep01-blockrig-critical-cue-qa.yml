@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [3]
+        shard: [3,4,5]
     steps:
       - uses: actions/checkout@v4
         with:
