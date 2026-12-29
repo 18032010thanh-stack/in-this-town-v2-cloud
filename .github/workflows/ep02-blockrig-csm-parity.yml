@@ -1,0 +1,40 @@
+name: EP02 BlockRig native detached CSM root parity
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/csm-parity-a.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-csm-parity,cancel-in-progress: false}
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase3/blockrig-csm-parity.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-a-native-csm-parity
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 7
