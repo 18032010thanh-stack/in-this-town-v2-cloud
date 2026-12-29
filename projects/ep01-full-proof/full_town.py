@@ -65,6 +65,55 @@ def bake_valve_grip():
   if abs(f-round(f))<.01:print('BAKE_VALVE_GRIP',round(f),round(spin,4),flush=True)
  for fc in action_curves(SR):
   for k in fc.keyframe_points:k.interpolation='LINEAR'
+def climb_contacts(t):
+ # Four real .70-high rung transitions. In each cycle the first foot swings
+ # to the next tread while the opposite sole remains planted, then alternate.
+ u=4*F.e(progress('s06b',t));j=min(3,int(u));f=u-j;low=.515+.70*j;target={}
+ if f<=.5:
+  v=2*f;z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.059+.20*F.e(v)
+  target={'L':(V((-1.58,-2.48,low+.025)),True),'R':(V((-.22,-2.48,z+.025)),v<=.001 or v>=.999)}
+ else:
+  v=2*(f-.5);z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.259+.50*F.e(v)
+  target={'R':(V((-.22,-2.48,low+.725)),True),'L':(V((-1.58,-2.48,z+.025)),v<=.001 or v>=.999)}
+ return pelvis,target
+def sole_center(rig,side):
+ # Actual evaluated rigid foot mesh, not the ankle bone origin or a bounding
+ # rectangle through empty space. Preserve native ankle orientation while
+ # rotating the original hip/knee chain to place its sole.
+ label=('LeftFoot' if side=='L' else 'RightFoot')
+ ob=next(o for o in rig.children_recursive if o.type=='MESH' and label in o.name)
+ dg=bpy.context.evaluated_depsgraph_get();eo=ob.evaluated_get(dg);me=eo.to_mesh()
+ xyz=[eo.matrix_world@v.co for v in me.vertices];eo.to_mesh_clear()
+ low=min(v.z for v in xyz);pts=[v for v in xyz if v.z<=low+.06]
+ return sum(pts,V((0,0,0)))/len(pts)
+def solve_native_sole(rig,side,target):
+ from mathutils import Quaternion
+ ankle=rig.pose.bones[side+'_Ankle'];desired=(rig.matrix_world@ankle.matrix).to_quaternion()
+ for i in range(24):
+  for name in [side+'_Knee',side+'_Hip']:
+   pb=rig.pose.bones[name];origin=rig.matrix_world@pb.head
+   h=sole_center(rig,side);a=h-origin;b=target-origin
+   if a.length<1e-5 or b.length<1e-5:continue
+   dq=a.normalized().rotation_difference(b.normalized())
+   if dq.angle>.27:dq=Quaternion().slerp(dq,.27/dq.angle)
+   q=(rig.matrix_world@pb.matrix).to_quaternion();pb.rotation_quaternion=(pb.rotation_quaternion@q.inverted()@dq@q).normalized();bpy.context.view_layer.update()
+   aq=(rig.matrix_world@ankle.matrix).to_quaternion();ankle.rotation_quaternion=(ankle.rotation_quaternion@aq.inverted()@desired).normalized();bpy.context.view_layer.update()
+  if (sole_center(rig,side)-target).length<.035:break
+ return (sole_center(rig,side)-target).length
+def bake_climb_grip():
+ from rig import action_curves
+ want=set()
+ for fr in F.FR:
+  if shot(fr)[0]=='s06b':want.update(round(a,2) for a in (fr-1,fr-.49,fr,fr+.49,fr+1) if shot(a)[0]=='s06b')
+ for f in sorted(want):
+  n,s0,s1=shot(f);S.frame_set(math.floor(f),subframe=f-math.floor(f));bpy.context.view_layer.update();_,tar=climb_contacts((f-s0)/24)
+  for side,(target,planted) in tar.items():
+   gap=solve_native_sole(SR,side,target)
+   for nm in [side+'_Hip',side+'_Knee',side+'_Ankle']:
+    pb=SR.pose.bones[nm];pb.keyframe_insert(data_path='rotation_quaternion',frame=f,group=nm)
+   if abs(f-round(f))<.01:print('BAKE_CLIMB',round(f),side,'planted',planted,'gap',round(gap,4),flush=True)
+ for fc in action_curves(SR):
+  for key in fc.keyframe_points:key.interpolation='LINEAR'
 def pose(n,t,T,role):
  p=progress(n,t);br=sin(tau*.43*T);st=sin(tau*1.5*t);a=F.biped(lean=2+1.6*br,l=(-8,12,0),r=(-8,12,0),le=-13,re=-13,lk=8,rk=8);x,y,z=0,-2.1,0;fc=0;vis=False
  def action(kind):
@@ -80,14 +129,14 @@ def pose(n,t,T,role):
   if n in ['s01','s01c','s03','s03c','s04','s04c','s05','s05b','s05c','s06','s06b','s07c','s08','s08d']:
    vis=True;x=1.5;fc=14;a=action('read')
   if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=5;a=action('sad')
-  if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-3.0
+  if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-2.05
   if n=='s05b':x=2.65;fc=5;a=action('fear')
-  if n=='s05c':x=-4.25;y=-4.0
-  if n=='s06b':x=-.9;y=-2.18;z=.574+.70*min(4,int(4.99*F.e(p)));a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
-  if n=='s07c':x=1.1;fc=5;a=action('fear')
+  if n=='s05c':x=-4.25;y=-2.05
+  if n=='s06b':x=-.9;y=-2.35;z=climb_contacts(t)[0];a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
+  if n=='s07c':x=1.1;y=-2.37;fc=5;a=action('fear')
   if n=='s08':x=.25;y=-3.35;z=.0463;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
   if n=='s08d':x=.65;y=-2.1;fc=25;a=F.biped(lean=2,pitch=8,turn=16,l=(-21,12,0),r=(-38,13,3),le=-18,re=-44)
-  if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=24
+  if n=='s01b':vis=True;x=-2;y=-1.27-F.e(p)*.42;z=-.095*abs(st)**1.4;a=action('walk');fc=24
   if n in ['s06c','s07b','s08b','s08c']:vis=False
   return F.cape(a,T,.45),V((x,y if vis else 62,z)),fc,0
  if n=='s02':
@@ -95,11 +144,11 @@ def pose(n,t,T,role):
   return a,V((.35,-2.1,0)),5
  if n in ['s01b','s02b','s02c','s02d','s03b','s03c','s04','s04b','s04c','s05c','s06','s06c','s07','s07b','s08b','s08c','s08d']:
   vis=True;x=.8;fc=0;a=action('point')
- if n=='s01b':x=1.5;y=-2.45-F.e(p)*.8;fc=14;a=action('walk')
+ if n=='s01b':x=1.5;y=-1.31-F.e(p)*.42;z=-.095*abs(st)**1.4;fc=14;a=action('walk')
  if n=='s02b':x=.94;y=-.55;fc=5;a=F.biped(lean=-5,pitch=8,turn=12,l=(-5,6,0),r=(-5,6,0),le=-10,re=-12,lk=9,rk=9)
  if n=='s02c':x=1.6;fc=5;a=action('read')
- if n=='s02d':x=0;y=-1.2-2*F.e(p);fc=5;a=action('walk' if t<.36 else 'fear');z=.5*(1-F.e(p,.35,.7));a['Chest']=(-32*F.e(t,.36,1.0),0,9)
- if n=='s03b':x=0;y=-2.0;fc=0;a=action('push')
+ if n=='s02d':x=0;y=-.85-.55*F.e(p);fc=5;a=action('walk' if t<.36 else 'fear');z=.50-.075*abs(st)**1.4 if t<.36 else .50;a['Chest']=(-32*F.e(t,.36,1.0),0,9)
+ if n=='s03b':x=0;y=-1.65;z=-.075*abs(st)**1.5;fc=0;a=action('push')
  if n in ['s03c','s04','s04c']:x=1.5;y=-1.3;fc=0;a=action('point')
  if n=='s04b':x=2.1;y=-1.4;fc=12
  if n=='s04c':a['Head']=(3,0,-18+12*sin(tau*t))
@@ -206,7 +255,8 @@ for y in (0,1):
   bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=12,location=(.35+j*.54,-4.0+y*.32,2.10));o=bpy.context.object;o.scale=(.32,.20,.145);o.data.materials.append(bread);add('s02',o)
 cube('s02b','Bakery wall left',(-4.15,-1.6,3.2),(3.0,.65,6.4),stone);cube('s02b','Bakery wall right',(4.15,-1.6,3.2),(3.0,.65,6.4),stone);cube('s02b','Bakery lintel',(0,-1.6,6.15),(5.4,.65,.50),stone);cube('s02b','Closed door',(-1.5,-2.05,2.8),(2.20,.24,5.6),wood);page('s02b','closed',(-1.50,-2.2,3.8),1.6,1.95);cylinder('s02b','Door handle',(-.52,-2.22,2.7),.15,.16,trim,(pi/2,0,0))
 bus('s02c',y=1.1);parcel=cube('s02c','Wedding cake box',(.7,-3.35,2.3),(1.8,1.6,1.15),cream,.06)
-for i in range(3):cube('s02d','Stair',(0,-1.3-i*.92,.15+i*.14),(4.9,.92,.30+i*.28),stone)
+cube('s02d','Stair standing tread',(0,-1.25,.275),(4.9,2.30,.55),stone)
+for i,hg in enumerate([.28,.12]):cube('s02d','Stair',(0,-2.75-i*.66,hg/2),(4.9,.66,hg),stone)
 cakeRoot=bpy.data.objects.new('Wedding cake assembly',None);S.collection.objects.link(cakeRoot);add('s02d',cakeRoot)
 for i in range(3):
  o=cylinder('s02d','Cake tier',(0,0,.25+i*.43),.94-i*.22,.42,cream if i%2==0 else red);o.parent=cakeRoot
@@ -228,15 +278,19 @@ coach=bus('s05b',.5);page('s05b','exit',(-3.5,-1.7,5.45),2.55,2.9);coachpush=bus
 for xx in [-1.48,1.48]:
  railpost=cube('s05c','Coach front rail mount',(xx,-2.351,3.96),(.20,.19,.56),steel,.035);coachpush.append((railpost,railpost.location.copy()))
 rail=cube('s05c','Coach front push rail',(0,-2.351,4.282),(3.55,.14,.32),trim,.05);coachpush.append((rail,rail.location.copy()))
+cube('s05c','Quay coach approach decking',(0,-3.30,-.10),(3.30,2.10,.20),wood,.045)
+for xx in [-1.2,1.2]:cube('s05c','Quay approach timber pile',(xx,-4.05,-2.57),(.24,.27,5.12),wood,.025)
 cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
-for j in range(5):cube('s06b','Climb foothold',(-.9,-2.30,.39+j*.7),(2.38,1.03,.25),stone)
+for j in range(5):cube('s06b','Climb foothold',(-.9,-2.53,.39+j*.7),(2.85,1.56,.25),stone)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
 torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
-wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0));cube('s08','Native quay service footing',(.25,-3.35,-.11),(4.8,2.65,.22),wood,.055)
+wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));cube('s07c','Quay dam approach decking',(1.1,-2.55,-.10),(3.2,1.7,.20),wood,.04)
+for xx in [.05,2.15]:cube('s07c','Quay dam timber pile',(xx,-3.23,-2.57),(.24,.27,5.12),wood,.025)
+wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0));cube('s08','Native quay service footing',(.25,-3.35,-.11),(4.8,2.65,.22),wood,.055)
 for x in [-1.58,.25,2.08]:cube('s08','Quay footing timber pile',(x,-4.2,-2.57),(.27,.30,5.12),wood,.025)
 desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
-F.bake();bake_valve_grip()
+F.bake();bake_valve_grip();bake_climb_grip()
 EXTRAS=[bpy.data.objects['Grandma_Rig'],bpy.data.objects['Pip_Rig']]
 crowd_cuts={'s03b','s05c','s06c','s07b','s08b','s08c'}
 from rig import insert_bone_keyframe,action_curves

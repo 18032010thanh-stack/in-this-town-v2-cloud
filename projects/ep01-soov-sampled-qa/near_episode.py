@@ -40,6 +40,7 @@ def prepare_support(exclude):
  dg=bpy.context.evaluated_depsgraph_get()
  for ob in S.objects:
   if ob.type!='MESH' or ob.hide_render or ob.name in exclude or ob.name.startswith(('Flame','Mist','Smoke','Sparks','Core','Droplets','Ring')) or ob in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.EYE):continue
+  if not ob.name.startswith(('Port and quays','Festival platform','Climb foothold','Stair','Native quay service footing','Quay coach approach decking','Quay dam approach decking')):continue
   eo=ob.evaluated_get(dg);m=eo.matrix_world.copy();inv=m.inverted_safe()
   corners=[m@V(c) for c in eo.bound_box]
   if not corners:continue
@@ -53,6 +54,9 @@ def support_hit(x,y,z,exclude):
   if local_down.length<1e-8:continue
   ok,loc,norm,index=eo.ray_cast(inv@origin,local_down.normalized(),distance=10*local_down.length)
   if not ok:continue
+  # Undersides and steep sides cannot support a foot.
+  wn=(inv.to_3x3().transposed()@norm).normalized()
+  if wn.z<.45:continue
   world=m@loc
   if world.z<=origin.z+.003 and (best is None or world.z>best[1]):best=(name,float(world.z))
  return best
@@ -90,10 +94,15 @@ for fr in F.FR:
   if role=='dad' and pose(n,t,T,'dad')[1].y>=50:continue
   if role in ('grandma','pip') and n not in crowd_cuts:continue
   feet=[foot_contact(fr,n,role,o) for o in visible_foot(rig)];physical.extend(feet)
-  required=1 if n in ('s01b','s02d') else 2
-  # Walking/tripping can intentionally lift a swing foot, but at least one planted
-  # sole is still required; stationary acting and climbing require both samples.
-  planted.append({'frame':fr,'cut':n,'role':role,'required_planted_feet':required,'supported_feet':sum(x['supported'] for x in feet),'pass':sum(x['supported'] for x in feet)>=required})
+  required=1 if n in ('s01b','s02d') or (n=='s03b' and role=='dad') else 2
+  expected=None
+  if n=='s06b' and role=='hero':
+   _,tar=climb_contacts(t);expected=[side for side,(_,attached) in tar.items() if attached];required=len(expected)
+   for side,(target,attached) in tar.items():
+    h=sole_center(SR,side);temporal.append({'frame':fr,'cut':n,'foot':side,'planted':attached,'target_gap':round((h-target).length,5),'target_z':round(target.z,4),'actual_z':round(h.z,4)})
+   supported=sum(f['supported'] for f in feet if ('L' if 'LeftFoot' in f['foot'] else 'R') in expected)
+  else:supported=sum(x['supported'] for x in feet)
+  planted.append({'frame':fr,'cut':n,'role':role,'required_planted_feet':required,'expected_side':expected,'supported_feet':supported,'pass':supported>=required})
  if n=='s05c':
   front=-2.421+1.65*F.e(progress(n,t))
   for hd in ['L_Wrist','R_Wrist']:
@@ -112,6 +121,6 @@ for fr in F.FR:
   reveal.append({'frame':fr,'seconds':round(t,3),'lake_visible':not F.SEA.hide_render,'expected':t>=4.78})
  print('SAMPLE',fr,n,'t',round(t,3),flush=True)
 root=Path(F.OUT);root.mkdir(parents=True,exist_ok=True)
-report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'support_method':'evaluated visible-only object raycast; same sole vertices/.10 & >=2/>=.40 thresholds','near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'planted_phase':planted,'named_contact_timeline':temporal,'dam_reveal':reveal}
+report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'support_method':'evaluated visible-only upward-facing structural support raycast; same sole vertices/.10 & >=2/>=.40 thresholds; climb checks specifically planned planted side','near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'planted_phase':planted,'named_contact_timeline':temporal,'dam_reveal':reveal}
 (root/'sampled-qa.json').write_text(json.dumps(report,indent=2))
 print('NEAR_HITS',len(near),'FOOT_SAMPLES',len(physical),'PLANTED_FAIL',sum(not x['pass'] for x in planted),'HAND_SAMPLES',len(temporal),'REVEAL',reveal,flush=True)

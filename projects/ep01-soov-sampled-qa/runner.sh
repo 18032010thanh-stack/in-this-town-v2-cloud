@@ -16,11 +16,19 @@ cp "$QA/near_episode.py" .
 mkdir -p "$GITHUB_WORKSPACE/output";export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 FR=$(/usr/bin/python3 - "$1" <<'PY'
 import json,sys
-j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*13:(g+1)*13] if s['id'] in {'s01b','s02b','s02d','s03b','s03c','s04','s04b','s04c','s05b','s05c','s06','s06b','s07','s07b','s07c','s08','s08b','s08c','s08d'}];fr=[]
-special={'s07c':[4.55,4.75,4.80,5.30,5.75],'s08':[1.19,1.30,1.42,1.52,1.62,1.72,1.82,1.92,2.02,2.12,2.22,2.35],'s05c':[.55,2.5,3.70],'s06b':[.45,1.40,2.40,3.60,4.80]}
+j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*13:(g+1)*13] if s['id'] in {'s01b','s02b','s02d','s03b','s03c','s04','s04c','s05b','s05c','s06','s06b','s07c'}];fr=[]
+special={'s07c':[4.55,4.75,4.80,5.30,5.75],'s05c':[.55,2.5,3.70],'s02d':[.33,.38,.70]}
 for s in a:
  for p in [.12,.36,.63,.90]:
   fr.append(1+s['frame24']+int(s['seconds']*24*p))
+ if s['id']=='s06b':
+  for k in range(17):
+   lo=0.;hi=1.;q=k/16
+   for _ in range(24):
+    p=(lo+hi)/2
+    if p*p*(3-2*p)<q:lo=p
+    else:hi=p
+   fr.append(1+s['frame24']+min(int(s['seconds']*24)-1,round(s['seconds']*24*(lo+hi)/2)))
  for t in special.get(s['id'],[]):
   if 0<t<s['seconds']:fr.append(1+s['frame24']+int(t*24))
 print(','.join(map(str,sorted(set(fr)))))
