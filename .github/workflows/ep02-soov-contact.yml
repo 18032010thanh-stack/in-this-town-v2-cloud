@@ -1,0 +1,47 @@
+name: EP02 SoovWrld targeted sole placement verification
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase2/soov-contact.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-soov-contact-proof, cancel-in-progress: false}
+jobs:
+  contact:
+    strategy:
+      fail-fast: false
+      matrix: {shot: ["06b","07d"]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+      - run: |
+          python -m venv "$RUNNER_TEMP/picture-tools"
+          source "$RUNNER_TEMP/picture-tools/bin/activate"
+          pip -q install pillow numpy
+          bash production/ep02/phase2/soov-contact.sh ${{ matrix.shot }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-soov-contact-picture-${{ matrix.shot }}
+          path: receipt/*.jpg
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-soov-contact-sha-${{ matrix.shot }}
+          path: receipt/SHA256SUMS
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ep02-soov-contact-proof-${{ matrix.shot }}
+          path: receipt/near.json
+          retention-days: 7

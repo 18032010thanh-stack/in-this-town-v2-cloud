@@ -10,7 +10,7 @@ from rig import insert_bone_keyframe
 assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2'
 CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
-if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=set(q['proof24'] for q in CUTS)
+if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{1961})
 elif mode=='near':assert F.SCALE==10 and F.SPP==1 and all(1<=f<=2880 for f in F.FR)
 else:raise RuntimeError("Motion gate closed until complete still/near QA")
 S=F.S;CAM=S.camera;R=F.SR;D=F.DR;P=bpy.data.objects['Pip_Rig'];G=bpy.data.objects['Grandma_Rig']
@@ -247,7 +247,7 @@ def stage(f):
    xx=4.4+(i%8)*.72;yy=-9.95+(i//8)*.83;o.location=(xx,yy,roadZ(xx-8)+.58+(i%3)*.15)
   v=shot((20.0,-21.6,10.8),(8.2,.25,1.65),40,5)
  elif key=='07d':
-  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(.75);walk(P,route_pos((12.16,.55-1.7*E(p,.10,.9),roadZ(.55-1.7*E(p,.10,.9)))),route_yaw(24),2*p,T,1);walk(P2,route_pos((12.25,3.30-1.1*E(p,.14,.88),roadZ(3.30-1.1*E(p,.14,.88)))),route_yaw(18),1.6*p,T,1,.87);v=shot((23.2,-15.0,8.8),(10.9,1.1,2.4),38,4.5)
+  gate.rotation_euler.z=-1.33;ball.hide_render=True;pileAt(1);busAt(.75);walk(P,route_pos((12.16,.55-1.7*E(p,.10,.9),roadZ(.55-1.7*E(p,.10,.9)))),route_yaw(24),2*p,T,1);walk(P2,route_pos((12.25,3.30-1.1*E(p,.14,.88),roadZ(3.30-1.1*E(p,.14,.88))+.25)),route_yaw(18),1.6*p,T,1,.87);groundMarks[P2.name]-=.25;v=shot((23.2,-15.0,8.8),(10.9,1.1,2.4),38,4.5)
  elif key=='08a':
   gate.rotation_euler.z=-1.33;ball.hide_render=True;owner((2.2+1.2*p,-1.05,.14),14);see(slippers,True);slippers.location=(2.2+1.2*p,-1.05,.14);v=shot((2.1,-7.9,1.44),(2.9,-1.02,.56),48,3.4)
  elif key=='08b':

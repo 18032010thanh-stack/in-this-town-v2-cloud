@@ -70,14 +70,30 @@ for f in F.FR:
    a=np.array(F.bone(rig,side+'_Ankle',(0,0,0)),dtype=float)
    sel=((dat[:,0]-a[0])**2+(dat[:,1]-a[1])**2)<(.95*max(.7,float(rig.scale.x)))**2
    sel&=(dat[:,2]<a[2]+.24)&(dat[:,2]>a[2]-1.8)
-   if sel.any():feet.append(dat[sel][np.argmin(dat[sel,2])])
+   if sel.any():
+    verts=dat[sel];zmin=float(verts[:,2].min());sole=verts[verts[:,2]<=zmin+.08]
+    # Actual sole vertices, both feet; one corner can be over a plank seam.
+    if len(sole)>16:sole=sole[np.linspace(0,len(sole)-1,16,dtype=int)]
+    feet.append((verts[np.argmin(verts[:,2])],sole))
   if not feet:r['contact_flags'].append({'f':int(f),'rig':rig.name,'kind':'NO_EVALUATED_SOLE'});continue
-  foot=min(feet,key=lambda v:v[2]);mark=groundMarks.get(rig.name,0.14);hit=floor_hit(float(foot[0]),float(foot[1]),mark)
-  gap=float(foot[2]-(hit[0] if hit else mark));st=r['feet'].setdefault(rig.name,{'min':gap,'max':gap,'minframe':int(f),'maxframe':int(f),'supportHits':0,'samples':0})
-  st['samples']+=1;st['supportHits']+=bool(hit)
+  foot=min((x[0] for x in feet),key=lambda v:v[2]);mark=groundMarks.get(rig.name,.14)
+  candidates=[]
+  for minimum,sole in feet:
+   for v in sole:
+    h=floor_hit(float(v[0]),float(v[1]),mark)
+    if h:candidates.append((float(v[2]-h[0]),h,v))
+  supported=[x for x in candidates if -.40<=x[0]<=.45]
+  if supported:gap,hit,foot=min(supported,key=lambda v:abs(v[0]))
+  elif candidates:gap,hit,foot=min(candidates,key=lambda v:abs(v[0]))
+  else:gap,hit=float(foot[2]-mark),None
+  st=r['feet'].setdefault(rig.name,{'min':gap,'max':gap,'minframe':int(f),'maxframe':int(f),'supportHits':0,'samples':0,'actualSoleRayHits':0})
+  st['samples']+=1;st['supportHits']+=bool(hit);st['actualSoleRayHits']+=len(candidates)
+  if candidates:
+   physical_min=min(v[0] for v in candidates);st['allSoleMin']=min(st.get('allSoleMin',physical_min),physical_min)
+   if physical_min<-.40:r['contact_flags'].append({'f':int(f),'rig':rig.name,'kind':'SOLE_PENETRATION','gap':round(physical_min,4)})
   if gap<st['min']:st['min']=round(gap,4);st['minframe']=int(f)
   if gap>st['max']:st['max']=round(gap,4);st['maxframe']=int(f)
-  if not hit or gap<-.40 or gap>.45:r['contact_flags'].append({'f':int(f),'rig':rig.name,'kind':'SOLE_GAP' if hit else 'SUPPORT_RAY_MISS','gap':round(gap,4),'support':hit})
+  if not hit or gap<-.40 or gap>.45:r['contact_flags'].append({'f':int(f),'rig':rig.name,'kind':'SOLE_GAP' if hit else 'SUPPORT_RAY_MISS','gap':round(gap,4),'support':hit,'soleXY':[round(float(foot[0]),4),round(float(foot[1]),4)]})
  if not bus.hide_render:
   for o in bus.children:
    if o.type!='MESH' or not o.name.startswith('Black tire'):continue
