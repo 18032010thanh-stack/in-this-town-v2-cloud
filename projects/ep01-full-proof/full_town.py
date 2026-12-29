@@ -33,11 +33,11 @@ def pose(n,t,T,role):
   if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=5;a=action('sad')
   if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-3.0
   if n=='s05b':x=2.65;fc=5;a=action('fear')
-  if n=='s05c':x=3.2;y=-3.4
-  if n=='s06b':x=-.9;y=-2.27;z=.39+.70*min(4,int(4.99*F.e(p)));a=action('push');a['Hips']=(0,0,180)
+  if n=='s05c':x=4.1;y=-3.6
+  if n=='s06b':x=-.9;y=-2.18;z=.515+.70*min(4,int(4.99*F.e(p)));a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
   if n=='s07c':x=1.1;fc=5;a=action('fear')
   if n=='s08':x=.25;y=-3.35;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
-  if n=='s08d':x=.5;fc=25;a=action('celebrate')
+  if n=='s08d':x=.65;y=-2.1;fc=25;a=F.biped(lean=2,pitch=8,turn=16,l=(-21,12,0),r=(-38,13,3),le=-18,re=-44)
   if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=24
   if n in ['s06c','s07b','s08b','s08c']:vis=False
   return F.cape(a,T,.45),V((x,y if vis else 62,z)),fc,0
@@ -47,21 +47,21 @@ def pose(n,t,T,role):
  if n in ['s01b','s02b','s02c','s02d','s03b','s03c','s04','s04b','s04c','s05c','s06','s06c','s07','s07b','s08b','s08c','s08d']:
   vis=True;x=.8;fc=0;a=action('point')
  if n=='s01b':x=1.5;y=-2.45-F.e(p)*.8;fc=14;a=action('walk')
- if n=='s02b':x=1.15;y=-.70;fc=5;a=action('fear')
+ if n=='s02b':x=.94;y=-.55;fc=5;a=F.biped(lean=-5,pitch=8,turn=12,l=(-5,6,0),r=(-5,6,0),le=-10,re=-12,lk=9,rk=9)
  if n=='s02c':x=1.6;fc=5;a=action('read')
  if n=='s02d':x=0;y=-1.2-2*F.e(p);fc=5;a=action('walk' if t<.36 else 'fear');z=.5*(1-F.e(p,.35,.7));a['Chest']=(-32*F.e(t,.36,1.0),0,9)
  if n=='s03b':x=0;y=-2.0;fc=0;a=action('push')
  if n in ['s03c','s04','s04c']:x=1.5;y=-1.3;fc=0;a=action('point')
  if n=='s04b':x=2.1;y=-1.4;fc=12
  if n=='s04c':a['Head']=(3,0,-18+12*sin(tau*t))
- if n=='s05c':x=0;y=-3.9;a=action('push');fc=4
+ if n=='s05c':x=0;y=-3.48+1.65*F.e(p);a=F.biped(yaw=180,lean=-7,l=(-82,15,0),r=(-82,15,0),le=-25,re=-25,lk=11,rk=11);fc=4
  if n=='s06':x=1.8;y=-1.8;fc=0;a=action('point')
  if n=='s06c':x=.1;y=-2.1;fc=14;z=.4;a=action('celebrate')
  if n=='s07':x=.25;y=-2.3;fc=14 if p<.28 else 5;a=action('celebrate' if p<.28 else 'fear');z=.4
  if n=='s07b':x=1.7;y=-2.2;fc=5;a=action('fear')
  if n=='s08b':x=1.6;y=-2;fc=5 if p<.64 else 14;a=action('fear')
  if n=='s08c':x=1.4;y=-2.5;fc=14;a=action('celebrate')
- if n=='s08d':x=2.1;y=-1.8;fc=14;a=action('celebrate')
+ if n=='s08d':x=3.25;y=-1.7;fc=14;a=F.biped(lean=2,pitch=2,turn=-12,l=(-8,8,0),r=(-58,24,5),le=-20,re=-18)
  return a,V((x,y if vis else 64,z)),fc
 F.act_s=lambda n,t,T:pose(n,t,T,'hero')
 F.act_d=lambda n,t,T:pose(n,t,T,'dad')
@@ -74,11 +74,15 @@ def cam(n,t,T,d):
  if n=='s04b':pos=V((.4,-15.2,5.0));tar=V((.15,-2.5,3.7));lens=34
  if n in ['s02b','s04','s04c']:pos=V((-1.7,-15.1+.45*p,4.85));tar=V((.05,-2.3,3.15));lens=33
  if n in ['s02c','s05b','s05c']:pos=V((8.1,-16.9+.6*p,5.8));tar=V((0,-.8,2.6));lens=31
+ if n=='s05':pos=V((-.1,-15.8,4.8));tar=V((-.7,-2.75,3.1));lens=34
+ if n=='s05b':pos=V((7.5,-18.0,6.0));tar=V((-.35,-1.25,3.30));lens=32
+ if n=='s05c':pos=V((10.5,-15.2,6.0));tar=V((.6,-.4,2.9));lens=31
+ if n=='s08d':pos=V((.9,-19.2,4.8));tar=V((.5,-2.7,3.15));lens=31
  if n=='s06':pos=V((.3,-15.5,5.25));tar=V((0,-2.65,3.45));lens=35
  if n=='s06b':pos=V((1.0,-13.8,4.8+2.1*p));tar=V((-.7,-2.5,3.7+1.6*p))
  if n=='s02d':pos=V((2.7,-14.6,5.2));tar=V((0,-2.8,2.6));lens=38
  if n=='s07c':pos=V((1.8+5.0*F.e(t,4.75,5.75),-13-1.4*F.e(t,4.75,5.75),5.1+7.0*F.e(t,4.75,5.75)));tar=V((0,-1.0,3.9));lens=31
- if n=='s08':pos=V((4.9,-12.5,5.0));tar=V((.1,-2.6,3.0));lens=38
+ if n=='s08':pos=V((8.25,-9.9,5.65));tar=V((.25,-2.45,3.55));lens=35
  return pos,tar,lens,0,stop,tar,.035,0
 F.cam_at=cam
 F.setup();S.render.compositor_device='CPU';S.render.compositor_denoise_device='CPU';S.cycles.adaptive_min_samples=min(F.SPP,12)
@@ -135,10 +139,10 @@ def bus(id,y=-.3):
   for a in [-2.0,2.0]:kids.append(cylinder(id,'Wheel hub',(x+(0.26 if x>0 else -.26),y+a,.62),.29,.08,steel,(0,pi/2,0)))
  kids.append(cube(id,'Vent grille',(0,y-3.23,1.46),(1.51,.08,.37),steel))
  return [(o,o.location.copy()) for o in kids]
-def wheel(id,center):
- bpy.ops.mesh.primitive_torus_add(major_radius=1.03,minor_radius=.10,major_segments=48,minor_segments=12,location=center,rotation=(pi/2,0,0));o=bpy.context.object;o.name='Iron valve';o.data.materials.append(trim);add(id,o);g=bpy.data.objects.new('Valve axis',None);S.collection.objects.link(g);g.location=center;add(id,g);bpy.context.view_layer.update();o.parent=g;o.matrix_parent_inverse=g.matrix_world.inverted()
+def wheel(id,center,rad=1.03):
+ bpy.ops.mesh.primitive_torus_add(major_radius=rad,minor_radius=.10,major_segments=48,minor_segments=12,location=center,rotation=(pi/2,0,0));o=bpy.context.object;o.name='Iron valve';o.data.materials.append(trim);add(id,o);g=bpy.data.objects.new('Valve axis',None);S.collection.objects.link(g);g.location=center;add(id,g);bpy.context.view_layer.update();o.parent=g;o.matrix_parent_inverse=g.matrix_world.inverted()
  for j in range(6):
-  spoke=cube(id,'Valve spoke',center,(.12,.13,2.0),steel);spoke.rotation_euler.y=j*pi/3;spoke.parent=g;spoke.matrix_parent_inverse=g.matrix_world.inverted()
+  spoke=cube(id,'Valve spoke',center,(.12,.13,rad*1.96),steel);spoke.rotation_euler.y=j*pi/3;spoke.parent=g;spoke.matrix_parent_inverse=g.matrix_world.inverted()
  return g
 desk('s01',-1.2);page('s01','rain',(-1.7,-4.16,3.15),2.0,2.45)
 umbrellas=[]
@@ -151,7 +155,7 @@ desk('s02',-.30);cube('s02','Paper holder',(-1.26,-4.085,2.15),(1.86,.30,.25),tr
 for y in (0,1):
  for j in range(3):
   bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=12,location=(.35+j*.54,-4.0+y*.32,2.10));o=bpy.context.object;o.scale=(.32,.20,.145);o.data.materials.append(bread);add('s02',o)
-cube('s02b','Bakery wall left',(-3.15,-1.6,2.8),(3.2,.65,5.6),stone);cube('s02b','Bakery wall right',(3.3,-1.6,2.8),(2.9,.65,5.6),stone);cube('s02b','Bakery lintel',(0,-1.6,5.4),(4.2,.65,.45),stone);cube('s02b','Closed door',(-.7,-2.05,2.48),(2.55,.24,4.95),wood);page('s02b','closed',(-.70,-2.19,3.65),1.6,1.95);cylinder('s02b','Door handle',(.38,-2.22,2.6),.15,.16,trim,(pi/2,0,0))
+cube('s02b','Bakery wall left',(-4.15,-1.6,3.2),(3.0,.65,6.4),stone);cube('s02b','Bakery wall right',(4.15,-1.6,3.2),(3.0,.65,6.4),stone);cube('s02b','Bakery lintel',(0,-1.6,6.15),(5.4,.65,.50),stone);cube('s02b','Closed door',(-1.5,-2.05,2.8),(2.20,.24,5.6),wood);page('s02b','closed',(-1.50,-2.2,3.8),1.6,1.95);cylinder('s02b','Door handle',(-.52,-2.22,2.7),.15,.16,trim,(pi/2,0,0))
 bus('s02c',y=1.1);parcel=cube('s02c','Wedding cake box',(.7,-3.35,2.3),(1.8,1.6,1.15),cream,.06)
 for i in range(3):cube('s02d','Stair',(0,-1.3-i*.92,.15+i*.14),(4.9,.92,.30+i*.28),stone)
 cakeRoot=bpy.data.objects.new('Wedding cake assembly',None);S.collection.objects.link(cakeRoot);add('s02d',cakeRoot)
@@ -169,14 +173,14 @@ desk('s04b');cube('s04b','Printing machine',(0,-3.1,3.3),(3.3,.5,2.5),steel,.1)
 rollers=[cylinder('s04b','Ink roller',(0,-3.5,2.77+i*.79),.35,2.9,trim,(0,pi/2,0)) for i in range(2)];news=page('s04b','rain',(0,-3.9,2.9),1.72,1.7);page('s04b','clock',(0,-3.1,5.5),1.85,1.85)
 desk('s04c');page('s04c','archive',(0,-2.0,5.6),2.6,2.5)
 for j in range(5):cube('s04c','Saved editions',(0,-3.7,2.02+j*.06),(2.9,1.0,.05),cream)
-desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25)
-coach=bus('s05b',.5);page('s05b','exit',(-3.5,-2,2.7),2.25,2.75);coachpush=bus('s05c',.6)
+desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25);hand_ticket=page('s05','ticket',(0,0,0),.68,.82)
+coach=bus('s05b',.5);page('s05b','exit',(-3.5,-1.7,5.45),2.55,2.9);coachpush=bus('s05c',.6)
 cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
-for j in range(5):cube('s06b','Climb foothold',(-.9,-2.05,.39+j*.7),(1.23,.66,.25),stone)
+for j in range(5):cube('s06b','Climb foothold',(-.9,-2.30,.39+j*.7),(2.38,1.03,.25),stone)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
 torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
-wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-1.85,2.9))
+wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0))
 desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
 F.bake()
 EXTRAS=[bpy.data.objects['Grandma_Rig'],bpy.data.objects['Pip_Rig']]
@@ -233,10 +237,24 @@ def update(n,t,T):
  if n=='s07b':
   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.95)),1.05+.2*sin(t*4+i),1.2)
   F.light(F.P1,(-2.6,-3,1.4),650,'ff922e');F.light(F.P2,(2.6,-3,1.4),680,'ff9f36')
+ if n=='s05':
+  hand_ticket.location=F.bone(SR,'R_Wrist',(0,-.25,0))+V((0,-.08,.33))
+ if n=='s05c':
+  front=-2.53+1.65*F.e(p)
+  for hand in ['L_Wrist','R_Wrist']:
+   H=F.bone(DR,hand,(0,-.25,0))
+   print('QA_COACH_GRIP',hand,'gap',round(abs(H.y-front),3),'position',[round(i,3) for i in H],flush=True)
+ if n=='s06b':
+  # Audit real evaluated native foot meshes against the chosen foothold top.
+  rung=.515+.70*min(4,int(4.99*F.e(p)))
+  for foot in SR.children_recursive:
+   if foot.type=='MESH' and any(t in foot.name.lower() for t in ('foot','boot','shoe')):
+    xyz=[foot.matrix_world@V(v) for v in foot.bound_box]
+    print('QA_FOOT',foot.name,'bottom',round(min(v.z for v in xyz),3),'rung_top',round(rung,3),'gap',round(min(v.z for v in xyz)-rung,3),flush=True)
  if n=='s08':
   valve.rotation_euler.y=2.2*F.e(t,1.2,2.3)
   for hand in ['L_Wrist','R_Wrist']:
-   H=F.bone(SR,hand,(0,-.25,0));d=H-valve.location;gap=math.hypot(math.hypot(d.x,d.z)-1.03,d.y)
+   H=F.bone(SR,hand,(0,-.25,0));d=H-valve.location;gap=math.hypot(math.hypot(d.x,d.z)-1.314,d.y)
    print('QA_GRIP',n,hand,round(gap,3),[round(i,3) for i in H],flush=True)
  if n in ['s08b','s08c'] or (n=='s07c' and t>=4.78):
   # Native FFT SWELL/CHOP and shader water from author's current pinned kit.
