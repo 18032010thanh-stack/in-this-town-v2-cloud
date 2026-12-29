@@ -15,7 +15,7 @@ cp "$P/timing.json" full-timing.json
 mkdir -p "$GITHUB_WORKSPACE/output";export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 FR=$(/usr/bin/python3 - "$1" <<'PY'
 import json,sys
-j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*7:(g+1)*7] if s['id'] in {'s04','s04c'}]
+j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*7:(g+1)*7] if s['id'] in {'s06b'}]
 print(','.join(str(1+s['frame24']+int(s['seconds']*24*(.283 if s['id']=='s02' else (.86 if s['id']=='s07c' else (.39 if s['id']=='s07' else .63))))) for s in a))
 PY
 )
