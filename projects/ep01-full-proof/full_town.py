@@ -318,7 +318,28 @@ for xx in [.05,2.15]:cube('s07c','Quay dam timber pile',(xx,-3.23,-2.57),(.24,.2
 wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0));cube('s08','Native quay service footing',(.25,-3.35,-.11),(4.8,2.65,.22),wood,.055)
 for x in [-1.58,.25,2.08]:cube('s08','Quay footing timber pile',(x,-4.2,-2.57),(.27,.30,5.12),wood,.025)
 desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
-F.bake();bake_valve_grip();bake_climb_grip()
+# Include exact release cue neighbours in the native pose bake even when
+# rendering a single independent proof still; released props never chase a
+# changing wrist after release.
+proof_frames=list(F.FR)
+cake_rf=1+D['s02d']['frame24']+.36*24;torch_rf=1+D['s07']['frame24']+1.56*24
+F.FR=sorted(set(F.FR+[math.floor(cake_rf),math.ceil(cake_rf),math.floor(torch_rf),math.ceil(torch_rf)]))
+F.bake();F.FR=proof_frames;bake_valve_grip();bake_climb_grip()
+def at_release(f,rig,offset):
+ S.frame_set(math.floor(f),subframe=f-math.floor(f));bpy.context.view_layer.update();return F.bone(rig,'R_Wrist',offset).copy()
+cake_release=at_release(cake_rf,DR,(0,-.20,0))+V((0,-.20,.20))
+torch_release=at_release(torch_rf,DR,(0,-.10,.05))
+# Measure the actual rotated native story meshes and actual lower quay ray,
+# not a guessed bounding-plane offset.
+cakeRoot.location=(0,0,0);cakeRoot.rotation_euler.y=-1.25;bpy.context.view_layer.update()
+cake_offset=min((o.matrix_world@V(v)).z for o in cakeRoot.children_recursive if o.type=='MESH' for v in o.bound_box)
+quay=bpy.data.objects['Port and quays'];dg=bpy.context.evaluated_depsgraph_get();qe=quay.evaluated_get(dg);qm=qe.matrix_world.copy();qi=qm.inverted_safe();qd=qi.to_3x3()@V((0,0,-1))
+ok,loc,normal,idx=qe.ray_cast(qi@V((.60,-5.20,2)),qd.normalized(),distance=12*qd.length)
+assert ok,'No actual lower-quay support for cake fall'
+cake_floor=(qm@loc).z;cake_rest=cake_floor-cake_offset;cakeRoot.rotation_euler.y=0
+torch.location=(0,0,0);torch.rotation_euler.y=2.;bpy.context.view_layer.update()
+torch_offset=min((torch.matrix_world@V(v)).z for v in torch.bound_box);torch_rest=.4-torch_offset;torch.rotation_euler.y=0
+print('QA_RELEASE_ANCHORS',cake_release.to_tuple(),torch_release.to_tuple(),'cake_support',round(cake_floor,5),'cake_rest',round(cake_rest,5),'torch_rest',round(torch_rest,5),flush=True)
 EXTRAS=[bpy.data.objects['Grandma_Rig'],bpy.data.objects['Pip_Rig']]
 crowd_cuts={'s03b','s05c','s06c','s07b','s08b','s08c'}
 from rig import insert_bone_keyframe,action_curves
@@ -362,14 +383,26 @@ def update(n,t,T):
   for who,pole,canopy in umbrellas:
    h=F.bone(who,'R_Wrist',(0,-.2,0));pole.location=h+V((0,0,1.80));canopy.location=h+V((0,0,3.70))
  if n=='s02d':
-  u=F.e(t,.36,1.0);h=F.bone(DR,'R_Wrist',(0,-.2,0))
-  cakeRoot.location=(h+V((0,-.2,.2))).lerp(V((.6,-4.1,.2)),u);cakeRoot.rotation_euler.y=-1.25*u
+  h=F.bone(DR,'R_Wrist',(0,-.2,0))
+  if t<=.36:
+   cakeRoot.location=h+V((0,-.2,.2));cakeRoot.rotation_euler.y=0
+  elif t<=.95:
+   u=F.e(t,.36,.95);cakeRoot.location=cake_release.lerp(V((.60,-4.95,1.45)),u);cakeRoot.rotation_euler.y=-1.25*u
+  else:
+   # Clear the protruding stair, then drop under gravity to a REAL lower
+   # quay support. Stop only once lowest rotated cake surface contacts it.
+   dt=max(0,t-.95);hit_dt=max(0.,(-1.80+math.sqrt(1.80**2+2*9.81*max(0.,1.45-cake_rest)))/9.81);q=min(1.,dt/max(hit_dt,.001))
+   cakeRoot.location=V((.60,-4.95-.25*q,max(cake_rest,1.45-1.8*dt-4.905*dt*dt)));cakeRoot.rotation_euler.y=-1.25
  if n=='s04b':
   from mathutils import Quaternion
   news.location.z=2.66-.37*F.e(p)
   for o in rollers:o.rotation_mode='QUATERNION';o.rotation_quaternion=Quaternion((0,1,0),pi/2)@Quaternion((0,0,1),t*4)
  if n=='s07':
-  u=F.e(t,1.56,2.25);h=F.bone(DR,'R_Wrist',(0,-.1,.05));torch.location=h.lerp(V((-2,-3.5,.6)),u);torch.rotation_euler.y=2.0*u;F.flame('fire0',torch.location+V((.35*sin(2*u),0,.8-.5*u)),.46);F.light(F.P1,torch.location,180,'ff9e39')
+  u=min(1.,max(0.,(t-1.56)/.69));h=F.bone(DR,'R_Wrist',(0,-.1,.05))
+  if t<=1.56:torch.location=h;torch.rotation_euler.y=0
+  else:
+   dest=V((-2,-3.5,torch_rest));pos=torch_release.lerp(dest,u);pos.z=F.lerp(torch_release.z,torch_rest,u*u);torch.location=pos;torch.rotation_euler.y=2.0*u
+  F.flame('fire0',torch.location+V((.35*sin(2*u),0,.8-.5*u)),.46);F.light(F.P1,torch.location,180,'ff9e39')
  if n=='s07b':
   for i,x in enumerate([-2.8,2.7]):F.flame('fire'+str(i),V((x,-3.1,.95)),1.05+.2*sin(t*4+i),1.2)
   F.light(F.P1,(-2.6,-3,1.4),650,'ff922e');F.light(F.P2,(2.6,-3,1.4),680,'ff9f36')

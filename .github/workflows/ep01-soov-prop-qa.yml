@@ -1,0 +1,32 @@
+name: EP01 · SoovWrld actual prop-release numeric QA
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-prop-qa.yml','projects/ep01-soov-prop-qa/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-soov-native-prop-cues
+  cancel-in-progress: false
+jobs:
+  critical-qa:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-full-proof
+            projects/ep01-soov-prop-qa
+          persist-credentials: false
+      - run: bash projects/ep01-soov-prop-qa/runner.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep01-soov-native-prop-qa-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
