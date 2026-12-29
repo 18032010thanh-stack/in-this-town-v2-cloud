@@ -19,7 +19,7 @@ jobs:
         include:
           - part: support-repair
             profile: draft
-            first: 119
+            first: 0
             last: 172
     runs-on: ubuntu-24.04
     timeout-minutes: 180

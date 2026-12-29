@@ -147,7 +147,8 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const releaseSlide=Math.max(.0,Math.min(1,(trailOffset-bedBounds.min.x)/6.6));
   let l=0,h=1;for(let j=0;j<20;j++){const m=(l+h)/2;if(ease(m)<releaseSlide)l=m;else h=m;}
   const releaseU=.68+.18*(l+h)/2,fall=ease(Math.max(0,Math.min(1,(u-releaseU)/Math.max(.001,1-releaseU))));
-  const supportY=(restY-.20)*(1-fall)+(floor.point.y+.025)*fall;
+  const edgeCompression=.10*ease(Math.max(0,Math.min(1,(slide-.08)/.22)))+.085*ease(Math.max(0,Math.min(1,(slide-.30)/.47)));
+  const supportY=(restY-.20-edgeCompression)*(1-fall)+(floor.point.y+.025)*fall;
   // Free fall starts exactly as the last physical trailing mesh clears the measured mattress edge.
   // Gravity/tumble is applied only airborne, preserving the bed and landing poses and clearing the bed.
   const tilt=.19*Math.sin(PI*fall)*ease(Math.max(0,Math.min(1,(bedBounds.min.x-flat.max.x)/.50)));ong.rig.object.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),tilt));ong.rig.object.updateMatrixWorld(true);
@@ -170,7 +171,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const contactPoint=hitSupport?.point??V(landed.getCenter(V(0,0,0)).x,landed.min.y,landed.getCenter(V(0,0,0)).z);
   // Rapier's native ground probe uses recorded contact x/z; actual tested trailing leg contact is the real support, not the suspended hips.
   ong.rig.object.userData.contact={ground:contactPoint.y,x:contactPoint.x,z:contactPoint.z,seated:true};
-  contacts.push({what:'actual duvet and landing floor mesh',surfaceY:restY,floorY:floor.point.y,floorMesh:floor.object.name,supportY,actualBodyMin:landed.min.y,landingGap:fall>.999?landed.min.y-floor.point.y:null,slide,fall,releaseU,releaseSlide,bedMinX:bedBounds.min.x,bedMaxX:bedBounds.max.x,bedObject:duvet.name,trailOffset,trailClearance:bedBounds.min.x-landed.max.x,tilt,actualNativeSupport:hitSupport?{part:hitSupport.name,point:hitSupport.point.toArray(),actualSurface:hitSupport.actualSurface.toArray(),gap:hitSupport.gap}:null,airborne:elderAirborne});
+  contacts.push({what:'actual duvet and landing floor mesh',surfaceY:restY,floorY:floor.point.y,floorMesh:floor.object.name,supportY,actualBodyMin:landed.min.y,landingGap:fall>.999?landed.min.y-floor.point.y:null,slide,fall,releaseU,releaseSlide,edgeCompression,bedMinX:bedBounds.min.x,bedMaxX:bedBounds.max.x,bedObject:duvet.name,trailOffset,trailClearance:bedBounds.min.x-landed.max.x,tilt,actualNativeSupport:hitSupport?{part:hitSupport.name,point:hitSupport.point.toArray(),actualSurface:hitSupport.actualSurface.toArray(),gap:hitSupport.gap}:null,airborne:elderAirborne});
 
   pose(ro,.70,[-3.8-4.0*slide,-1.18+2.60*slide,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
