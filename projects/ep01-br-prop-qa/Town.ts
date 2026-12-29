@@ -72,10 +72,12 @@ export function buildTown(lib:AssetLibrary){
  // never track the subsequent surprised arm pose.
  const cakeRelease=V(-2.081806462797318,3.2852995782263594,.17905548449437025);
  falling.rotation.z=-1.21;falling.updateWorldMatrix(true,true);
- const cakeRestY=-new THREE.Box3().setFromObject(falling).min.y;falling.rotation.z=0;
+ const cakeRestY=-new THREE.Box3().setFromObject(falling).min.y,cakeImpactClearance=cakeRestY+new THREE.Box3().setFromObject(falling,true).min.y;falling.rotation.z=0;
  motion.s02d=(p,t,c)=>{const hand=c.baker.rig.jointPosition('RightHand');
   if(t<=.36){falling.position.copy(hand).add(V(0,.15,.9));falling.rotation.z=0;}
-  else{const u=Math.max(0,Math.min(1,(t-.36)/.63)),dest=V(1.25,cakeRestY,2.6),v=cakeRelease.clone().lerp(dest,u);v.y=cakeRelease.y+(cakeRestY-cakeRelease.y)*u*u;falling.position.copy(v);falling.rotation.z=-1.21*u;}
+  else{const u=Math.max(0,Math.min(1,(t-.36)/.63)),dest=V(1.25,cakeRestY,2.6),v=cakeRelease.clone().lerp(dest,u);v.y=cakeRelease.y+(cakeRestY-cakeRelease.y)*u*u;falling.position.copy(v);falling.rotation.z=-1.21*u;
+   if(t>.99){const settle=S((t-.99)/.28);falling.rotation.z=-1.21+(-2.0344439020197367+1.21)*settle;falling.position.y=0;falling.updateWorldMatrix(true,true);falling.position.y=-new THREE.Box3().setFromObject(falling,true).min.y+.025*settle+cakeImpactClearance*(1-settle);}
+  }
  };
  const blame=group('s03');add(blame,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',3.1,4.1),-2.5,3.0,1.2);b(blame,3.25,.18,.42,'#7e6550',-2.5,.92,1.1);b(blame,.25,.83,.28,'#7e6550',-2.5,.43,1.1);b(blame,1.1,.14,.75,'#7e6550',-2.5,.07,1.1);
  const sand=group('s03b');for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=shape(new THREE.SphereGeometry(1,20,12),'#bca17b');o.scale.set(.86,.34,.49);add(sand,o,-3+i*1.57+(j%2)*.45,.33+j*.60,-.15);o.rotation.y=.1*Math.sin(i+j);}
@@ -151,12 +153,15 @@ export function buildTown(lib:AssetLibrary){
  // transparent flame halo. Target is open plaza z3.2 (outside the stage).
  torch.rotation.z=-2.10;torch.updateWorldMatrix(true,true);
  const solidTorchBox=()=>new THREE.Box3().setFromObject(torchShaft).union(new THREE.Box3().setFromObject(torchCap));
- const torchRestY=-solidTorchBox().min.y;torch.rotation.z=0;
+ const preciseTorchBox=()=>new THREE.Box3().setFromObject(torchShaft,true).union(new THREE.Box3().setFromObject(torchCap,true));
+ const torchRestY=-solidTorchBox().min.y,torchImpactClearance=torchRestY+preciseTorchBox().min.y;torch.rotation.z=0;
  const torchRelease=V(397.9405081324938,4.710994878612616,-1.0859962028102645).sub(origin('s07'));
  add(drop,torch,0,5,-.7);
  motion.s07=(p,t,c)=>{const hand=c.crowd[0].rig.jointPosition('RightHand').sub(origin('s07'));
   if(t<=1.56){torch.position.copy(hand);torch.rotation.z=0;}
-  else{const u=Math.max(0,Math.min(1,(t-1.56)/.69)),dest=V(-2.8,torchRestY,3.2),v=torchRelease.clone().lerp(dest,u);v.y=torchRelease.y+(torchRestY-torchRelease.y)*u*u;torch.position.copy(v);torch.rotation.z=-2.10*u;}
+  else{const u=Math.max(0,Math.min(1,(t-1.56)/.69)),dest=V(-2.8,torchRestY,3.2),v=torchRelease.clone().lerp(dest,u);v.y=torchRelease.y+(torchRestY-torchRelease.y)*u*u;torch.position.copy(v);torch.rotation.z=-2.10*u;
+   if(t>2.25){const settle=S((t-2.25)/.24);torch.rotation.z=-2.10+(-1.6007611269144455+2.10)*settle;torch.position.y=0;torch.updateWorldMatrix(true,true);torch.position.y=-preciseTorchBox().min.y+.02*settle+torchImpactClearance*(1-settle);}
+  }
  };
  const fire=festival('s07b');const flames=[-4,-2,1,4].map((x,i)=>flame(fire,x,.58,3.0));const sparks=flames.map((f,i)=>{const burst=particleBurst({count:35,seed:818+i,colors:['#ffac55','#ffe1a0'],size:.10,life:1.4,speed:1.5,up:4,spread:.4,acceleration:V(0,-2,0)});f.add(burst.root);return burst});motion.s07b=(p,t)=>flames.forEach((f,i)=>{f.scale.setScalar((1.50+.18*i)*(.9+.12*Math.sin(8*t+i)));sparks[i].update((t+i*.21)%1.4);});
  const dam=group('s07c');wall(dam,0,-1,16,4.9);const valve=wheel();add(dam,valve,-1.2,3.12,.1);const hiddenLake=river(16,8);add(dam,hiddenLake.o,0,3.48,-5.7);motion.s07c=(p,t)=>{hiddenLake.o.visible=t>=4.78;hiddenLake.pose(t)};
@@ -211,7 +216,7 @@ export function buildTown(lib:AssetLibrary){
   const state:any={local:t,progress:p};
   if(id==='s02d'){
    const hand=handPoint(cast.baker.rig,'Right',V(0,.15,0)),bb=new THREE.Box3().setFromObject(falling);
-   const ground=actualGround(worldRoot,1.25,2.6);state.cake={...boxRecord(falling),phase:Math.max(0,Math.min(1,(t-.36)/.63)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:cakeRelease.toArray(),ground,floorGap:ground?bb.min.y-ground.y:null};
+   const ground=actualGround(worldRoot,1.25,2.6);state.cake={...boxRecord(falling),phase:Math.max(0,Math.min(1,(t-.36)/.63)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:cakeRelease.toArray(),ground,floorGap:ground?bb.min.y-ground.y:null,preciseFloorGap:ground?new THREE.Box3().setFromObject(falling,true).min.y-ground.y:null,settle:S((t-.99)/.28),rotationZ:falling.rotation.z,supportGaps:ground?[[0,1],[4,5]].map(ids=>Math.min(...ids.map(i=>new THREE.Box3().setFromObject(falling.children[i],true).min.y))-ground.y):[]};
   }
   if(id==='s02c')state.courier={actualClearance:cast.crowd[0].rig.object.userData.deliveryClearance,delivery:boxRecord(truck)};
   if(id==='s05c')state.coach={...boxRecord(coach2),contacts:contacts.map(c=>{const actor=cast.all.find(q=>q.name===c.who)!;const point=handPoint(actor.rig,c.side,c.contact);return {who:c.who,side:c.side,gap:point.distanceTo(c.target),actual:point.toArray(),target:c.target.toArray()}})};
@@ -220,7 +225,7 @@ export function buildTown(lib:AssetLibrary){
    const feet=['LeftFoot','RightFoot'].map(name=>{const rec=boxRecord((r.parts as any)[name]),x=(rec.min[0]+rec.max[0])/2,z=(rec.min[2]+rec.max[2])/2;return {name,...rec,planted:plants.some((q:any)=>q.joint===name),actualFloor:floor(x,z),gap:rec.min[1]-floor(x,z)}});
    state.climb={rootY:r.object.position.y,actualStanceGround:r.object.userData.contact?.ground,feet};
   }
-  if(id==='s07'){const hand=handPoint(cast.crowd[0].rig,'Right',V(0,.15,0)),bb=solidTorchBox(),ground=actualGround(worldRoot,origin('s07').x-2.8,3.2);state.torch={pos:torch.getWorldPosition(V(0,0,0)).toArray(),min:bb.min.toArray(),max:bb.max.toArray(),phase:Math.max(0,Math.min(1,(t-1.56)/.69)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:torchRelease.clone().add(origin('s07')).toArray(),ground,floorGap:ground?bb.min.y-ground.y:null}}
+  if(id==='s07'){const hand=handPoint(cast.crowd[0].rig,'Right',V(0,.15,0)),bb=solidTorchBox(),ground=actualGround(worldRoot,origin('s07').x-2.8,3.2);state.torch={pos:torch.getWorldPosition(V(0,0,0)).toArray(),min:bb.min.toArray(),max:bb.max.toArray(),phase:Math.max(0,Math.min(1,(t-1.56)/.69)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:torchRelease.clone().add(origin('s07')).toArray(),ground,floorGap:ground?bb.min.y-ground.y:null,preciseFloorGap:ground?preciseTorchBox().min.y-ground.y:null,settle:S((t-2.25)/.24),rotationZ:torch.rotation.z,supportGaps:ground?[torchShaft,torchCap].map(o=>new THREE.Box3().setFromObject(o,true).min.y-ground.y):[]}}
   if(id==='s07c')state.reveal={lakeVisible:hiddenLake.o.visible,expected:t>=4.78,water:boxRecord(hiddenLake.o)};
   if(id==='s08'){
    const center=wheel2.getWorldPosition(V(0,0,0)),plan=cast.hero.rig.object.userData.valveQA;

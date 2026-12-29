@@ -59,6 +59,7 @@ for(let i=0;i<rows.length;i++){const r=rows[i],c=r.cue??{},prev=rows[i-1];
   const key=r.shot==="s02d"?"cake":"torch",p=c[key];
   if(p.phase>=.999&&(!Number.isFinite(p.floorGap)||Math.abs(p.floorGap)>.10))mark(r,key+"-floor-contact",p);
   if(Number.isFinite(p.floorGap)&&p.floorGap<-.05)mark(r,key+"-floor-penetration",p.floorGap);
+  if(p.settle>=.999&&(!Number.isFinite(p.preciseFloorGap)||Math.abs(p.preciseFloorGap)>.025||p.supportGaps.length!==2||p.supportGaps.some(g=>Math.abs(g)>.03)))mark(r,key+"-dual-rest-support",p);
   if(prev?.shot===r.shot&&prev.frame+1===r.frame&&prev.cue[key].phase===0&&p.phase>0){const delta=Math.hypot(...p.pos.map((v,j)=>v-prev.cue[key].pos[j]));if(delta>.35)mark(r,key+"-release-teleport",delta);}
  }
  if(r.shot==="s08b"&&c.local>=2.4&&c.flood.flames.some(f=>f.visible||f.intensity>.001))mark(r,"extinguished-fire-still-emitting",c.flood.flames);
