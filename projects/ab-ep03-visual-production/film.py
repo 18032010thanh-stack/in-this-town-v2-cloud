@@ -368,6 +368,114 @@ def mesh_point(o,target):
 def actor_bounds(r):
  d=bpy.context.evaluated_depsgraph_get();pts=[v.matrix_world@V(q) for o in native_mesh[r] if o.type=='MESH' and not o.hide_render for v in [o.evaluated_get(d)] for q in v.bound_box]
  return min(p.z for p in pts),max(p.z for p in pts)
+def native_center(ob):
+ d=bpy.context.evaluated_depsgraph_get();ev=ob.evaluated_get(d)
+ return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
+
+def glove_group(r,side):
+ # Exact source wrist mesh grouping verified in prior canonical receipt, not arbitrary overlapping layers.
+ if r==SR: return {bpy.data.objects[n] for n in (side+' • 27',side+' • X')}
+ suffix='LeftHand' if side=='L' else 'RightHand'
+ return {o for o in native_mesh[r] if o.type=='MESH' and o.name.endswith(suffix)}
+
+def scene_ray_test():
+ from mathutils.bvhtree import BVHTree
+ dg=bpy.context.evaluated_depsgraph_get();trees=[]
+ for ob in S.objects:
+  if ob.type!='MESH' or ob.hide_render:continue
+  ev=ob.evaluated_get(dg)
+  if len(ev.data.vertices)==0:continue
+  tree=BVHTree.FromObject(ob,dg)
+  if tree:trees.append((ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()))
+ def blocked(eye,q,excepts):
+  total=(q-eye).length
+  for ob,tree,m,inv in trees:
+   if ob in excepts:continue
+   a=inv@eye;delta=inv@q-a
+   if delta.length<1e-6:continue
+   hit,n,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
+   if hit is not None and (m@hit-eye).length<total-.045:return True
+  return False
+ return blocked
+
+def pull_visibility(eye,blocked,sides=('L',)):
+ sc=native_center(sock)
+ sockpts=[mesh_point(sock,sc+(eye-sc).normalized()*2),mesh_point(sock,sc+V((-.5,0,.14))),mesh_point(sock,sc+V((.5,0,.14))),mesh_point(sock,sc+V((0,-.5,.12)))]
+ ss=sum(not blocked(eye,q,{sock}) for q in sockpts)
+ gg={}
+ for side in sides:
+  gs=glove_group(SR,side);gl=bpy.data.objects[side+' • X'];gc=native_center(gl)
+  pts=[mesh_point(gl,gc+(eye-gc).normalized()*2),mesh_point(gl,gc+V((0,-.5,0)))]
+  for layer in gs-{gl}:
+   c=native_center(layer);pts.append(mesh_point(layer,c+(eye-c).normalized()*2))
+  gg[side]=min(2,sum(not blocked(eye,q,gs) for q in pts))
+ shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
+ vv=sum(not blocked(eye,q,set(shoe_parts)) for q in shoepts)
+ return ss,gg,vv
+
+def choose_hold_candidate(f):
+ # Canonical single-frame selection only; no per-frame search/motion. Later frames require frozen receipt.
+ if f!=2410:raise RuntimeError('Two-hand selection only at canonical still F2410')
+ sc=native_center(sock);eldermid=bone(DR,'Hips',(0,0,0)).lerp(bone(DR,'Neck',(0,0,0)),.5)
+ pairs=[]
+ for a,b in [((0,-.5,.5),(0,.5,.5)),((-.5,0,.5),(.5,0,.5)),((-.5,-.5,.35),(.5,.5,.35))]:
+  a,b=mesh_point(sock,sc+V(a)),mesh_point(sock,sc+V(b))
+  if (a-b).length>.26:pairs.extend([(a,b),(b,a)])
+ angles=[]
+ for lean,hip in [(43,-80),(63,-66),(28,-92)]:
+  pp=biped(lean=lean,pitch=6,l=(-73,10,0),r=(-73,10,0),le=-40,re=-40,spread=7)
+  for lab in ('L','R'):pp[lab+'_Hip']=(hip,0,0);pp[lab+'_Knee']=(91,0,0);pp[lab+'_Ankle']=(-7,0,0)
+  angles.append(pp)
+ # Broad first pass actual wrist solve, then evaluated glove-surface minimize on best candidates.
+ coarse=[]
+ for ai,pp in enumerate(angles):
+  for yi in range(8):
+   yaw=yi*pi/4;front=V((sin(yaw),-cos(yaw),0))
+   for d in (.95,1.35,1.75):
+    loc=sc-front*d;loc.z=1.0
+    place(SR,.60,pp,loc,(0,0,yaw),support=None)
+    mn,mx=actor_bounds(SR);SR.location.z+=.055-mn;bpy.context.view_layer.update()
+    mn,mx=actor_bounds(SR);hm=bone(SR,'Hips',(0,0,0)).lerp(bone(SR,'Neck',(0,0,0)),.5)
+    apart=V((hm.x-eldermid.x,hm.y-eldermid.y,0)).length
+    if mx>2.84 or apart<1.5:continue
+    # Rank reachability geometrically using actual native joint lengths and both wrist distances.
+    for li,(a,b) in enumerate(pairs):
+     ls=bone(SR,'L_Shoulder',(0,0,0));le=bone(SR,'L_Elbow',(0,0,0));lw=bone(SR,'L_Wrist',(0,0,0));rs=bone(SR,'R_Shoulder',(0,0,0));re=bone(SR,'R_Elbow',(0,0,0));rw=bone(SR,'R_Wrist',(0,0,0))
+     ld=(ls-le).length+(le-lw).length;rd=(rs-re).length+(re-rw).length
+     targetL=a+V((0,0,.10));targetR=b+V((0,0,.10))
+     score=max(0,(targetL-ls).length-ld)+max(0,(targetR-rs).length-rd)+.06*(abs((targetL-ls).length-ld*.82)+abs((targetR-rs).length-rd*.82))
+     coarse.append((score,ai,yaw,tuple(loc),li))
+ if not coarse:raise RuntimeError('No grounded native two-hand candidate')
+ best=None
+ for score,ai,yaw,loc,li in sorted(coarse)[:22]:
+  a,b=pairs[li];place(SR,.60,angles[ai],loc,(0,0,yaw),support=None)
+  mn,mx=actor_bounds(SR);SR.location.z+=.055-mn;bpy.context.view_layer.update()
+  precise(SR,'L',a,0,.10);precise(SR,'R',b,0,.10)
+  mn,mx=actor_bounds(SR);hm=bone(SR,'Hips',(0,0,0)).lerp(bone(SR,'Neck',(0,0,0)),.5)
+  eL,ptL,glL=hand_surface_detail(SR,'L',a);eR,ptR,glR=hand_surface_detail(SR,'R',b)
+  gap=abs(mn-.055);apart=V((hm.x-eldermid.x,hm.y-eldermid.y,0)).length
+  rank=max(eL,eR)*12+gap*5+max(0,mx-2.84)*12+max(0,1.5-apart)*6
+  if best is None or rank<best['rank']:
+   best={'rank':rank,'left':list(a),'right':list(b),'errorL':eL,'errorR':eR,'floorGap':gap,'height':mx,'apart':apart,'hip':list(hm),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{pb.name:[list(row) for row in pb.matrix_basis] for pb in SR.pose.bones},'meshL':glL,'meshR':glR}
+  if max(eL,eR)<.04 and gap<.08 and mx<2.84 and apart>1.5:break
+ show(SR,True);SR.location=best['position'];SR.rotation_euler=best['rotation'];SR.scale=best['scale']
+ for pb in SR.pose.bones:pb.matrix_basis=Matrix(best['bones'][pb.name])
+ bpy.context.view_layer.update();blocked=scene_ray_test();target=V(best['left']).lerp(V(best['right']),.5).lerp(V(best['hip']),.20)
+ cams=[]
+ for x in (-2.5,-1.8,-.8,.5,1.8,2.6):
+  for y in (sc.y-1.7,sc.y-.6,sc.y+.6,sc.y+1.7):
+   for z in (.95,1.35,1.85,2.2):
+    eye=V((x,y,z));distance=(eye-target).length
+    if not 1.65<distance<4.4:continue
+    ss,gg,vv=pull_visibility(eye,blocked,('L','R'))
+    # Early hold is explicitly ankle, both native gloves. Empty slipper belongs to other shot.
+    rank=(4-ss)*1.3+(2-gg['L'])*3+(2-gg['R'])*3+abs(distance-2.8)*.3+abs(z-1.35)*.12
+    cams.append((rank,list(eye),ss,gg,vv))
+ if not cams:raise RuntimeError('No native two-hand camera candidates')
+ _,eye,ss,gg,vv=min(cams,key=lambda c:c[0]);best.update({'camera':eye,'target':list(target),'lens':17,'visibleSock':ss,'visibleGlove':gg,'visibleShoe':vv,'frame':f})
+ Path(OUT).mkdir(parents=True,exist_ok=True);Path(OUT,'candidate-hold-plan.json').write_text(json.dumps(best,indent=2))
+ print('TWO HAND CANDIDATE',json.dumps({k:v for k,v in best.items() if k!='bones'}),flush=True)
+ return best
 def grip(r,side,goal,shift=.5,wristup=.35):
  goal=V(goal);wtarget=goal+V((0,0,wristup))
  for j in range(3):
@@ -424,50 +532,21 @@ def stage(f):
   if action in ('pull','hold'):
    actual_k=1 if action=='hold' else k
    DR.location.y-=1.9*actual_k;bpy.context.view_layer.update()
-   if actual_k<.82 or action=='hold':
+   for o in shoe_parts:
+    if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
+   if action=='hold':
+    hold=choose_hold_candidate(f);pull_view=(V(hold['camera']),V(hold['target']),hold['lens'])
+    CONTACT.extend([('two actual native glove surface L',round(hold['errorL'],3)),('two actual native glove surface R',round(hold['errorR'],3)),('hero support floor gap',round(hold['floorGap'],3)),('native rig max height',round(hold['height'],3)),('hero elder torso separation',round(hold['apart'],3))])
+   elif actual_k<.82:
     delta=V((0,-1.9*(actual_k-PULL_PLAN['k']),0));goal=V(PULL_PLAN['goal'])+delta
-    # Same canonical actual bone matrices. Only translate with native sock geometry; camera follows a fixed proportion.
+    # Same canonical actual bone matrices, full camera translation maintains the true actor/sock relation.
     show(SR,True);SR.rotation_mode='XYZ';SR.location=V(PULL_PLAN['position'])+delta;SR.rotation_euler=PULL_PLAN['rotation'];SR.scale=PULL_PLAN['scale']
     for pb in SR.pose.bones:pb.matrix_basis=Matrix(PULL_PLAN['bones'][pb.name])
     bpy.context.view_layer.update();side=PULL_PLAN['side'];mn,mx=actor_bounds(SR)
     surface=mesh_point(sock,goal);CONTACT.append(('frozen sock exterior position drift',round((surface-goal).length,5)))
-    if action=='hold':
-     ankle=bone(DR,'R_Ankle',(0,0,0));other='R' if side=='L' else 'L';opp=mesh_point(sock,ankle+V((-.34,-.10,.20)))
-     precise(SR,other,opp,0,.10);CONTACT.append(('second actual glove to ankle',round(hand_surface(SR,other,opp),3)))
     CONTACT.append(('frozen canonical glove to actual sock exterior',round(hand_surface(SR,side,goal),3)))
     CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)))
-    pull_view=(V(PULL_PLAN['camera'])+delta*.35,V(PULL_PLAN['target'])+delta*.35,PULL_PLAN['lens'])
-    # Evaluate real rendered mesh visibility at the fixed camera (no per-frame search).
-    for o in shoe_parts:
-     if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
-    from mathutils.bvhtree import BVHTree
-    dg=bpy.context.evaluated_depsgraph_get();trees=[]
-    for ob in S.objects:
-     if ob.type!='MESH' or ob.hide_render:continue
-     ev=ob.evaluated_get(dg)
-     if len(ev.data.vertices)==0:continue
-     tree=BVHTree.FromObject(ob,dg)
-     if tree:trees.append((ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()))
-    def blocked(eye,q,excepts):
-     total=(q-eye).length
-     for ob,tree,m,inv in trees:
-      if ob in excepts:continue
-      a=inv@eye;delta=inv@q-a
-      if delta.length<1e-6:continue
-      hit,n,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
-      if hit is not None and (m@hit-eye).length<total-.045:return True
-     return False
-    def center(ob):
-     ev=ob.evaluated_get(dg);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
-    eye=pull_view[0];sc=center(sock);glove=bpy.data.objects[PULL_PLAN['glove']];gc=center(glove);gloves={bpy.data.objects[n] for n in PULL_PLAN['glove_group']}
-    sockpts=[mesh_point(sock,sc+(eye-sc).normalized()*2),mesh_point(sock,sc+V((-.5,0,.14))),mesh_point(sock,sc+V((.5,0,.14))),mesh_point(sock,sc+V((0,-.5,.12)))]
-    glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.5,0)))]
-    for layer in gloves-{glove}:
-     c=center(layer);glovepts.append(mesh_point(layer,c+(eye-c).normalized()*2))
-    shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
-    CONTACT.append(('frozen actual sock visible /4',sum(not blocked(eye,q,{sock}) for q in sockpts)))
-    CONTACT.append(('frozen actual glove visible /2',min(2,sum(not blocked(eye,q,gloves) for q in glovepts))))
-    CONTACT.append(('frozen actual slipper visible /3',sum(not blocked(eye,q,set(shoe_parts)) for q in shoepts)))
+    pull_view=(V(PULL_PLAN['camera'])+delta,V(PULL_PLAN['target'])+delta,PULL_PLAN['lens'])
    # Brief closing fingers after tug begins, before the deliberate empty-shoe camera cut; not active at canonical midpoint.
    if action=='pull' and .57<k<.80:
     q=min(1,(k-.57)/.10)*min(1,(.80-k)/.08)
@@ -480,6 +559,11 @@ def stage(f):
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
    show(SR,actual_k<.82 or action=='hold')
+   if actual_k<.82 or action=='hold':
+    bpy.context.view_layer.update();ss,gg,vv=pull_visibility(pull_view[0],scene_ray_test(),('L','R') if action=='hold' else ('L',))
+    CONTACT.append(('actual rendered sock visible /4',ss));CONTACT.append(('actual rendered left glove visible /2',gg['L']));CONTACT.append(('actual rendered slipper visible /3',vv))
+    if action=='hold':CONTACT.append(('actual rendered right glove visible /2',gg['R']))
+
   if action=='exit':
    DR.location.y-=1.9
    place(PR,(.80,.88,1.48),biped(lean=3,pitch=0,lk=-5,rk=-5,step=6*sin(tau*T*.7),r=(-14,3,0),re=-10),(-.32,2.28+3.7*k,3),support=.02)
@@ -546,27 +630,35 @@ def stage(f):
   place(PR,.98,regular(r=(-88,12,0),re=-24,turn=20),(-2.05,-.3,2.4),rot=(0,0,.55),support=0);face_at(PR,14)
   CONTACT.append(('father support elder',round(point_hand(PR,'L',bone(DR,'R_Shoulder',(0,0,0))),3)))
  if action=='handoff':
-  place(SR,.72,cape(regular(l=(-70,9,0),r=(-79,9,0),le=-32,re=-35),T,.12),(-1.70,-.40,2.0),rot=(0,0,pi/2),support=0);face_at(SR,0)
-  place(PR,.95,regular(l=(-73,5,0),r=(-84,6,0),le=-24,re=-26),(1.72,-.25,2.4),rot=(0,0,-pi/2),support=0);face_at(PR,0)
+  enter=envelope(0,.30,u);release=envelope(.70,1,u)
+  place(SR,.72,cape(regular(l=(-14-56*enter,9,0),r=(-14-65*enter,9,0),le=-8-24*enter,re=-8-27*enter),T,.12),(-1.70,-.40,2.0),rot=(0,0,pi/2),support=0);face_at(SR,0)
+  place(PR,.95,regular(l=(-73+65*release,5,0),r=(-84+76*release,6,0),le=-24+20*release,re=-26+22*release),(1.72,-.25,2.4),rot=(0,0,-pi/2),support=0);face_at(PR,0)
   place(GR,.90,regular(turn=-8),(3.55,2,2.5),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(.0,-.32,1.95);pillow.rotation_euler=(0,0,0)
-  enter=envelope(0,.30,u);release=envelope(.70,1,u);ta=pillow.location+V((-.62-.42*(1-enter),-.12,.20-.16*(1-enter)));tb=pillow.location+V((.62+.42*release,-.12,.20-.16*release))
-  precise(SR,'R',ta,.20,.15);precise(PR,'L',tb,.20,.15)
-  # Find the real closest glove surfaces; adjust actor spacing at most .40stud without changing feet height.
+  ta=pillow.location+V((-.62-.42*(1-enter),-.12,.20-.16*(1-enter)));tb=pillow.location+V((.62+.42*release,-.12,.20-.16*release))
+  hfree=bone(SR,'R_Wrist',(0,0,0));ffree=bone(PR,'L_Wrist',(0,0,0))
+  if enter>.97:precise(SR,'R',ta,.20,.15)
+  elif enter>0:point_hand(SR,'R',hfree.lerp(ta+V((0,0,.15)),enter),10)
+  if release<.03:precise(PR,'L',tb,.20,.15)
+  elif release<1:point_hand(PR,'L',(tb+V((0,0,.15))).lerp(ffree,release),10)
   _,pa,_=hand_surface_detail(SR,'R',pillow.location);_,pb,_=hand_surface_detail(PR,'L',pillow.location)
+  # Original both-grip spacing solver, apportioned smoothly to actual shared-contact phase.
+  both=enter*(1-release)
   for _ in range(2):
    vec=pb-pa;flat=V((vec.x,vec.y,0))
    if flat.length<.1:break
-   delta=max(-.40,min(.40,(1.65-vec.length)/2));SR.location-=flat.normalized()*delta;PR.location+=flat.normalized()*delta
+   delta=max(-.40,min(.40,(1.65-vec.length)/2))*both;SR.location-=flat.normalized()*delta;PR.location+=flat.normalized()*delta
    bpy.context.view_layer.update();_,pa,_=hand_surface_detail(SR,'R',pillow.location);_,pb,_=hand_surface_detail(PR,'L',pillow.location)
   diff=pb-pa;span=diff.length
   if .95<span<2.10:
    pillow.location=(pa+pb)/2;pillow.rotation_euler=diff.to_track_quat('X','Z').to_euler();pillow.scale.x=max(.85,min(1.15,span/1.7))
   direction=diff.normalized() if diff.length>.1 else V((1,0,0));pillow.location=pillow.location.lerp(pb-direction*(.85*pillow.scale.x),1-enter).lerp(pa+direction*(.85*pillow.scale.x),release)
   bpy.context.view_layer.update()
+  # Use actual evaluated pillow surface, measuring departing free glove rather than a phase flag.
   ta=mesh_point(pillow,pa);tb=mesh_point(pillow,pb)
-  CONTACT.append(('hero glove to actual pillow surface' if enter>.97 else 'hero approach phase',round(hand_surface(SR,'R',ta),3) if enter>.97 else round(enter,3)))
-  CONTACT.append(('father glove to actual pillow surface' if release<.03 else 'father release phase',round(hand_surface(PR,'L',tb),3) if release<.03 else round(release,3)))
+  CONTACT.append(('hero glove actual pillow surface gap',round(hand_surface(SR,'R',ta),3)))
+  CONTACT.append(('father glove actual pillow surface gap',round(hand_surface(PR,'L',tb),3)))
+  CONTACT.append(('hero approach',round(enter,3)));CONTACT.append(('father release',round(release,3)))
  if action in ('sofa','shake','clock'):
   if action=='sofa':
    sleepMix=envelope(.22,.44,u);pose_watch=seated(br);pose_watch['Head']=(7+(18+br)*sleepMix,0,-42+30*sleepMix);place(DR,.80,pose_watch,(0,.70,1.99),rot=(0,0,-.78));face_at(DR,0 if u<.32 else 23)
