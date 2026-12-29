@@ -36,7 +36,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
    const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(V(0,0,0)),q=b.getCenter(V(0,0,0));
    if(sz.x>16||q.z<-4.1)continue; // native shared room shell: preserve.
    if(q.y<.92&&Math.abs(q.x)<4.2&&Math.abs(q.z)<4.5&&sz.x>6.5) {o.visible=false;continue;} // open high bed replaces solid base
-   keep.push(o);bedroomGroup.add(o);
+   keep.push(o);bedroomGroup.add(o);if(sz.x>7&&sz.z>4&&sz.y>.80&&sz.y<1.4){o.userData.noCollide=false;o.name='mattress/quilt';}
    if(Math.abs(q.x)<4.2&&Math.abs(q.z)<4.5&&q.y>.95){o.position.y+=2.40;}
   }
   world.add(bedroomGroup);
@@ -52,21 +52,25 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   dog.rotation.y=PI;for(const x of [-.40,.40]){ell(dog,x,5.10,-.82,.20,.17,.39,ear);for(const z of [-.25,1.0])ell(dog,x,5.63,z,.17,.50,.19,fur);}ell(dog,0,5.24,1.51,.16,.18,.42,fur);
   const living=new THREE.Group();world.add(living);
   mdl(living,'loungeSofa',2.76,0,0,-1.05,0);const rug=mdl(living,'rugRectangle',.07,0,.004,2.0) as any;rug.scale.x*=5.6/rug.userData.size.x;rug.scale.z*=4.1/rug.userData.size.z;
-  mdl(living,'televisionVintage',2.25,-4.15,1.43,-3.35,0);mdl(living,'cabinetBedDrawer',1.43,-4.15,0,-3.36);
-  const pitch=bx(living,2.0,1.26,.06,-4.15,2.60,-2.94,lit('#278a54',1.05),.06);
-  bx(living,.035,1.08,.03,-4.15,2.6,-2.897,cream);
-  for(const x of [-4.65,-3.65])for(const y of [2.35,2.65,2.9])bx(living,.095,.13,.03,x,y,-2.88,cream,.015);
-  const clockFace=ell(living,3.6,5.65,-4.68,.65,.65,.10,cream);
-  bx(living,.064,.49,.06,3.6,5.89,-4.54,dark,.014);bx(living,.11,.25,.07,3.6,5.77,-4.49,dark,.018);
-  for(let i=0;i<12;i++)ell(living,3.6+Math.sin(i*PI/6)*.54,5.65+Math.cos(i*PI/6)*.54,-4.52,.031,.031,.012,dark);
+  const tv=mdl(living,'televisionVintage',2.25,-4.15,1.43,1.5,0);mdl(living,'cabinetBedDrawer',1.43,-4.15,0,1.5);
+  tv.updateMatrixWorld(true);const tvb=new THREE.Box3().setFromObject(tv),tvsz=tvb.getSize(V(0,0,0)),tvc=tvb.getCenter(V(0,0,0));
+  const screen=new THREE.Group();screen.position.copy(tvc);screen.position.z=tvb.max.z+.04;living.add(screen);
+  const pitch=bx(screen,tvsz.x*.78,tvsz.y*.67,.06,0,0,0,lit('#278a54',1.05),.02);
+  bx(screen,.035,tvsz.y*.60,.03,0,0,.052,cream);
+  for(const x of [-tvsz.x*.20,tvsz.x*.20])for(const y of [-.27,0,.27])bx(screen,.095,.13,.03,x,y,.061,cream,.015);
+  // All screen pieces follow the native TV when it is swung toward the seated elder.
+  tv.attach(screen);tv.rotation.y=1.0;
+  const clockFace=ell(living,4.35,7.12,-4.57,.65,.65,.10,cream);
+  bx(living,.064,.49,.06,4.35,7.36,-4.43,dark,.014);bx(living,.11,.25,.07,4.35,7.24,-4.38,dark,.018);
+  for(let i=0;i<12;i++)ell(living,4.35+Math.sin(i*PI/6)*.54,7.12+Math.cos(i*PI/6)*.54,-4.41,.031,.031,.012,dark);
   const bank=new THREE.Group();world.add(bank);
-  for(const x of [-2.7,0,2.7])mdl(bank,'benchCushion',1.25,x,0,-.8);
+  const bankSeats:any[]=[];for(const x of [-2.7,0,2.7]){const b=mdl(bank,'benchCushion',1.45,x,0,-.8);b.scale.x*=2.60/b.userData.size.x;b.scale.z*=1.82/b.userData.size.z;bankSeats.push(b);}
   bx(bank,1.4,4.35,1.25,-4.75,2.18,-1.8,dark,.12);
   bx(bank,1.12,.65,.09,-4.75,3.27,-1.14,lit('#5491b0',.82),.05);
   bx(bank,.7,.12,.08,-4.75,2.40,-1.14,cream,.015);
   const dining=new THREE.Group();world.add(dining);const table=mdl(dining,'tableCross',2.92,0,0,.93);
   table.scale.set(7/table.userData.size.x,1,4.2/table.userData.size.z);
-  const chairs=new THREE.Group();dining.add(chairs);for(const x of [-2.1,2.1]){mdl(chairs,'chairCushion',2.8,x,0,-2.0,PI);ell(chairs,x,2.97,.18,.56,.045,.56,cream);}
+  const chairs=new THREE.Group(),diningSeats:any[]=[];dining.add(chairs);for(const x of [-2.1,2.1]){const b=mdl(chairs,'chairCushion',2.8,x,0,-2.0,PI);b.scale.x*=1.80/b.userData.size.x;b.scale.z*=1.85/b.userData.size.z;diningSeats.push(b);ell(chairs,x,2.97,.18,.56,.045,.56,cream);}
   const drape=new THREE.Group();dining.add(drape);const cloth=lib.pbr('fabric',{color:'#176465',repeat:[3,1]});
   bx(drape,7.05,.08,4.28,0,2.96,.93,cloth,.06);
   const folds:number[]=[],ix:number[]=[];const nx=50,ny=6;
@@ -86,9 +90,9 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const key=new THREE.DirectionalLight('#ffd8a0',2.0);key.position.set(-4.2,8,2.9);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.2,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.03;g.add(key);
   p.point(2.5,5.4,-3.4,'#83caff',85,16);p.point(-3.6,4.5,1.8,'#ffd8ae',48,13);
   room.root.traverse((o:any)=>{if(o.isDirectionalLight)o.intensity=.8;if(o.isHemisphereLight)o.intensity=.85;});
-  return {g,world,bedroomGroup,dog,living,bank,dining,chairs,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows};
+  return {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows};
  },[lib,faces]);
- const {g,world,bedroomGroup,dog,living,bank,dining,chairs,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows}=set;
+ const {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows}=set;
  const u=Math.max(0,Math.min(1,(frame-shot.start60)/Math.max(1,shot.end60-shot.start60-1))),k=ease(u),T=frame/60,b=.025*Math.sin(T*2.64),a=shot.action;
  for(const o of [bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag])o.visible=false;
  for(const p of actors){p.rig.object.visible=false;p.rig.object.rotation.set(0,0,0);p.rig.object.scale.setScalar(1);p.rig.resetPose();}
@@ -108,6 +112,15 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
    for(const loose of p.loose??[])loose(T,{wind:.15});
  };
  const seat=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[]=[],face='sleepy')=>{pose(p,scale,loc,ang,rot,face,null);groundRig(p.rig,loc[2],ON_SEAT);fitSeat(p.rig,{edge:{x:loc[0],z:-loc[1]+.85},normal:{x:0,z:1},clearance:.04,fix:true});};
+ const modelSeat=(actor:Person,scale:number,model:THREE.Object3D,ang:Ang,face='sleepy')=>{
+  model.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(model),c=bb.getCenter(V(0,0,0)),sz=bb.getSize(V(0,0,0)),ray=new THREE.Raycaster(),samples:any[]=[];
+  // Find upward horizontal seat surfaces closer to front than backrest. Use actual geometry, not a guessed top.
+  for(const frac of [.16,.22,.28,.34,.40,.46,.52,.58]){const z=bb.max.z-sz.z*frac;ray.set(V(c.x,bb.max.y+.5,z),V(0,-1,0));for(const h of ray.intersectObject(model,true)){if(h.point.y>bb.min.y+.25&&h.point.y<bb.min.y+(sz.y<1.7?sz.y+.03:Math.min(1.9,sz.y*.85))){samples.push({z,y:h.point.y});break;}}}
+  if(!samples.length)throw Error('no actual seat surface');
+  const best=samples.sort((a,b)=>b.y-a.y||Math.abs(a.z-c.z)-Math.abs(b.z-c.z))[0];
+  pose(actor,scale,[c.x,-best.z,0],ang,[0,0,0],face,null);const rig=actor.rig,hip=rig.jointPosition('LowerTorso',V(0,0,0));rig.object.position.x+=c.x-hip.x;rig.object.position.z+=best.z-hip.z;rig.object.updateMatrixWorld(true);
+  groundRig(rig,best.y,ON_SEAT);const fit=fitSeat(rig,{edge:{x:c.x,z:bb.max.z},normal:{x:0,z:1},clearance:.04,fix:true});contacts.push({what:'native seat support',surfaceY:+best.y.toFixed(3),frontGap:+fit.gap.toFixed(3),moved:+fit.moved.toFixed(3)});
+ };
  const lay=(p:Person,scale:number,loc:number[],ang:Ang,rot:number[],support:number,face='sleepy',anchor='hips')=>{pose(p,scale,loc,ang,rot,face,null);const rig=p.rig;rig.object.updateMatrixWorld(true);if(anchor==='hips'){const hip=rig.jointPosition('LowerTorso',V(0,0,0));const q=W(loc);rig.object.position.x+=q.x-hip.x;rig.object.position.z+=q.z-hip.z;rig.object.updateMatrixWorld(true);}const b=new THREE.Box3();for(const part of Object.values(rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));rig.object.position.y+=support-b.min.y;rig.object.updateMatrixWorld(true);rig.object.userData.contact={ground:support,x:loc[0],z:-loc[1],seated:true};};
  const sleep:Ang={UpperTorso:v(-.22+b,0,0),Neck:v(-.52+b,0,.10),LeftUpperLeg:v(1.50,0,-.05),RightUpperLeg:v(1.50,0,.05),LeftLowerLeg:v(-1.50,0,0),RightLowerLeg:v(-1.50,0,0),LeftUpperArm:v(.10,0,-.12),RightUpperArm:v(.10,0,.13),LeftLowerArm:v(.30,0,0),RightLowerArm:v(.30,0,0)};
  if(shot.stage==='bed')bedroomGroup.visible=true;
@@ -115,19 +128,22 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(shot.stage==='dining'||shot.stage==='dining-open'||shot.stage==='ending'){dining.visible=true;drape.visible=shot.stage!=='dining-open';chairs.visible=shot.stage==='dining-open';}
  if(shot.stage==='hall'||shot.stage==='stairs')hall.visible=true;
  if(a==='bed-danger'){
-  lay(ong,.70,[0,2.35,0],{Neck:v(-.12,0,.10)},[PI/2,PI/2,0],4.02-3.86*ease(Math.max(0,(u-.73)/.27)),'sleepy');
+  bedroomGroup.updateMatrixWorld(true);const rays=new THREE.Raycaster(V(0,8,1.25),V(0,-1,0));
+  const surface=rays.intersectObjects(bedroomGroup.children.filter(o=>o.visible),true).find(h=>h.point.y>4&&h.point.y<5.5);if(!surface)throw Error('native mattress surface unresolved');
+  const restY=surface.point.y,fall=ease(Math.max(0,(u-.73)/.27));lay(ong,.70,[0,-1.25,0],{Neck:v(-.12,0,.10)},[PI/2,PI/2,0],restY-(restY-.16)*fall,'sleepy');
+  contacts.push({what:'actual duvet top',surfaceY:+restY.toFixed(3),supportY:+(restY-(restY-.16)*fall).toFixed(3)});
   pose(ro,.70,[-3.8,-1.18,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
  }
  if(a==='tall'||a==='knees'){pose(visitor,[.8,1.48,.88],[0,1.8,0],{UpperTorso:v(a==='knees'?-.70*Math.sin(u*PI):b,0,0),LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined')}
  if(a==='dog')dog.visible=true;
- if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
+ if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftUpperLeg:v(0,0,-.14),RightUpperLeg:v(0,0,.14),LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
  if(a==='pillow'){
-  pose(mother,.70,[3.7,-.55,0],{UpperTorso:v(-.78,0,0),LeftUpperLeg:v(1.1,0,0),RightUpperLeg:v(1.1,0,0),LeftLowerLeg:v(-1.52,0,0),RightLowerLeg:v(-1.52,0,0),RightUpperArm:v(1.45,0,.12)},[0,PI-.58,0],'happy');
-  travel.visible=true;travel.position.copy(W([2.85,-.65,.3+.45*(1-k)]));touch(mother,'Right',travel.position.clone().add(V(.45,.24,0)),'mother pillow',.45);
+  pose(mother,.70,[4.12,-1.55,0],{UpperTorso:v(-.78,0,0),LeftUpperLeg:v(1.1,0,0),RightUpperLeg:v(1.1,0,0),LeftLowerLeg:v(-1.52,0,0),RightLowerLeg:v(-1.52,0,0),RightUpperArm:v(1.45,0,.12)},[0,-PI/2,0],'happy');
+  travel.visible=true;travel.position.copy(W([2.85,-1.55,.3+.45*(1-k)]));touch(mother,'Right',travel.position.clone().add(V(.45,.24,0)),'mother pillow',.65);
  }
- if(a==='bank'){seat(ong,.80,[0,.76,1.08],sleep,[0,0,0]);pose(mother,.8,[3.75,.35,0],{},[0,PI-.3,0],'neutral');}
- if(a==='eat'){seat(ong,.80,[-2.1,1.95,1.19],sleep,[0,0,0]);seat(ro,.70,[2.1,1.95,1.19],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},[0,0,0],'scared');}
+ if(a==='bank'){modelSeat(ong,.80,bankSeats[1],sleep);pose(mother,.8,[3.75,.35,0],{},[0,PI-.3,0],'neutral');}
+ if(a==='eat'){modelSeat(ong,.80,diningSeats[0],sleep);modelSeat(ro,.70,diningSeats[1],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},'scared');}
  if(a==='catch'){pose(ong,.85,[0,0,0],{Waist:v(.25+.5*k,0,-.16),Neck:v(.45,0,.12)},[0,PI,-.18*k],'sleepy');pose(father,.95,[-2.05,-.3,0],{RightUpperArm:v(1.50,0,.18),RightLowerArm:v(.6,0,0)},[0,PI/2,0],'scared');touch(father,'Right',ong.rig.jointPosition('LeftUpperArm',V(0,0,0)),'father supports elder');}
  if(a==='handoff'){
   pose(ro,.72,[-1.25,-.9,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,PI/2,0],'happy');
@@ -137,25 +153,26 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  }
  if(['sofa','shake','clock'].includes(a)){
   seat(ong,.80,[0,.70,1.02],a==='sofa'&&u<.32?{...sleep,UpperTorso:v(0,0,0),Neck:v(.08,-.25,0)}:sleep,[0,0,0],a==='sofa'&&u<.35?'happy':'sleepy');
-  pose(ro,.70,[1.55,-.32,0],{RightUpperArm:v(a==='shake'?1.55+.19*Math.sin(2*PI*T):.1,0,.12),RightLowerArm:v(.4,0,0),Neck:v(.1,-.2,.03)},[0,-PI/2,0],'scared');if(a==='shake')touch(ro,'Left',ong.rig.jointPosition('RightUpperArm',V(0,0,0)),'shake elder shoulder',.6);
+  pose(ro,.70,[a==='shake'?2.55:1.85,a==='shake'?-.80:-.32,0],{RightUpperArm:v(a==='shake'?1.55+.19*Math.sin(2*PI*T):.1,0,.12),RightLowerArm:v(.4,0,0),Neck:v(.1,-.2,.03)},[0,-PI/2,0],'scared');if(a==='shake'){const left=ong.rig.jointPosition('LeftUpperArm',V(0,0,0)),right=ong.rig.jointPosition('RightUpperArm',V(0,0,0)),goal=left.distanceTo(ro.rig.object.position)<right.distanceTo(ro.rig.object.position)?left:right;const side=getGrip(ro,'Left').distanceTo(goal)<getGrip(ro,'Right').distanceTo(goal)?'Left':'Right';touch(ro,side,goal,'shake elder shoulder',.25);}
  }
  if(a==='stairs'){stair.visible=true;pose(ro,.74,[-2.25,-1.15,0],{Neck:v(-.26,0,0)},[0,PI/2,0],'scared');}
  if(a==='drag'){
   drag.visible=true;drag.position.copy(W([0,-.25-2*k,.03]));
   lay(ong,.85,[0,-.25-2*k,0],{Neck:v(.12,0,-.1)},[PI/2,PI/2,0],.12,'sleepy');
-  pose(ro,.68,[-2.95,-.65-2*k,0],{UpperTorso:v(-.78,0,0),LeftUpperLeg:v(1.26,0,0),RightUpperLeg:v(1.26,0,0),LeftLowerLeg:v(-1.55,0,0),RightLowerLeg:v(-1.55,0,0),LeftUpperArm:v(1.45,0,-.1),RightUpperArm:v(1.45,0,.1)},[0,PI/2,0],'determined');touch(ro,'Left',W([-2.45,-.25-2*k+.52,.16]),'rug grip L',.45);touch(ro,'Right',W([-2.45,-.25-2*k-.52,.16]),'rug grip R',.45);
+  pose(ro,.68,[-2.95,-.65-2*k,0],{UpperTorso:v(-1.04,0,0),LeftUpperLeg:v(1.55,0,0),RightUpperLeg:v(1.55,0,0),LeftLowerLeg:v(-1.95,0,0),RightLowerLeg:v(-1.95,0,0),LeftUpperArm:v(1.45,0,-.1),RightUpperArm:v(1.45,0,.1)},[0,PI/2,0],'determined');touch(ro,'Left',W([-2.45,-.25-2*k+.52,.16]),'rug grip L',.45);touch(ro,'Right',W([-2.45,-.25-2*k-.52,.16]),'rug grip R',.45);
  }
- if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.65,.57,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',W([2.8,.08,1.6]),'curtain hem',.35);}
+ if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.65,.57,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',V(2.80,1.62,-1.18),'curtain hem',.35);}
  if(a==='wake'||a==='punchline'){
   drape.visible=false;
-  pose(ong,.48,[.86,-1.30,0],{...sleep,UpperTorso:v(0,0,0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(.08,.15*k,0),RightUpperArm:v(.4+1.2*k,0,.12)},[0,.20,0],'happy');
-  pose(ro,.45,[-.90,-1.3,0],{...sleep,UpperTorso:v(0,0,0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(.1,.2,.1)},[0,-.2,0],'scared');
+  const payoff=a==='punchline';
+  pose(ong,.48,[.86,-1.30,0],{...sleep,UpperTorso:v(payoff?-.14:.10,payoff?-.26:0,0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(payoff?-.09:.12,payoff?-.74:.15*k,payoff?-.10:0),RightUpperArm:v(payoff?1.45:.28,0,payoff?.38:.12),RightLowerArm:v(payoff?.67:.20,0,0)},[0,payoff?-.25:.15,0],'happy');
+  pose(ro,.45,[-.90,-1.3,0],{...sleep,UpperTorso:v(payoff?.14:0,0,payoff?-.10:0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(payoff?-.23:.1,payoff?-.55:.2,.1),LeftUpperArm:v(payoff?.75:.08,0,-.2),LeftLowerArm:v(payoff?.65:.20,0,0)},[0,-.2,0],'scared');
  }
  let cp=W(shot.camera),target=W(shot.target),lens=shot.lens;
  const cams:Record<string,[number[],number[],number]>={
-  'bed-danger':[[-5.1,-11.5,6.65],[-.65,1.2,4.6],21],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[-.4,-9.1,1.42],[.65,-4.25,.95],22],pillow:[[5.8,2.6,2.4],[2.5,-.7,1.1],24],
+  'bed-danger':[[-4.9,-11.0,8.8],[-.25,-.55,4.65],20],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[.15,-10.0,1.55],[.35,-4.25,.95],21],pillow:[[5.8,-6.0,2.2],[2.85,-1.55,1.0],23],
   bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[0,-10.4,5.2],[0,1.2,3],23],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
-  sofa:[[-5.4,-10.8,4.8],[-1.6,.65,2.7],22],shake:[[-.5,-8.2,4],[.65,.2,2.9],32],clock:u<.45?[[.45,-7.5,5.6],[3.6,4.3,5.65],28]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[-1.3,-11.8,4.2],[-.5,-1.7,1.15],25],curtain:[[5.8,2.75,2.35],[1.4,.15,1.5],23],
+  sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.5,-8.2,4],[.65,.2,2.9],32],clock:u<.45?[[.45,-7.5,6.5],[4.35,4.3,7.12],28]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[-1.3,-11.8,4.2],[-.5,-1.7,1.15],25],curtain:[[5.8,-3.8,2.15],[2.0,.70,1.65],22],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}
  if(a==='wake'||a==='punchline'){
