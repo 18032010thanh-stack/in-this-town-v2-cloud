@@ -1,0 +1,51 @@
+name: EP02 BlockRig native corrected 08a strict camera range and dense QA
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase2/geometry-combined-08a-final.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-combined-08a-final-proof, cancel-in-progress: false}
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix: {part: ["08a"]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase2/blockrig-combined-qa.sh ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-blockrig-combined-range-${{ matrix.part }}
+          path: receipt/range/*.json
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-blockrig-combined-dense-${{ matrix.part }}
+          path: receipt/dense/*.json
+          if-no-files-found: warn
+          retention-days: 7

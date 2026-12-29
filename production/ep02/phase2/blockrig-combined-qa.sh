@@ -52,6 +52,7 @@ case "$1" in
  05b) run_probe range 3570 3659 6; run_probe dense 3595 3625 1;;
  07b) run_probe range 5280 5669 6; run_probe dense 5388 5406 1;;
  07d) run_probe range 6120 6479 6; run_probe dense 6290 6320 1;;
+ 08a) run_probe range 6480 6719 6; run_probe dense 6585 6615 1;;
  08) run_probe range 6480 7199 6; run_probe dense 6585 6615 1;;
  prop) run_probe kick1 1806 1814 1; run_probe kick2 4742 4750 1; run_probe hold-start 3660 3666 1; run_probe hold-mid 4028 4036 1; run_probe hold-end 4252 4259 1;;
  *) exit 3;;

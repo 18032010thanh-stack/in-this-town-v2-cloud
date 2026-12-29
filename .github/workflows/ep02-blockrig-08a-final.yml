@@ -1,0 +1,56 @@
+name: EP02 BlockRig native native 08a strict head and slippers crop proof
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase2/geometry-slipper-crop-final.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-slipper-crop-final-proof, cancel-in-progress: false}
+jobs:
+  proof:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix: {shot: ["08a"]}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase2/blockrig-contact.sh ${{ matrix.shot }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-blockrig-contact-qa-${{ matrix.shot }}
+          path: receipt/native-qa.json
+          retention-days: 7
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ep02-blockrig-contact-picture-${{ matrix.shot }}
+          path: receipt/*.jpg
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ep02-blockrig-contact-sha-${{ matrix.shot }}
+          path: receipt/SHA256SUMS
+          retention-days: 7
