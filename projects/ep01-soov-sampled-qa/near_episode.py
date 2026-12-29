@@ -1,5 +1,5 @@
 """Sampled geometry/lens QA for the episode, based on original SoovWrld near.py.
-No picture rendering, no motion export, no narration. Run with -- OUT 25 8 list FRAMES.
+No picture rendering, no motion export, no narration. Narrow physically mounted tread clearance iteration. Run with -- OUT 25 8 list FRAMES.
 """
 from pathlib import Path
 import json, math, numpy as np

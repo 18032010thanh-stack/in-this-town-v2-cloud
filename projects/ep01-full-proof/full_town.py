@@ -70,14 +70,16 @@ def climb_contacts(t):
  # protruding tread, lift in front of it, then return and plant on the next.
  u=4*F.e(progress('s06b',t));j=min(3,int(u));f=u-j;low=.515+.70*j;target={}
  def swing(v):
-  if v<.27:return -2.48-1.17*F.e(v,0,.27),low+.008+.022*F.e(v,0,.27)
-  if v<.73:return -3.65,low+.030+.825*F.e(v,.27,.73)
-  return -3.65+1.17*F.e(v,.73,.94),low+.855-.147*F.e(v,.90,1.)
+  # Narrow real foothold: withdraw just enough to clear its measured front,
+  # lift outside its volume to the next top, return at that exact height.
+  if v<.27:return -2.48-.43*F.e(v,0,.27),low+.008
+  if v<.73:return -2.91,low+.008+.70*F.e(v,.27,.73)
+  return -2.91+.43*F.e(v,.73,1.),low+.708
  if f<=.5:
-  v=2*f;y,z=swing(v);pelvis=low-.29+.04*F.e(v)
+  v=2*f;y,z=swing(v);pelvis=low-.41+.025*F.e(v)
   target={'L':(V((-1.58,-2.48,low+.008)),True),'R':(V((-.22,y,z)),v<=.001 or v>=.999)}
  else:
-  v=2*(f-.5);y,z=swing(v);pelvis=low-.25+.66*F.e(v)
+  v=2*(f-.5);y,z=swing(v);pelvis=low-.385+.675*F.e(v)
   target={'R':(V((-.22,-2.48,low+.708)),True),'L':(V((-1.58,y,z)),v<=.001 or v>=.999)}
  return pelvis,target
 def foot_vertices(rig,side):
@@ -145,7 +147,7 @@ def pose(n,t,T,role):
   if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-2.05
   if n=='s05b':x=2.65;fc=5;a=action('fear')
   if n=='s05c':x=-4.25;y=-2.05
-  if n=='s06b':x=-.9;y=-2.35;z=climb_contacts(t)[0];a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
+  if n=='s06b':x=-.9;y=-2.50;z=climb_contacts(t)[0];a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
   if n=='s07c':x=1.1;y=-2.37;fc=5;a=action('fear')
   if n=='s08':x=.25;y=-3.35;z=.0463;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
   if n=='s08d':x=.65;y=-2.1;fc=25;a=F.biped(lean=2,pitch=8,turn=16,l=(-21,12,0),r=(-38,13,3),le=-18,re=-44)
@@ -305,7 +307,10 @@ cube('s05c','Quay coach approach decking',(0,-3.30,-.10),(3.30,2.10,.20),wood,.0
 for xx in [-1.2,1.2]:cube('s05c','Quay approach timber pile',(xx,-4.05,-2.57),(.24,.27,5.12),wood,.025)
 cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
-for j in range(5):cube('s06b','Climb foothold',(-.9,-2.53,.39+j*.7),(3.4,1.65,.25),stone)
+for j in range(5):
+ cz=.39+j*.70
+ cube('s06b','Climb foothold',(-.9,-2.47,cz),(3.4,.56,.25),stone,.025)
+ for xx in [-2.08,.28]:cube('s06b','Climb foothold bracket',(xx,-1.95,cz),(.45,.54,.20),stone,.025)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
 torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
 wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));cube('s07c','Quay dam approach decking',(1.1,-2.55,-.10),(3.2,1.7,.20),wood,.04)
