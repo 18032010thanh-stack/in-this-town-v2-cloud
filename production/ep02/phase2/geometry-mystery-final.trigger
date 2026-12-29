@@ -1,1 +1,1 @@
-broaden exact native fixed mystery camera candidates; actual head out and real sphere whole in frame, still only
+fixed camera across 13 exact native whole-shot poses, preserve hand contact, strict head out ball in, still only
