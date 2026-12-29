@@ -82,7 +82,7 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
    }
    rig.object.position.copy(best.pos);rig.object.rotation.set(best.tilt,best.yaw,0,'YXZ');rig.setPose(best.pose);rig.object.updateMatrixWorld(true);
    const error=roGrip.getWorldPosition(V(0,0,0)).distanceTo(goal),b=bounds();rig.object.userData.contact={ground:.055,x:rig.object.position.x,z:rig.object.position.z,seated:true};
-   contacts.push({what:'native hero grip to elder ankle exterior',error,surfaceMissing:!actualFoot,poseCandidate:{tilt:best.tilt,yaw:best.yaw,score:best.score,minY:b.min.y,maxY:b.max.y,floorGap:Math.abs(b.min.y-.055),torsoApart:best.apart}});
+   contacts.push({what:'native hero grip to elder ankle exterior',error,surfaceMissing:!actualFoot,poseCandidate:{tilt:best.tilt,yaw:best.yaw,score:best.score,minY:b.min.y,maxY:b.max.y,floorGap:Math.abs(b.min.y-.055),torsoApart:best.apart},canonicalPlan:{position:rig.object.position.toArray(),rotation:[best.tilt,best.yaw,0,'YXZ'],scale:rig.object.scale.toArray(),pose:best.pose,goal:goal.toArray(),u,k}});
   }else{ro.rig.object.visible=false;shoe.children[4].visible=false;}
  } if(action==='exit'){guest.rig.object.position.z-=3.7*k;guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[.28,0,.35],RightLowerArm:[.76,0,.12]});groundRig(guest.rig,0,FEET);const grip=guestGrip.getWorldPosition(V(0,0,0));shoe.position.copy(grip).sub(V(.04,.485,.45));shoe.children[4].visible=false;contacts.push({what:'slipper cuff side to native visitor grip',error:shoe.position.clone().add(V(.04,.485,.45)).distanceTo(grip)});}
  const held=guestGrip.getWorldPosition(V(0,0,0));let pos=action==='exit'?held.clone().add(V(-3.15,.8,3.4)):action==='reach'?V(-.66,.74,Z+2.65):action==='pull'&&k<.82?V(-.65,.83,Z+2.85):V(-.52,.73,Z+2.45);let target=action==='exit'?held.clone().lerp(shoe.position.clone().add(V(0,.43,0)),.5):action==='reach'?V(.05,.99,Z-.71):action==='pull'&&k<.82?V(.45,.69,Z-.43):V(.04,.80,Z-.7);
@@ -103,7 +103,7 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
    const gripBlock=Number(hit(eye,held,nonHand,.26))+Number(hit(eye,held,worldMesh,.20)),score=(actorBlock+worldBlock)*70+gripBlock*45+Math.abs(radius-4.3)*1.4+Math.abs(y-1.15)*.25;
    if(!best||score<best.score)best={eye,score,actorBlock,worldBlock,gripBlock};
   }
-  if(best){pos=best.eye;contacts.push({what:'exit actual actor/world ray visibility',shoeActorBlocked:best.actorBlock,shoeWorldBlocked:best.worldBlock,gripBlocked:best.gripBlock,eye:best.eye.toArray()});}
+  if(best){pos=best.eye;contacts.push({what:'exit actual actor/world ray visibility',shoeActorBlocked:best.actorBlock,shoeWorldBlocked:best.worldBlock,gripBlocked:best.gripBlock,eye:best.eye.toArray(),cameraRelativeToGrip:best.eye.clone().sub(held).toArray(),targetRelativeToGrip:target.clone().sub(held).toArray(),fov:56,u,k});}
  }
  applyCamera(camera,{pos,target,fov:action==='under'?62:action==='pull'&&k<.82?73:action==='exit'?56:60,near:.11,shake:0},1);
  camera.updateMatrixWorld(true);fx?.set({dof:.24,splitTone:.31,grade:.32,bloom:action==='exit'?0:POST_DEFAULTS.bloom});const focus=action==='exit'?held.clone():V(.1,.45,Z-.4);fx?.focus(focus,camera,action==='exit'?[focus]:[V(.15,.42,Z-.40),V(-.43,.75,Z-2.18)]);

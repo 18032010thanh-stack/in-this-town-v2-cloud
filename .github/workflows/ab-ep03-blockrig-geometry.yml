@@ -1,4 +1,4 @@
-name: EP03 native BlockRig V9 exact two gathered rug corners in crouched pull
+name: EP03 native BlockRig canonical pose and camera receipt capture (still only)
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -17,7 +17,7 @@ jobs:
       matrix:
         include:
           - part: 2
-            frames: '4092'
+            frames: '5399,6147'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -49,7 +49,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-v9-${{ matrix.part }}
+          name: ep03-blockrig-canonical-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7
