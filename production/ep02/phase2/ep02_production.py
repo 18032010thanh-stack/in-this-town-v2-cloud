@@ -206,7 +206,7 @@ def stage(f):
  elif key=='01c':
   # Inside yard: owner closes gate while lifting the ball; crop at wrist/waist, no face reveal.
   pose(G,(2.2,4.8,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
-  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=h+V((.28,-.25,.11));v=shot((h.x+2.6,h.y-1.7,h.z-.53),(h.x+.14,h.y-.16,h.z-.48),56,4.2,-1)
+  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=h+V((.28,-.25,.11));v=shot((h.x+4.55,h.y+2.8,h.z-.66),(h.x-.10,h.y-1.15,h.z-.65),36,5.0,-1)
  elif key=='02a':
   pileAt();see(shop,True);ball.hide_render=True
   for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))
@@ -224,14 +224,14 @@ def stage(f):
   pose(P,(2.1,-1.05,.14),-28,T,1,F.biped(yaw=-28,l=(-49,17,0),r=(-49,17,0),le=-55,re=-46))
   bpy.context.view_layer.update();ball.location=F.bone(P,'L_Wrist',(0,-.35,-.35))+V((.2,-.11,-.65));v=shot((4.4,-18.1,4.0),(.1,-1.3,2.7),35,3.8)
  elif key=='04a':
-  busAt(24);ball.hide_render=True;v=shot((-4.8,-22.0,25.5),(16.5,-5.45,3.0),28,7.5,-.5)
+  busAt(24);ball.hide_render=True;v=shot((-12.6,-18.5,36.5),(17.5,-5.1,2.8),26,8.0,-.5)
  elif key=='04b':
   busAt(24);see(ball,False);v=shot((20.5,6.4,12.3),(8.5,24,roadZ(24)+2.5),36,4.8)
  elif key=='05a':
   y=24-5*E(p,.22,.9);busAt(y);pose(D,route_pos((12.54,20.8-p*1.6,roadZ(20.8-p*1.6))),route_yaw(16),T,8,F.biped(yaw=route_yaw(16),lean=9,l=(-20,14,0),r=(-45,17,0),le=-23,re=-52,lk=10,rk=10))
   bpy.context.view_layer.update();see(cup,True);cup.location=F.bone(D,'R_Wrist',(0,-.38,-.39))+V((0,-.27,.14));ball.hide_render=True;v=shot((23.2,5.7,12.5),(10.65,22.0,roadZ(22)+2.9),36,4.1)
  elif key=='05b':
-  y=19-7*E(p,0,1);busAt(y);walk(D,route_pos((12.1,y+6.1,roadZ(y+6.1))),route_yaw(0),7*p,T,8);ball.hide_render=True;v=shot((22.2,y-14,roadZ(y)+8.9),(10.1,y+1.5,roadZ(y)+2.4),35,4.3)
+  y=19-7*E(p,0,1);busAt(y);walk(D,route_pos((12.1,y+6.1,roadZ(y+6.1))),route_yaw(0),7*p,T,8);ball.hide_render=True;v=shot((24.0,y-17.5,roadZ(y)+10.3),(10.2,y+2.0,roadZ(y)+2.4),31,4.8)
  elif key=='05c':
   busAt(12-6*E(p,0,1));hero(A=F.biped(yaw=18,lean=5,pitch=18,l=(-42,13,0),r=(-47,14,0),le=-60,re=-61),fc=10);bpy.context.view_layer.update();ball.location=(F.bone(R,'R_Wrist',(0,-.32,-.40))+F.bone(R,'L_Wrist',(0,-.32,-.40)))*.5+V((0,0,-.75));v=shot((2.0,-16.7,4.3),(.1,-1.1,3.0),37,3.8);see(bus,False)
  elif key=='06a':

@@ -1,1 +1,1 @@
-Seven stills remaining fail: hide owner face, show school geography, improve bus/driver framing, visible ball cushion and 2nd native pupil. Preserve all 13 passing images. Motion gate closed.
+EP02 correction 2026-12-29: still-only selective camera and full-native-world evidence; no full video.

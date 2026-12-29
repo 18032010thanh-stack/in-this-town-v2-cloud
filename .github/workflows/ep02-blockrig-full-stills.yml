@@ -9,7 +9,7 @@ jobs:
   stills:
     strategy:
       fail-fast: false
-      matrix: {part: [0]}
+      matrix: {part: [0,1,2,3]}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -42,3 +42,11 @@ jobs:
           name: ep02-blockrig-geometry-sha-${{ matrix.part }}
           path: receipt/SHA256SUMS
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-blockrig-native-qa-${{ matrix.part }}
+          path: receipt/native-qa.json
+          retention-days: 7
+          if-no-files-found: warn

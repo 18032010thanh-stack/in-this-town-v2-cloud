@@ -1,1 +1,1 @@
-Only A part0 retry after actual rejected images. Move house from lens, reserve pile volume, correct inside-yard hand crop, toy stall and tally frame; face-free native CTF.
+EP02 correction 2026-12-29: still-only selective camera and full-native-world evidence; no full video.
