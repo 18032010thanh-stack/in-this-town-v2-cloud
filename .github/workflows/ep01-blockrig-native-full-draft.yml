@@ -1,0 +1,37 @@
+name: EP01 · BlockRig native FULL draft with every-frame staging
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-blockrig-native-full-draft.yml','projects/ep01-native-draft/blockrig*.mjs','projects/ep01-native-draft/blockrig*.sh','projects/ep01-native-draft/blockrig*.json']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-blockrig-native-full-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-native-draft
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-native-draft/blockrig.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-blockrig-native-draft-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
