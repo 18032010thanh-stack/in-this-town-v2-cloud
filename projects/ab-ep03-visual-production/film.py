@@ -447,29 +447,33 @@ def stage(f):
       x,y,z=ndc(q)
       if z>0 and abs(x)<.9 and abs(y)<.9:score+=3+max(0,.60-abs(x))*5
      return score
-    for side in ('L','R'):
-     for tilt0 in (-pi/2,pi/2):
-      for dt in (-.24,.12):
-       for yaw_i in range(10):
-        yaw=yaw_i*pi/5
-        for arm in (-38,-92,-145):
-         for roll in (-.20,.20):
-          angles=cape(biped(l=(arm if side=='L' else -24,7,0),r=(arm if side=='R' else -24,7,0),le=-26 if side=='L' else -20,re=-26 if side=='R' else -20,lk=6,rk=6),T,.10)
-          place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor=side+'_Wrist',support=None)
-          e,pt,name=hand_surface_detail(SR,side,goal);SR.location+=goal-pt;bpy.context.view_layer.update()
-          mn,mx=actor_bounds(SR);floor=abs(mn-.055);base_score=floor*200+max(0,floor-.065)*300+max(0,mx-2.4)*9
-          body=[]
-          for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
-           if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
-          cam=min(views,key=lambda v:view_score(v[0],v[1],body))
-          score=base_score+view_score(cam[0],cam[1],body)
-          key=(side,tilt0>0,yaw_i//2)
-          if key not in candidates or score<candidates[key][0]:
-           candidates[key]=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,cam[0].copy(),cam[1],side)
+    goal_candidates=[mesh_point(sock,ankle+V((-.34,-.10,.20))),mesh_point(sock,ankle+V((.34,-.10,.20))),mesh_point(sock,ankle+V((-.15,-.22,-.08)))]
+    for gi,goal in enumerate(goal_candidates):
+     target=V((.15,.40,.43)).lerp(goal,.48);target.z=.65
+     for side in ('L','R'):
+      for tilt0 in (-pi/2,pi/2):
+       for dt in (-.24,.12):
+        for yaw_i in range(10):
+         yaw=yaw_i*pi/5
+         for arm in (-38,-92,-145):
+          for roll in (-.20,.20):
+           angles=cape(biped(l=(arm if side=='L' else -24,7,0),r=(arm if side=='R' else -24,7,0),le=-26 if side=='L' else -20,re=-26 if side=='R' else -20,lk=6,rk=6),T,.10)
+           place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor=side+'_Wrist',support=None)
+           e,pt,name=hand_surface_detail(SR,side,goal);SR.location+=goal-pt;bpy.context.view_layer.update()
+           mn,mx=actor_bounds(SR);floor=abs(mn-.055);base_score=floor*200+max(0,floor-.065)*300+max(0,mx-2.4)*9
+           body=[]
+           for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
+            if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
+           cam=min(views,key=lambda v:view_score(v[0],v[1],body))
+           score=base_score+view_score(cam[0],cam[1],body)
+           key=(gi,side,tilt0>0,yaw_i//2)
+           if key not in candidates or score<candidates[key][0]:
+            candidates[key]=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,cam[0].copy(),cam[1],side,goal.copy(),target.copy(),gi)
     shortlist=[]
-    for side in ('L','R'):
-     group=sorted((c for c in candidates.values() if c[9]==side),key=lambda c:c[0]);plausible=[c for c in group if abs(c[5]-.055)<.10]
-     shortlist.extend((plausible or group)[:6])
+    for gi,_ in enumerate(goal_candidates):
+     for side in ('L','R'):
+      group=sorted((c for c in candidates.values() if c[9]==side and c[12]==gi),key=lambda c:c[0]);plausible=[c for c in group if abs(c[5]-.055)<.10]
+      shortlist.extend((plausible or group)[:4])
     assert shortlist
     # Static evaluated world meshes can be reused across actual hero placements; native rendered actor geometry is rebuilt per candidate.
     hero_set=set(native_mesh[SR]);dg=bpy.context.evaluated_depsgraph_get()
@@ -491,32 +495,45 @@ def stage(f):
       hit,normal,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
       if hit is not None and (m@hit-eye).length<total-.045:return True
      return False
+    def verified_hand_group(side,glove):
+     wrist=bone(SR,side+'_Wrist',(0,0,0));result={glove}
+     for ob in native_mesh[SR]:
+      if ob.type!='MESH' or ob.hide_render:continue
+      # A layered decal/cuff on the exact wrist may obscure the palm mesh but is part of the same native glove.
+      # Do not remove arm/head/torso or opposite wrist from visibility probes.
+      center=center_mesh(ob);nm=ob.name.casefold();suffix=('left' if side=='L' else 'right')
+      attached=(ob.parent_type=='BONE' and ob.parent_bone==side+'_Wrist')
+      explicit=(nm.startswith(side.casefold()+' ') or suffix in nm) and any(w in nm for w in ('hand','glove','wrist','27','• x'))
+      if (attached or explicit) and (center-wrist).length<.72:result.add(ob)
+     return result
     sc=center_mesh(sock);shoeSet=set(shoe_parts);selected=None
     extra=[(V((x,y,z)),lens) for x in (-2.5,-1.6,-.60,.50,1.60,2.5) for y in (-3.3,-2.20,1.55,2.60) for z,lens in ((.78,16),(1.10,18))]
     for cand in shortlist:
      SR.location,SR.rotation_euler,SR.scale=cand[1:4]
      for b in SR.pose.bones:b.matrix_basis=cand[4][b.name]
      bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
-     side=cand[9];_,_,glove_name=hand_surface_detail(SR,side,goal);glove=bpy.data.objects[glove_name];gc=center_mesh(glove)
+     side=cand[9];goal,target=cand[10:12];_,_,glove_name=hand_surface_detail(SR,side,goal);glove=bpy.data.objects[glove_name];gc=center_mesh(glove);gloveSet=verified_hand_group(side,glove)
      trees=world_trees+[v for o in native_mesh[SR] if o.type=='MESH' and not o.hide_render for v in [tree_entry(o)] if v]
      assert any(ob==glove for ob,_,_,_ in trees)
      for eye,lens in [(cand[7],cand[8]),*extra]:
       orient=(eye-sc).normalized();sockpts=[mesh_point(sock,sc+orient*2),mesh_point(sock,sc+V((-.50,0,.14))),mesh_point(sock,sc+V((.50,0,.14))),mesh_point(sock,sc+V((0,-.50,.12)))]
       glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.50,0)))]
+      for layer in gloveSet-{glove}:
+       lc=center_mesh(layer);glovepts.append(mesh_point(layer,lc+(eye-lc).normalized()*2))
       shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
-      sv=sum(not blocked(eye,q,{sock},trees) for q in sockpts);gv=sum(not blocked(eye,q,{glove},trees) for q in glovepts);pv=sum(not blocked(eye,q,shoeSet,trees) for q in shoepts)
+      sv=sum(not blocked(eye,q,{sock},trees) for q in sockpts);gv=min(2,sum(not blocked(eye,q,gloveSet,trees) for q in glovepts));pv=sum(not blocked(eye,q,shoeSet,trees) for q in shoepts)
       direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;crop=0
       for q in (sc,gc,*shoepts):
        d=q-eye;t=d.dot(direction);crop+=max(0,.82-t)*500+max(0,abs(d.dot(right)/max(.03,t*tan*.5625))-.86)*100+max(0,abs(d.dot(up)/max(.03,t*tan))-.90)*80
       score=(4-sv)*90+(2-gv)*80+(3-pv)*75+crop+abs(cand[5]-.055)*250+max(0,abs(cand[5]-.055)-.065)*600+abs(eye.z-.85)*.35
-      if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv,cand,glove_name)
+      if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv,cand,glove_name,[o.name for o in gloveSet])
     chosen=selected[6];SR.location,SR.rotation_euler,SR.scale=chosen[1:4]
     for b in SR.pose.bones:b.matrix_basis=chosen[4][b.name]
-    bpy.context.view_layer.update();mn,mx=actor_bounds(SR);side=chosen[9]
+    bpy.context.view_layer.update();mn,mx=actor_bounds(SR);side=chosen[9];goal,target=chosen[10:12]
     pull_view=(selected[1],target,selected[2]);CONTACT.append(('actual sock visible samples /4',selected[3]));CONTACT.append(('actual glove visible samples /2',selected[4]));CONTACT.append(('actual slipper visible samples /3',selected[5]));CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,side,goal),3)))
-    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)));CONTACT.append(('native selected hand',side))
-    CONTACT.append(('canonical native pose record',{'side':side,'glove':selected[7],'goal':list(goal),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{b.name:[list(row) for row in b.matrix_basis] for b in SR.pose.bones},'camera':list(pull_view[0]),'target':list(target),'lens':pull_view[2],'k':k}))
-    print('PULL_SELECTED',side,selected[7],list(pull_view[0]),list(target),selected[2],round(mn,3),'meshVisibility',selected[3:6],flush=True)
+    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)));CONTACT.append(('native selected hand',side));CONTACT.append(('verified same-wrist mesh group',selected[8]))
+    CONTACT.append(('canonical native pose record',{'side':side,'glove':selected[7],'glove_group':selected[8],'goal':list(goal),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{b.name:[list(row) for row in b.matrix_basis] for b in SR.pose.bones},'camera':list(pull_view[0]),'target':list(target),'lens':pull_view[2],'k':k}))
+    print('PULL_SELECTED',side,selected[7],selected[8],list(pull_view[0]),list(target),selected[2],round(mn,3),'meshVisibility',selected[3:6],flush=True)
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4
