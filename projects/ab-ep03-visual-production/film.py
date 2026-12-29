@@ -283,12 +283,24 @@ def point_hand(r,side,target,steps=8):
  return (bone(r,w,(0,0,0))-target).length
 def hand_surface(r,side,target):
  target=V(target);suffix='LeftHand' if side=='L' else 'RightHand'
+ d=bpy.context.evaluated_depsgraph_get();wrist=bone(r,side+'_Wrist',(0,0,0))
  obs=[o for o in native_mesh[r] if o.type=='MESH' and o.name.endswith(suffix)]
- d=bpy.context.evaluated_depsgraph_get();best=1e9
+ # Source Soovierr gloves use 27 and • X, rather than LeftHand/RightHand.
+ if not obs and r==SR:
+  gloves=[o for o in native_mesh[r] if o.type=='MESH' and ('27' in o.name or '• X' in o.name)]
+  def center(o):
+   ev=o.evaluated_get(d);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
+  if gloves:obs=[min(gloves,key=lambda o:(center(o)-wrist).length)]
+ if not obs:raise RuntimeError('Native hand mesh unresolved for '+r.name+' '+side)
+ best=1e9;chosen=None
  for o in obs:
   ev=o.evaluated_get(d);local=ev.matrix_world.inverted()@target
   hit,point,normal,index=ev.closest_point_on_mesh(local)
-  if hit:best=min(best,(ev.matrix_world@point-target).length)
+  if hit:
+   dist=(ev.matrix_world@point-target).length
+   if dist<best:best=dist;chosen=o.name
+ if chosen is None:raise RuntimeError('No actual evaluated hand surface '+r.name+' '+side)
+ print('NATIVE CONTACT',r.name,side,chosen,round(best,4),flush=True)
  return best
 def grip(r,side,goal,shift=.5,wristup=.35):
  goal=V(goal);wtarget=goal+V((0,0,wristup))
@@ -349,7 +361,7 @@ def stage(f):
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4
-   show(SR,True)
+   show(SR,k<.82)
   if action=='exit':
    DR.location.y-=1.9
    place(PR,(.80,.88,1.48),biped(lean=3,pitch=0,lk=-5,rk=-5,step=6*sin(tau*T*.7),r=(-14,3,0),re=-10),(-.32,2.28+3.7*k,3),support=.02)
@@ -362,7 +374,10 @@ def stage(f):
   # 06a remains the same exact camera at the shot midpoint; no geometry change.
   if action=='under':CAM.location=under_cam[0]
   if action=='pull':
-   CAM.location=V((-.25,-3.25,1.25));tg=V((.55,.2,.70));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=20;CAM.data.dof.focus_distance=(tg-CAM.location).length
+   if k<.82:
+    CAM.location=V((1.55,-3.0,1.05));tg=V((.55,.1,.66));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=18;CAM.data.dof.focus_distance=(tg-CAM.location).length
+   else:
+    CAM.location=under_cam[0];CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3]
   if action=='exit':
    CAM.location=V((-4.8,1.1,2.3));tg=V((-.32,2.28+3.7*k,3.0));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=21;CAM.data.dof.focus_distance=(tg-CAM.location).length
   shot['contacts']=CONTACT;bpy.context.view_layer.update();return shot
@@ -394,8 +409,8 @@ def stage(f):
   place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.9,1.0),(-pi/2,0,0),support=.06);face_at(SR,16)
   place(GR,.76,biped(lean=32,r=(-73,9,0),re=-30,turn=-14,lk=48,rk=48),(2.4,-3.0,1.65),rot=(0,0,-.65),support=0);face_at(GR,14);point_hand(GR,'R',bone(SR,'R_Ankle',(0,0,0))+V((.25,0,.35)),10)
  if action=='pillow':
-  place(GR,.70,biped(lean=53+br,r=(-90,8,0),re=-14,lk=90,rk=90),(2.65,-.3,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
-  pillow.hide_render=False;pillow.location=(1.8,-.56,.30+.45*(1-k));CONTACT.append(('mother pillow surface',grip(GR,'R',pillow.location+V((.38,0,.23)),.65,.32)))
+  place(GR,.70,biped(lean=53+br,r=(-90,8,0),re=-14,lk=90,rk=90),(4.12,-1.55,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
+  pillow.hide_render=False;pillow.location=(2.85,-1.60,.30+.45*(1-k));CONTACT.append(('mother pillow surface',grip(GR,'R',pillow.location+V((.38,0,.23)),.65,.32)))
  if action=='bank':
   place(DR,.80,seated(br),(0,.76,1.95),support=None);face_at(DR,23)
   place(GR,.80,regular(turn=-10),(3.8,.3,2.4),support=0);face_at(GR,0)
@@ -417,8 +432,10 @@ def stage(f):
   CONTACT.append(('hero pillow surface',grip(SR,'R',pillow.location-direction*.62+V((0,0,.20)),.65,.15)))
   CONTACT.append(('father pillow surface',grip(PR,'L',pillow.location+direction*.62+V((0,0,.20)),.65,.15)))
  if action in ('sofa','shake','clock'):
-  place(DR,.80,seated(br),(0,.70,1.99));face_at(DR,23 if action!='sofa' or u>.32 else 0)
-  place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.55,-.2,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
+  if action=='sofa':
+   pose_watch=seated(br);pose_watch['Head']=(7 if u<.32 else 25+br,0,-42 if u<.32 else -12);place(DR,.80,pose_watch,(0,.70,1.99),rot=(0,0,-.78));face_at(DR,0 if u<.32 else 23)
+  else:place(DR,.80,seated(br),(0,.70,1.99));face_at(DR,23)
+  place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.75,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
   if action=='shake':
    tgt=bone(DR,'L_Shoulder',(0,0,0));CONTACT.append(('hero elder shoulder surface',grip(SR,'L',tgt,.65,0)))
  if action=='stairs':
@@ -429,34 +446,34 @@ def stage(f):
   place(SR,.68,cape(biped(lean=69+4*sin(tau*T),l=(-88,13,0),r=(-88,13,0),le=-15,re=-15,lk=101,rk=101),T,.12),(-2.95,-.66-2*k,1.65),rot=(0,0,pi/2),support=.02);face_at(SR,17)
   for side,dy in [('L',.48),('R',-.48)]:CONTACT.append(('rug grip surface '+side,grip(SR,side,(-2.45,-.25-2*k+dy,.16),.36,.40)))
  if action=='curtain':
-  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(2.70,.57,2.0),rot=(0,0,-.45),support=0);face_at(SR,14)
-  CONTACT.append(('curtain hem surface',grip(SR,'R',(2.15,.08,1.6),.65,.10)))
+  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(3.70,-.60,2.0),rot=(0,0,-.45),support=0);face_at(SR,14)
+  CONTACT.append(('curtain hem surface',grip(SR,'R',(3.0,.08,1.6),.45,.10)))
   # Rug visible as physical reason for elder transfer.
   drag_rug.hide_render=False;drag_rug.location=(0,-2.0,.08)
  if action in ('wake','punchline'):
   endfill.hide_render=False
   # camera looks into low opposite side of the table, no high mesh blocks the face.
-  endpose=seated(0);endpose['Head']=(-6,0,15 if action=='punchline' else -6);endpose['Chest']=(5,0,0);place(DR,.54,endpose,(.95,-1.40,.92),rot=(0,0,.10 if action=='wake' else .4),support=.10);face_at(DR,16 if action=='punchline' else 23 if u<.18 else 0)
-  heroend=seated(0);heroend['Head']=(-5,0,-5);heroend['Chest']=(0,0,0);place(SR,.52,cape(heroend,T,.10),(-1.10,-1.35,.93),rot=(0,0,-.08),support=.10);face_at(SR,14)
+  endpose=seated(0);endpose['Head']=(-6,0,15 if action=='punchline' else -6);endpose['Chest']=(5,0,0);place(DR,.51,endpose,(.86,-1.40,.92),rot=(0,0,.10 if action=='wake' else .4),support=.10);face_at(DR,16 if action=='punchline' else 23 if u<.18 else 0)
+  heroend=seated(0);heroend['Head']=(-5,0,-5);heroend['Chest']=(0,0,0);place(SR,.48,cape(heroend,T,.10),(-.90,-1.35,.93),rot=(0,0,-.08),support=.10);face_at(SR,14)
  # Motion/camera direction sampled from measured clock. Native 24mm-height vertical lens.
  cp=V(shot['camera']);tg=V(shot['target']);lens=shot['lens']
  if action=='bed-danger':cp=V((-5.1,-11.5,6.35));tg=V((-.65,.15,4.60));lens=21
  if action in ('sofa','shake','clock'):cp=V((-3.5,-11.2,4.10));tg=V((.6,.8,2.65));lens=25
  if action=='dog':cp=V((-4.1,-8.3,6.7));tg=V((0,0,3.5));lens=29
  if action=='heels':cp=V((-.4,-8.8,1.42));tg=V((.65,-3.25,1.1));lens=22
- if action=='pillow':cp=V((5.8,2.6,2.4));tg=V((1.6,-.7,1.1));lens=24
+ if action=='pillow':cp=V((5.8,-6.0,2.2));tg=V((2.85,-1.55,1.0));lens=24
  if action=='bank':cp=V((-2.9,-11.3,3.4));tg=V((-1.55,.8,2.45));lens=23
  if action=='eat':cp=V((0,-10.4,5.2));tg=V((0,1.2,3.0));lens=23
  if action=='catch':cp=V((-.8,-11.2,4.4));tg=V((-.9,0,2.58));lens=24
  if action=='handoff':cp=V((-.8,-12,4.6));tg=V((.45,.1,2.60));lens=24
- if action=='sofa':cp=V((-5.4,-10.8,4.8));tg=V((-1.6,.65,2.70));lens=22
+ if action=='sofa':cp=V((-4.8,-11.5,4.4));tg=V((-1.2,.65,2.65));lens=20
  if action=='shake':cp=V((-.5,-8.8,4));tg=V((.65,.2,2.9));lens=30
  if action=='clock':
   cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.32,.72,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.32,.72,u));lens=25
  if action=='drag':cp=V((-1.3,-11.8,4.2));tg=V((-.5,-1.7,1.15));lens=25
- if action=='curtain':cp=V((5.8,2.75,2.35));tg=V((.9,.15,1.5));lens=23
+ if action=='curtain':cp=V((5.8,-3.8,2.20));tg=V((2.0,.12,1.65));lens=22
  if action=='knees':cp=V((4.2,-7.2,1.4));tg=V((0,1.55,2.05));lens=28
- if action in ('wake','punchline'):cp=V((.0,-5.65,1.55));tg=V((-.05,-1.3,1.55));lens=23
+ if action in ('wake','punchline'):cp=V((.0,-6.2,1.52));tg=V((-.05,-1.3,1.38));lens=17.5
 
  cp+=(tg-cp).normalized()*(.25*k)+V((.045*wob(T,3,.6),.032*wob(T,4,.5),.045*wob(T,6,.8)))
  CAM.location=cp;CAM.rotation_quaternion=(tg-cp).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1.5 if action in ('tall','knees','drag') else .6))).to_quaternion()

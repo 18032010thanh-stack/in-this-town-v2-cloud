@@ -77,7 +77,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   bx(hall,3.35,7.0,.22,0,3.5,-4.56,dark,.10);for(const x of [-1.77,1.77])bx(hall,.17,7.1,.30,x,3.55,-4.39,brass,.04);ell(hall,1.25,2.8,-4.33,.10,.10,.08,brass);
   const stair=new THREE.Group();world.add(stair);
   for(let i=0;i<8;i++){bx(stair,.64,.52+i*.62,2.4,i*.63-2.1,.26+i*.31,-2,wood,.025);bx(stair,.64,.12,.17,i*.63-2.1,.54+i*.62,-.77,brass,.025);}
-  const travel=mdl(world,'pillowLong',.5,0,0,0);const drag=mdl(world,'rugRectangle',.07,0,.005,0) as any;drag.scale.x*=5.1/drag.userData.size.x;drag.scale.z*=3.3/drag.userData.size.z;
+  const travel=mdl(world,'pillowLong',.5,0,0,0);travel.traverse((o:any)=>{if(o.isMesh)o.material=cream;});travel.scale.x*=1.6/travel.userData.size.x;const drag=mdl(world,'rugRectangle',.07,0,.005,0) as any;drag.scale.x*=5.1/drag.userData.size.x;drag.scale.z*=3.3/drag.userData.size.z;
   const ro=c.hero,ong=c.pros[1],father=c.pros[0],mother=c.pros[2],visitor=c.pros[3];
   const actors=[ro,ong,father,mother,visitor];for(const a of actors){g.add(a.rig.object);fabricFinish(a.rig,lib.pbr('fabric',{repeat:[2,2]}),{strength:.64});}
   const gray=finish('#54616d',.03,.63);for(const [key,part] of Object.entries(visitor.rig.parts as Record<string,THREE.Mesh>))if(!key.includes('Head'))part.material=gray;
@@ -130,10 +130,10 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='eat'){seat(ong,.80,[-2.1,1.95,1.19],sleep,[0,0,0]);seat(ro,.70,[2.1,1.95,1.19],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},[0,0,0],'scared');}
  if(a==='catch'){pose(ong,.85,[0,0,0],{Waist:v(.25+.5*k,0,-.16),Neck:v(.45,0,.12)},[0,PI,-.18*k],'sleepy');pose(father,.95,[-2.05,-.3,0],{RightUpperArm:v(1.50,0,.18),RightLowerArm:v(.6,0,0)},[0,PI/2,0],'scared');touch(father,'Right',ong.rig.jointPosition('LeftUpperArm',V(0,0,0)),'father supports elder');}
  if(a==='handoff'){
-  pose(ro,.72,[-1.25,-.9,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,-PI/2,0],'happy');
-  pose(father,.95,[1.20,.2,0],{LeftUpperArm:v(1.2,0,-.12),RightUpperArm:v(1.2,0,.12)},[0,PI/2,0],'happy');
+  pose(ro,.72,[-1.25,-.9,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,PI/2,0],'happy');
+  pose(father,.95,[1.20,.2,0],{LeftUpperArm:v(1.2,0,-.12),RightUpperArm:v(1.2,0,.12)},[0,-PI/2,0],'happy');
   pose(mother,.9,[3.65,2,0],{Neck:v(0,.18,0)},[0,PI,0],'happy');
-  travel.visible=true;const ra=getGrip(ro,'Right'),rb=getGrip(father,'Left'),dir=rb.clone().sub(ra).setY(0).normalize();travel.position.copy(ra.clone().lerp(rb,.5)).add(V(0,-.18,0));travel.rotation.y=Math.atan2(-dir.z,dir.x);touch(ro,'Right',travel.position.clone().addScaledVector(dir,-.47).add(V(0,.16,0)),'hero pillow',.7);touch(father,'Left',travel.position.clone().addScaledVector(dir,.47).add(V(0,.16,0)),'father pillow',.7);
+  travel.visible=true;travel.position.copy(W([0,-.85,2.02]));travel.rotation.y=.10;touch(ro,'Right',travel.position.clone().add(V(-.66,.22,0)),'hero pillow',.65);touch(father,'Left',travel.position.clone().add(V(.66,.22,0)),'father pillow',.65);
  }
  if(['sofa','shake','clock'].includes(a)){
   seat(ong,.80,[0,.70,1.02],a==='sofa'&&u<.32?{...sleep,UpperTorso:v(0,0,0),Neck:v(.08,-.25,0)}:sleep,[0,0,0],a==='sofa'&&u<.35?'happy':'sleepy');
@@ -148,8 +148,8 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.65,.57,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',W([2.8,.08,1.6]),'curtain hem',.35);}
  if(a==='wake'||a==='punchline'){
   drape.visible=false;
-  seat(ong,.54,[.88,-1.30,.10],{...sleep,UpperTorso:v(0,0,0),Neck:v(.08,.15*k,0),RightUpperArm:v(.4+1.2*k,0,.12)},[0,.20,0],'happy');groundRig(ong.rig,.04,FEET);
-  seat(ro,.52,[-1.02,-1.3,.10],{...sleep,UpperTorso:v(0,0,0),Neck:v(.1,.2,.1)},[0,-.2,0],'scared');groundRig(ro.rig,.04,FEET);
+  pose(ong,.48,[.86,-1.30,0],{...sleep,UpperTorso:v(0,0,0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(.08,.15*k,0),RightUpperArm:v(.4+1.2*k,0,.12)},[0,.20,0],'happy');
+  pose(ro,.45,[-.90,-1.3,0],{...sleep,UpperTorso:v(0,0,0),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.30,0,0),Neck:v(.1,.2,.1)},[0,-.2,0],'scared');
  }
  let cp=W(shot.camera),target=W(shot.target),lens=shot.lens;
  const cams:Record<string,[number[],number[],number]>={
@@ -158,6 +158,20 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   sofa:[[-5.4,-10.8,4.8],[-1.6,.65,2.7],22],shake:[[-.5,-8.2,4],[.65,.2,2.9],32],clock:u<.45?[[.45,-7.5,5.6],[3.6,4.3,5.65],28]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[-1.3,-11.8,4.2],[-.5,-1.7,1.15],25],curtain:[[5.8,2.75,2.35],[1.4,.15,1.5],23],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}
+ if(a==='wake'||a==='punchline'){
+  const head=(q:Person)=>q.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.34,0));
+  const subjects=[head(ro),head(ong),ro.rig.jointPosition('UpperTorso',V(0,0,0)),ong.rig.jointPosition('UpperTorso',V(0,0,0))];target=subjects[0].clone().lerp(subjects[1],.5).add(V(0,-.23,0));
+  const visible=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;};
+  world.updateMatrixWorld(true);const mesh:THREE.Object3D[]=[];world.traverse((o:any)=>{if(o.isMesh&&visible(o))mesh.push(o);});
+  const ray=new THREE.Raycaster();let best:any=null;
+  for(const x of [-4.8,-3.8,-2.7,-1.4,0,1.4,2.7,3.8,4.8])for(const z of [3.7,4.6,5.5,6.4])for(const y of [1.15,1.55,1.95]){
+   const p=V(x,y,z),dist=p.distanceTo(target);if(dist<2.6)continue;let blocked=0;
+   for(const q of subjects){const v=q.clone().sub(p);ray.set(p,v.clone().normalize());ray.far=Math.max(0,v.length()-.15);if(ray.intersectObjects(mesh,false).length)blocked++;}
+   const score=blocked*30+Math.abs(dist-4.5)*1.6+Math.abs(x)*.22+Math.abs(y-1.55);
+   if(!best||score<best.score)best={p,score,blocked,dist};
+  }
+  if(best){cp=best.p;const width=3.4;const verticalFov=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(verticalFov/2));console.log('EP03_END_CAMERA '+JSON.stringify({blocked:best.blocked,position:cp.toArray(),target:target.toArray()}));}
+ }
  cp.add(target.clone().sub(cp).normalize().multiplyScalar(.25*k));cp.x+=.035*Math.sin(T*1.7);
  const fov=2*Math.atan(24/(2*lens))*180/PI;applyCamera(camera,{pos:cp,target,fov,near:.10,shake:0,roll:a==='tall'?-.035:0},T);
  camera.updateMatrixWorld(true);g.updateMatrixWorld(true);post?.set({dof:.24,splitTone:.31,grade:.32});post?.focus(target,camera,[target]);
