@@ -16,7 +16,7 @@ import json,sys
 x=json.load(open(sys.argv[1]));assert x['bad_pose']==0 and x['near_contact_flags']==0
 for r in x['rows']:
  v=r['reveal'];gap=r['prop_contact_baked']['Grandma_Rig:RightHand']['signed_surface_gap'];assert -0.001<=gap<=.015
- assert v['head_parts'] and not v['head_intersections'] and v['ball_inside'],(r['frame'],v)
+ assert v['head_parts'] and not v['head_intersections'] and v['ball_inside'] and v['other_body_gap_min']>=.0049,(r['frame'],v)
 print('MYSTERY_HEAD_OFFSCREEN_NATIVE',x['sample_count'],'ALL_TANGENT',flush=True)
 PYQA
 EP02_MODE=stills EP02_LABEL_FRAME=1 EP02_BAKED_STILLS=1 "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" -b set.blend --gpu-backend opengl -t 2 --python-exit-code 1 -P ep02_production.py -- "$O" 25 8 list "$PICK"

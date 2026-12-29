@@ -1,1 +1,1 @@
-broader native viewpoints; identical strict head exclusion and true tangent, still gate remains closed until pass
+lower ball hold away from head, positive true other body clearance +.005, hand sphere tangent+.008; native still only

@@ -249,6 +249,44 @@ def contact_sphere(rig,part,desired,radius=.72,floor_z=None):
 # Owner pose and prop remain identical to the accepted tangent proof. Choose one stable camera from
 # nearby native cinematic lenses; inspect actual head/ball projections before any still is made.
 MYSTERY_CAMERA=None
+MYSTERY_HOLD_DIRECTION=None
+def mystery_other_trees():
+ dg=bpy.context.evaluated_depsgraph_get();out={}
+ for o in G.children_recursive:
+  if o.type!='MESH' or o.hide_render or 'righthand' in o.name.lower().replace(' ',''):continue
+  ev=o.evaluated_get(dg);me=ev.to_mesh()
+  try:
+   vv=[ev.matrix_world@v.co for v in me.vertices];pp=[tuple(v.vertices) for v in me.polygons]
+   if not vv or not pp:continue
+   out[o.name]=BVHTree.FromPolygons(vv,pp,all_triangles=False)
+  finally:ev.to_mesh_clear()
+ return out
+def mystery_other_clearances(center,trees=None):
+ out={}
+ for name,t in (trees or mystery_other_trees()).items():
+  d=t.find_nearest(V(center))[3]
+  if d is not None:out[name]=float(d-.72)
+ return out
+def mystery_hold():
+ global MYSTERY_HOLD_DIRECTION
+ bpy.context.view_layer.update();_,hc,_=limb_surface(G,'RightHand')
+ assert hc is not None
+ if MYSTERY_HOLD_DIRECTION is not None:return contact_sphere(G,'RightHand',hc+MYSTERY_HOLD_DIRECTION)
+ # Keep the same native hand pose, but present the ball below the wrist rather
+ # than up into the owner's head. Solve the true tangent and clear all other body mesh triangles.
+ desired=V((-.65,-.35,-.75)).normalized();options=[];trees=mystery_other_trees()
+ for dx in (-1.,-.65,-.3,0.,.3,.65,1.):
+  for dy in (-.8,-.4,0.,.4,.8):
+   for dz in (-1.,-.65,-.35):
+    d=V((dx,dy,dz)).normalized();point=contact_sphere(G,'RightHand',hc+d)
+    if not 1.05<=point.z<=2.12:continue
+    clear=mystery_other_clearances(point,trees)
+    if not clear or min(clear.values())<.005:continue
+    options.append(((d-desired).length+abs(point.z-1.9)*.12,d.copy(),point.copy(),min(clear.values())))
+ assert options,'No native right-hand tangent below identity with body clearance'
+ _,direction,point,clearance=min(options,key=lambda q:q[0]);MYSTERY_HOLD_DIRECTION=direction
+ print('MYSTERY_LOWER_CARRY',list(point),list(direction),'otherBodyGap',round(clearance,5),flush=True)
+ return point
 def mystery_head_boxes():
  dg=bpy.context.evaluated_depsgraph_get();out={}
  for o in G.children_recursive:
@@ -337,7 +375,7 @@ def stage(f):
  elif key=='01c':
   # Inside yard: owner closes gate while lifting the ball; crop at wrist/waist, no face reveal.
   pose(G,(2.2,4.8,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
-  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=contact_sphere(G,'RightHand',h+V((.28,-.25,.11)));v=mystery_camera()
+  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=mystery_hold();v=mystery_camera()
  elif key=='02a':
   pileAt();see(shop,True);ball.hide_render=True
   for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))

@@ -149,7 +149,7 @@ def reveal_geometry(frame,key):
    q=[world_to_camera_view(S,CAM,v) for v in points]
    return [round(min(v.x for v in q),4),round(max(v.x for v in q),4),round(min(v.y for v in q),4),round(max(v.y for v in q),4)]
   head={k:bb(v) for k,v in mystery_head_boxes().items()};ballbb=bb(mystery_ball_points())
-  return {'head_parts':head,'head_intersections':[k for k,v in head.items() if mystery_intersects(v)],'ball_box':ballbb,'ball_inside':min(ballbb[0],ballbb[2])>=.04 and max(ballbb[1],ballbb[3])<=.96}
+  return {'head_parts':head,'head_intersections':[k for k,v in head.items() if mystery_intersects(v)],'ball_box':ballbb,'ball_inside':min(ballbb[0],ballbb[2])>=.04 and max(ballbb[1],ballbb[3])<=.96,'other_body_gap_min':round(min(mystery_other_clearances(ball.matrix_world.translation).values()),5)}
  if key not in ('08a','08b'):return {}
  def proj(p):
   q=world_to_camera_view(S,CAM,V(p));return {'x':round(q.x,4),'y':round(q.y,4),'depth':round(q.z,4),'in_frame':bool(q.z>0 and 0<=q.x<=1 and 0<=q.y<=1)}
