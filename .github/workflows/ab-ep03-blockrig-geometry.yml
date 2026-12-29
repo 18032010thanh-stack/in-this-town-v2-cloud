@@ -1,4 +1,4 @@
-name: EP03 native BlockRig V6 remaining physical prop and camera proof
+name: EP03 native BlockRig V7 final two visibility gates using native actor/world rays
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -16,12 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - part: 1
-            frames: '1629,2042'
           - part: 2
-            frames: '4092,4397'
+            frames: '4092'
           - part: 3
-            frames: '5399,6147'
+            frames: '6147'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -53,7 +51,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-v6-${{ matrix.part }}
+          name: ep03-blockrig-v7-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7

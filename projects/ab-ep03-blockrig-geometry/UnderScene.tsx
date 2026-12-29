@@ -85,7 +85,26 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
    contacts.push({what:'native hero grip to elder ankle exterior',error,surfaceMissing:!actualFoot,poseCandidate:{tilt:best.tilt,yaw:best.yaw,score:best.score,minY:b.min.y,maxY:b.max.y,floorGap:Math.abs(b.min.y-.055),torsoApart:best.apart}});
   }else{ro.rig.object.visible=false;shoe.children[4].visible=false;}
  } if(action==='exit'){guest.rig.object.position.z-=3.7*k;guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[.28,0,.35],RightLowerArm:[.76,0,.12]});groundRig(guest.rig,0,FEET);const grip=guestGrip.getWorldPosition(V(0,0,0));shoe.position.copy(grip).sub(V(.04,.485,.45));shoe.children[4].visible=false;contacts.push({what:'slipper cuff side to native visitor grip',error:shoe.position.clone().add(V(.04,.485,.45)).distanceTo(grip)});}
- const held=guestGrip.getWorldPosition(V(0,0,0));const pos=action==='exit'?held.clone().add(V(-3.15,.8,3.4)):action==='reach'?V(-.66,.74,Z+2.65):action==='pull'&&k<.82?V(-.65,.83,Z+2.85):V(-.52,.73,Z+2.45);const target=action==='exit'?held.clone().lerp(shoe.position.clone().add(V(0,.43,0)),.5):action==='reach'?V(.05,.99,Z-.71):action==='pull'&&k<.82?V(.45,.69,Z-.43):V(.04,.80,Z-.7);
+ const held=guestGrip.getWorldPosition(V(0,0,0));let pos=action==='exit'?held.clone().add(V(-3.15,.8,3.4)):action==='reach'?V(-.66,.74,Z+2.65):action==='pull'&&k<.82?V(-.65,.83,Z+2.85):V(-.52,.73,Z+2.45);let target=action==='exit'?held.clone().lerp(shoe.position.clone().add(V(0,.43,0)),.5):action==='reach'?V(.05,.99,Z-.71):action==='pull'&&k<.82?V(.45,.69,Z-.43):V(.04,.80,Z-.7);
+ if(action==='exit'){
+  all.updateMatrixWorld(true);shoe.updateMatrixWorld(true);guest.rig.object.updateMatrixWorld(true);
+  const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;};
+  const belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};
+  const actorMesh:THREE.Object3D[]=[],worldMesh:THREE.Object3D[]=[];
+  all.traverse((o:any)=>{if(!o.isMesh||!shown(o)||belongs(o,shoe))return;if(belongs(o,guest.rig.object))actorMesh.push(o);else worldMesh.push(o);});
+  const hand=guest.rig.parts.RightHand,nonHand=actorMesh.filter(o=>!hand||!belongs(o,hand)),bodyBoxes=actorMesh.map(o=>new THREE.Box3().setFromObject(o)),ray=new THREE.Raycaster();
+  const points=[shoe.localToWorld(V(-.36,.45,0)),shoe.localToWorld(V(.04,.49,.45)),shoe.localToWorld(V(.25,.23,0))];
+  const hit=(eye:THREE.Vector3,q:THREE.Vector3,obs:THREE.Object3D[],margin=.12)=>{const d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=Math.max(0,d.length()-margin);return ray.intersectObjects(obs,false).length>0;};
+  let best:any=null;
+  for(let j=0;j<24;j++)for(const radius of [3.5,4.3,5.2])for(const y of [.55,1.15,1.75]){
+   const ang=j*Math.PI/12,eye=held.clone().add(V(Math.cos(ang)*radius,y,Math.sin(ang)*radius));
+   if(bodyBoxes.some(b=>b.clone().expandByScalar(.15).containsPoint(eye)))continue;
+   const actorBlock=points.reduce((s,q)=>s+Number(hit(eye,q,actorMesh,.12)),0),worldBlock=points.reduce((s,q)=>s+Number(hit(eye,q,worldMesh,.12)),0);
+   const gripBlock=Number(hit(eye,held,nonHand,.26))+Number(hit(eye,held,worldMesh,.20)),score=(actorBlock+worldBlock)*70+gripBlock*45+Math.abs(radius-4.3)*1.4+Math.abs(y-1.15)*.25;
+   if(!best||score<best.score)best={eye,score,actorBlock,worldBlock,gripBlock};
+  }
+  if(best){pos=best.eye;contacts.push({what:'exit actual actor/world ray visibility',shoeActorBlocked:best.actorBlock,shoeWorldBlocked:best.worldBlock,gripBlocked:best.gripBlock,eye:best.eye.toArray()});}
+ }
  applyCamera(camera,{pos,target,fov:action==='under'?62:action==='pull'&&k<.82?73:action==='exit'?56:60,near:.11,shake:0},1);
  camera.updateMatrixWorld(true);fx?.set({dof:.24,splitTone:.31,grade:.32,bloom:action==='exit'?0:POST_DEFAULTS.bloom});const focus=action==='exit'?held.clone():V(.1,.45,Z-.4);fx?.focus(focus,camera,action==='exit'?[focus]:[V(.15,.42,Z-.40),V(-.43,.75,Z-2.18)]);
  all.updateMatrixWorld(true);if(R){const probe=createProbe(R,all);const actors=[ro,ong,guest].filter(a=>a.rig.object.visible);const issues=probe.check(camera,actors.map(a=>({name:a.name,rig:a.rig})),{captions:[.70,.80]});console.log('EP03_NATIVE_QA '+JSON.stringify({shot:shotId,frame,colliders:probe.colliders,issues,faces:action==='under'?[]:reviewFaces(camera,actors.map(a=>({name:a.name,head:a.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.62,0))}))),contacts}));probe.free();}

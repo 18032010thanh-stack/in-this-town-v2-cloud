@@ -82,7 +82,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const stair=new THREE.Group();world.add(stair);
   for(let i=0;i<8;i++){bx(stair,.64,.52+i*.62,2.4,i*.63-2.1,.26+i*.31,-2,wood,.025);bx(stair,.64,.12,.17,i*.63-2.1,.54+i*.62,-.77,brass,.025);}
   const travel=mdl(world,'pillowLong',.5,0,0,0);travel.traverse((o:any)=>{if(o.isMesh)o.material=cream;});travel.scale.x*=1.6/travel.userData.size.x;const drag=mdl(world,'rugRectangle',.07,0,.005,0) as any;drag.scale.x*=5.1/drag.userData.size.x;drag.scale.z*=3.3/drag.userData.size.z;
-  let foldMat:THREE.Material=cream;drag.traverse((o:any)=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&foldMat===cream)foldMat=o.material.clone();});foldMat.side=THREE.DoubleSide;
+  const foldMat=lib.pbr('fabric',{color:'#cc989b',repeat:[3,1]});foldMat.side=THREE.DoubleSide;
   const foldEdge=new THREE.Mesh(new THREE.BufferGeometry(),foldMat);foldEdge.visible=false;foldEdge.castShadow=true;foldEdge.receiveShadow=true;world.add(foldEdge);
   const ro=c.hero,ong=c.pros[1],father=c.pros[0],mother=c.pros[2],visitor=c.pros[3];
   const actors=[ro,ong,father,mother,visitor];for(const a of actors){g.add(a.rig.object);fabricFinish(a.rig,lib.pbr('fabric',{repeat:[2,2]}),{strength:.64});}
@@ -175,10 +175,10 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const hands=[{side:'Left',point:getGrip(ro,'Left')},{side:'Right',point:getGrip(ro,'Right')}].sort((a,b)=>a.point.x-b.point.x);const L=rb.min.x,R=rb.max.x;
   if(hands.every(h=>h.point.x>L+.1&&h.point.x<R-.1&&h.point.y>top-.03&&h.point.y<top+1.05&&Math.abs(h.point.z-zc)<.8)&&hands[1].point.x-hands[0].point.x>.12){
    const anchors=[V(L,top,zc),hands[0].point,hands[1].point,V(R,top,zc)],xs=Array.from(new Set([...Array.from({length:25},(_,i)=>L+(R-L)*i/24),...hands.map(h=>h.point.x)])).sort((a,b)=>a-b);
-   const verts:number[]=[],idx:number[]=[],rows=[0,.18,.42,.68,1];
-   for(const x of xs){const j=Math.min(2,anchors.findIndex((p,i)=>i<3&&p.x<=x&&x<=anchors[i+1].x));const A=anchors[Math.max(0,j)],B=anchors[Math.max(0,j)+1],t=(x-A.x)/Math.max(.001,B.x-A.x),edge=A.clone().lerp(B,t*t*(3-2*t));for(const v of rows){const w=v*v*(3-2*v);verts.push(x,top+.008+(edge.y-top-.008)*w,zc-.65*(1-v)+(edge.z-zc)*w);}}
+   const verts:number[]=[],idx:number[]=[],uv:number[]=[],rows=[0,.18,.42,.68,1];
+   for(const x of xs){const j=Math.min(2,anchors.findIndex((p,i)=>i<3&&p.x<=x&&x<=anchors[i+1].x));const A=anchors[Math.max(0,j)],B=anchors[Math.max(0,j)+1],t=(x-A.x)/Math.max(.001,B.x-A.x),edge=A.clone().lerp(B,t*t*(3-2*t));for(const v of rows){const w=v*v*(3-2*v);verts.push(x,top+.008+(edge.y-top-.008)*w,zc-.65*(1-v)+(edge.z-zc)*w);uv.push((x-L)/(R-L),v);}}
    for(let i=0;i<xs.length-1;i++)for(let j=0;j<rows.length-1;j++){const n=i*rows.length+j;idx.push(n,n+1,n+rows.length,n+1,n+rows.length+1,n+rows.length);}
-   foldEdge.geometry.dispose();foldEdge.geometry=new THREE.BufferGeometry();foldEdge.geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));foldEdge.geometry.setIndex(idx);foldEdge.geometry.computeVertexNormals();foldEdge.visible=true;foldEdge.updateMatrixWorld(true);
+   foldEdge.geometry.dispose();foldEdge.geometry=new THREE.BufferGeometry();foldEdge.geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));foldEdge.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));foldEdge.geometry.setIndex(idx);foldEdge.geometry.computeVertexNormals();foldEdge.visible=true;foldEdge.updateMatrixWorld(true);
    for(const h of hands){const pos=foldEdge.geometry.attributes.position;let dist=Infinity;for(let i=0;i<pos.count;i++)dist=Math.min(dist,V(pos.getX(i),pos.getY(i),pos.getZ(i)).distanceTo(h.point));contacts.push({what:'native rug lifted edge '+h.side,error:dist});}
   }else{contacts.push({what:'rug grips not physically reachable',L:getGrip(ro,'Left').distanceTo(targetL),R:getGrip(ro,'Right').distanceTo(targetR)});}
 
@@ -206,6 +206,23 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.7,-9.2,4.2],[.85,.2,2.65],23],clock:u<.45?[[4.25,-5.8,6.4],[6.28,4.57,7.12],35]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[5.8,-10.5,4.5],[.1,-2.6,1.20],20],curtain:[[.45,3.65,2.35],[3.1,1.20,1.65],17],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}
+
+ if(a==='drag'){
+  g.updateMatrixWorld(true);
+  const gripL=getGrip(ro,'Left'),gripR=getGrip(ro,'Right'),elder=ong.rig.jointPosition('UpperTorso',V(0,0,0)),elderHead=ong.rig.jointPosition('Neck',V(0,0,0)),hero=ro.rig.jointPosition('UpperTorso',V(0,0,0));
+  const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;};
+  const allMesh:THREE.Object3D[]=[];g.traverse((o:any)=>{if(o.isMesh&&shown(o))allMesh.push(o);});
+  const belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};
+  const handMeshes=[ro.rig.parts.LeftHand,ro.rig.parts.RightHand].filter(Boolean),handBlock=allMesh.filter(o=>!handMeshes.some(h=>belongs(o,h))),elderBlock=allMesh.filter(o=>!belongs(o,ong.rig.object));
+  const ray=new THREE.Raycaster(),blocked=(eye:THREE.Vector3,q:THREE.Vector3,obs:THREE.Object3D[],margin=.14)=>{const d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=Math.max(0,d.length()-margin);return ray.intersectObjects(obs,false).length>0;};
+  const center=gripL.clone().lerp(gripR,.5),mid=center.clone().lerp(elder,.40).add(V(0,.32,0));let best:any=null;
+  for(const x of [-7.2,-5.7,-4.4,4.4,5.7,7.2])for(const dz of [-1.8,-.6,.7,1.9])for(const y of [2.25,3.15,4.1]){
+   const eye=V(x,y,center.z+dz),nHands=Number(blocked(eye,gripL,handBlock,.19))+Number(blocked(eye,gripR,handBlock,.19)),nElder=Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18));
+   const dist=eye.distanceTo(mid),score=nHands*70+nElder*25+Math.abs(dist-6.7)*1.8+Math.abs(y-3.15)*.3;
+   if(!best||score<best.score)best={eye,score,nHands,nElder,dist};
+  }
+  if(best){cp=best.eye;target=mid;const width=6.6;const vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));contacts.push({what:'actual actor/world ray visibility rug',blockedHands:best.nHands,blockedElder:best.nElder,eye:best.eye.toArray()});}
+ }
  if(a==='wake'||a==='punchline'){
   const head=(q:Person)=>q.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.34,0));
   const subjects=[head(ro),head(ong),ro.rig.jointPosition('UpperTorso',V(0,0,0)),ong.rig.jointPosition('UpperTorso',V(0,0,0))];target=subjects[0].clone().lerp(subjects[1],.5).add(V(0,-.23,0));
