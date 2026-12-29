@@ -564,8 +564,22 @@ def stage(f):
   place(SR,.76,cape(regular(pitch=6,lk=0,rk=0),T,.10),(0,-1.9,1.0),(-pi/2,0,0),support=.06);face_at(SR,16)
   place(GR,.76,biped(lean=32,r=(-73,9,0),re=-30,turn=-14,lk=48,rk=48),(2.4,-3.0,1.65),rot=(0,0,-.65),support=0);face_at(GR,14);point_hand(GR,'R',bone(SR,'R_Ankle',(0,0,0))+V((.25,0,.35)),10)
  if action=='pillow':
-  place(GR,.70,biped(lean=53+br,r=(-90,8,0),re=-14,lk=90,rk=90),(4.12,-1.55,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
-  pillow.hide_render=False;pillow.location=(2.85,-1.60,.30+.45*(1-k));CONTACT.append(('mother pillow surface',grip(GR,'R',pillow.location+V((.38,0,.23)),.65,.32)))
+  lower=envelope(0,.80,u);release=envelope(.80,1,u)
+  place(GR,.70,biped(lean=53+br+14*lower-12*release,r=(-90+55*release,8,0),re=-14+8*release,lk=90,rk=90),(4.12-.18*lower,-1.55,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
+  pillow.hide_render=False;pillow.location=(2.85-.10*lower,-1.60,.4)
+  bpy.context.view_layer.update()
+  floors=[o for o in room if o.name.startswith('Floor timber') and not o.hide_render]
+  floor= min((mesh_point(o,V((pillow.location.x,pillow.location.y,.10))) for o in floors), key=lambda q:(q-V((pillow.location.x,pillow.location.y,.10))).length)
+  dg=bpy.context.evaluated_depsgraph_get();ev=pillow.evaluated_get(dg);mn=min((ev.matrix_world@V(q)).z for q in ev.bound_box)
+  pillow.location.z+=floor.z+.025+.45*(1-lower)-mn;bpy.context.view_layer.update()
+  goal=mesh_point(pillow,pillow.location+V((1.3,0,.34)))
+  rest=bone(GR,'R_Wrist',(0,0,0))
+  if release<.03:precise(GR,'R',goal,0,.14)
+  elif release<1:point_hand(GR,'R',(goal+V((0,0,.14))).lerp(rest,release),14)
+  bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();ev=pillow.evaluated_get(dg);mn=min((ev.matrix_world@V(q)).z for q in ev.bound_box)
+  _,gp,n=hand_surface_detail(GR,'R',goal);surf=mesh_point(pillow,gp);gap=hand_surface(GR,'R',surf)
+  CONTACT.extend([('actual mother pillow glove surface gap',round(gap,3)),('actual pillow floor gap',round(mn-floor.z,3)),('placement phase',round(lower,3)),('release phase',round(release,3))])
+
  if action=='bank':
   place(DR,.80,seated(br),(0,.76,1.95),support=None);face_at(DR,23)
   place(GR,.80,regular(turn=-10),(3.8,.3,2.4),support=0);face_at(GR,0)

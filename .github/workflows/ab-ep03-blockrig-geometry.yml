@@ -1,4 +1,4 @@
-name: EP03 native BlockRig temporal endpoint coverage (stills only)
+name: EP03 native BlockRig temporal final targeted temporal still repairs (stills only)
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -17,15 +17,11 @@ jobs:
       matrix:
         include:
           - part: 1
-            frames: '344,345,834,835,1209,1210,1544,1545'
+            frames: '285,318,1545,1629,1680,1714'
           - part: 2
-            frames: '1714,1715,1984,1985,2099,2100,2304,2710'
+            frames: '3900,3995,4092,4284'
           - part: 3
-            frames: '3115,3484,3485,3674,3675,3899,3900,4092'
-          - part: 4
-            frames: '4285,4509,4510,5019,5565,5899,5900,6024'
-          - part: 5
-            frames: '6097,6098,6395,6659,6847'
+            frames: '6395,6847,7034'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -57,7 +53,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-temporal-4-${{ matrix.part }}
+          name: ep03-blockrig-temporal-5-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7
