@@ -133,7 +133,18 @@ export function buildTown(lib:AssetLibrary){
    const from=camera.getWorldPosition(V(0,0,0)),ray=new THREE.Raycaster();
    for(let i=0;i<32;i++){const a=i*Math.PI/16,point=wheel2.localToWorld(V(1.15*Math.cos(a),1.15*Math.sin(a),.12)),q=point.clone().project(camera),d=point.clone().sub(from);ray.set(from,d.clone().normalize());ray.far=d.length()-.025;if(Math.abs(q.x)<1&&Math.abs(q.y)<1){rimInFrame++;if(!ray.intersectObjects(meshes,false).length)rimVisible++;}}
   }
-  console.log('[town-prop-framing] '+JSON.stringify({id,screen,rimVisible,rimInFrame}));
+  let heroScreen:any=null,heroVisible=0,heroSamples=0;
+  if(id==='s05c'){
+   const hb=new THREE.Box3().setFromObject(cast.hero.rig.object),hq:THREE.Vector3[]=[];
+   for(const x of [hb.min.x,hb.max.x])for(const y of [hb.min.y,hb.max.y])for(const z of [hb.min.z,hb.max.z])hq.push(V(x,y,z).project(camera));
+   heroScreen={x:[Math.min(...hq.map(p=>p.x)),Math.max(...hq.map(p=>p.x))],y:[Math.min(...hq.map(p=>p.y)),Math.max(...hq.map(p=>p.y))]};
+   const others:THREE.Object3D[]=[];coach2.traverseVisible((o:any)=>{if(o.isMesh)others.push(o)});for(const q of cast.all)if(q!==cast.hero&&q.rig.object.visible)q.rig.object.traverseVisible((o:any)=>{if(o.isMesh)others.push(o)});
+   const from=camera.getWorldPosition(V(0,0,0)),ray=new THREE.Raycaster();
+   for(const part of ['Head','UpperTorso','LowerTorso','LeftFoot','RightFoot'] as const){
+    const o=cast.hero.rig.parts[part];if(!o)continue;const b=new THREE.Box3().setFromObject(o),pt=b.getCenter(V(0,0,0)),pp=pt.clone().project(camera),d=pt.sub(from);heroSamples++;ray.set(from,d.clone().normalize());ray.far=d.length()-.025;if(Math.abs(pp.x)<1&&Math.abs(pp.y)<1&&!ray.intersectObjects(others,false).length)heroVisible++;
+   }
+  }
+  console.log('[town-prop-framing] '+JSON.stringify({id,screen,rimVisible,rimInFrame,heroScreen,heroVisible,heroSamples}));
  }
  return {root,update,audit,dispose:()=>root.traverse((o:any)=>{if(o.isMesh)o.geometry.dispose()})}
 }
@@ -166,7 +177,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
  case 's04c':put(hero,-2.2,1.1,.4,'sad',C.slump,.5);put(c[0],1.7,-1.4,-.3,'serious',C.point,.75);break;
  case 's05':put(hero,1.5,.35,-.28,'nervous',C.disbelief,.65);break;
  case 's05b':put(hero,3.4,2.7,-.28,'surprised',C.gasp,.55);break;
- case 's05c':put(c[0],0,3.0-.9*S(p),Math.PI,'determined',C.aim,.8);put(c[1],-3.7,-.5,Math.PI/2,'determined',C.aim,.8);put(c[2],2.8,-2.0,-1.25,'determined',C.aim,.55);put(hero,4.0,4.9,.02,'sad',C.slump,.85);break;
+ case 's05c':put(c[0],0,3.0-.9*S(p),Math.PI,'determined',C.aim,.8);put(c[1],-3.7,-.5,Math.PI/2,'determined',C.aim,.8);put(c[2],2.8,-2.0,-1.25,'determined',C.aim,.55);put(hero,-4.15,-5.05,.72,'sad',C.slump,.85);break;
  case 's06':put(hero,-2.3,1.55,.40,'sad',C.slump,.75);put(mayor,2.25,.2,-.45,'angry',C.shrug,.85);look(hero,mayor);look(mayor,hero);break;
  case 's06b':{const rung=.545+.79*Math.min(4,Math.floor(5*S(p)));put(hero,-1.35,1.24,Math.PI,'determined',C.aim,.65,rung+.050);if(audit)for(const f of ['LeftFoot','RightFoot']){const o=hero.rig.parts[f];if(o){o.updateWorldMatrix(true,true);console.log('[town-foot]',id,f,'height-gap',new THREE.Box3().setFromObject(o).min.y-rung)}}}break;
  case 's06c':for(let i=0;i<5;i++)put(c[i],-4.4+i*2.2,-2.4+(i%2)*.8,.1+turn(),'happy',C.cheer,.8,.55);break;
