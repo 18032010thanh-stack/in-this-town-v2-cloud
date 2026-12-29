@@ -57,12 +57,15 @@ jobs:
           p="$GITHUB_WORKSPACE/projects/ab-ep03-soov-s01-repair"
           export EP03_CLOCK="$p/public-clock.json"
           mkdir ep03-motion-b
-          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 33 10 list 1,101,109,111,113,115,117,119,121,125,129,133,135,137,138
+          trap 'cd "$GITHUB_WORKSPACE/ep03-motion-b" && (sha256sum *.jpg > sha256.txt || true)' EXIT
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 33 10 list 3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,103,105,107,123,127,131
           cd ep03-motion-b
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: ep03-b-s01-repair-probe
+          name: ep03-b-s01-repair-missing
           path: ep03-motion-b/
           if-no-files-found: error
           retention-days: 7
+
