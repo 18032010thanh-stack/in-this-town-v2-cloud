@@ -11,6 +11,7 @@ assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620
 CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
 if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=set(q['proof24'] for q in CUTS)
+elif mode=='near':assert F.SCALE==10 and F.SPP==1 and all(1<=f<=2880 for f in F.FR)
 else:raise RuntimeError("Motion gate closed until complete still/near QA")
 S=F.S;CAM=S.camera;R=F.SR;D=F.DR;P=bpy.data.objects['Pip_Rig'];G=bpy.data.objects['Grandma_Rig']
 # Preserve the native meshes, hair, painted face sheets, glove and cape, and rig.
@@ -160,11 +161,11 @@ cup=group('Paper coffee cup');cyl('Cup',(0,0,0),.26,.58,cream,parent=cup);cyl('C
 slippers=group('Plush slippers');pink=mat('Slipper velvet','ba98a4',.96)
 for x in (-.58,.58):B('Soft slipper',(x,-.27,.10),(.91,1.20,.33),pink,slippers,.13)
 props=[pile,bus,window,count,shop,cup,slippers]
-active=[];cameratarget=V((0,0,2))
+active=[];groundMarks={};cameratarget=V((0,0,2))
 def smooth(x):x=max(0,min(1,x));return x*x*(3-2*x)
 def E(x,a,b):return smooth((x-a)/(b-a))
 def pose(r,pos,yaw,T,face,body=None,scale=1):
- r.scale=base_sc[r.name]*scale;see(r,True);active.append(r)
+ r.scale=base_sc[r.name]*scale;see(r,True);active.append(r);groundMarks[r.name]=pos[2]
  a=body or F.biped(yaw=yaw,lean=3+1.3*sin(tau*.42*T),l=(-12,14,0),r=(-13,15,0),le=-18,re=-19,lk=9,rk=10,spread=7)
  if r==R:a=F.cape(a,T,.42)
  # Native shared rig bind rotation and hip mark. Key all joints at requested frame, and pose via original helper.
@@ -267,16 +268,17 @@ S.view_settings.exposure=.44;F.CMP['fog'].default_value=(.03,.05,.085,1);F.CMP['
 F.CMP['glare'].inputs['Strength'].default_value=.32;F.CMP['lens'].inputs['Dispersion'].default_value=.006;F.CMP['lens'].inputs['Distortion'].default_value=-.012
 F.KEY.data.color=(.55,.75,1.);F.fx.aim(F.KEY,(20,-60,45),(0,0,0));F.KEY.data.energy=1.1;F.light(F.BEACON,(0,12.5,15.6),2600)
 F.GLOW.default_value=.55
-def update(f):
+def update(f,near_only=False):
  S.frame_set(f);q,v=stage(f);p,t,lens,fs,roll=v
  CAM.rotation_mode='QUATERNION';CAM.location=p;CAM.rotation_quaternion=(t-p).to_track_quat('-Z','Y')@Euler((0,0,math.radians(roll))).to_quaternion();CAM.data.lens=lens;CAM.data.dof.aperture_fstop=fs;CAM.data.dof.focus_distance=(t-p).length
- F.W.tick((f-1)/24);F.water(F.SEA,F.W.sea(0,-10,rough=.82))
+ if not near_only:F.W.tick((f-1)/24);F.water(F.SEA,F.W.sea(0,-10,rough=.82))
  for node,k in F.fx.CLOCK:node.default_value=(f-1)/24*k
  F.light(F.RIM,p+V((-5,4,7)),700,'7fd6ff',t);F.light(F.FILL,p+V((-3,3.5,3.7)),280,'8fb4ff',t);F.light(F.WARM,t+V((2.2,-4.1,3.7)),580,'ffba83',t)
  bpy.context.view_layer.update()
  return q
 out=Path(F.OUT);out.mkdir(parents=True,exist_ok=True)
 # Native still batch only. Lens/project checks produce receipt for each requested frame.
+if mode=='near':exec(compile(Path('ep02_near.py').read_text(),'ep02_near.py','exec'));sys.exit(0)
 for f in F.FR:
  st=time.time();q=update(f);path=out/f"{q['id']}.jpg"
  from bpy_extras.object_utils import world_to_camera_view
