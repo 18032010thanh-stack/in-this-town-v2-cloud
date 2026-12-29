@@ -215,6 +215,7 @@ export function buildTown(lib:AssetLibrary){
  function cueState(id:string,p:number,t:number,cast:Cast,worldRoot:THREE.Object3D){
   const state:any={local:t,progress:p};
   if(id==='s02d'){
+   falling.updateWorldMatrix(true,true);
    const hand=handPoint(cast.baker.rig,'Right',V(0,.15,0)),bb=new THREE.Box3().setFromObject(falling);
    const ground=actualGround(worldRoot,1.25,2.6);state.cake={...boxRecord(falling),phase:Math.max(0,Math.min(1,(t-.36)/.63)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:cakeRelease.toArray(),ground,floorGap:ground?bb.min.y-ground.y:null,preciseFloorGap:ground?new THREE.Box3().setFromObject(falling,true).min.y-ground.y:null,settle:S((t-.99)/.28),rotationZ:falling.rotation.z,supportGaps:ground?[[0,1],[4,5]].map(ids=>Math.min(...ids.map(i=>new THREE.Box3().setFromObject(falling.children[i],true).min.y))-ground.y):[]};
   }
@@ -225,7 +226,7 @@ export function buildTown(lib:AssetLibrary){
    const feet=['LeftFoot','RightFoot'].map(name=>{const rec=boxRecord((r.parts as any)[name]),x=(rec.min[0]+rec.max[0])/2,z=(rec.min[2]+rec.max[2])/2;return {name,...rec,planted:plants.some((q:any)=>q.joint===name),actualFloor:floor(x,z),gap:rec.min[1]-floor(x,z)}});
    state.climb={rootY:r.object.position.y,actualStanceGround:r.object.userData.contact?.ground,feet};
   }
-  if(id==='s07'){const hand=handPoint(cast.crowd[0].rig,'Right',V(0,.15,0)),bb=solidTorchBox(),ground=actualGround(worldRoot,origin('s07').x-2.8,3.2);state.torch={pos:torch.getWorldPosition(V(0,0,0)).toArray(),min:bb.min.toArray(),max:bb.max.toArray(),phase:Math.max(0,Math.min(1,(t-1.56)/.69)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:torchRelease.clone().add(origin('s07')).toArray(),ground,floorGap:ground?bb.min.y-ground.y:null,preciseFloorGap:ground?preciseTorchBox().min.y-ground.y:null,settle:S((t-2.25)/.24),rotationZ:torch.rotation.z,supportGaps:ground?[torchShaft,torchCap].map(o=>new THREE.Box3().setFromObject(o,true).min.y-ground.y):[]}}
+  if(id==='s07'){torch.updateWorldMatrix(true,true);const hand=handPoint(cast.crowd[0].rig,'Right',V(0,.15,0)),bb=solidTorchBox(),ground=actualGround(worldRoot,origin('s07').x-2.8,3.2);state.torch={pos:torch.getWorldPosition(V(0,0,0)).toArray(),min:bb.min.toArray(),max:bb.max.toArray(),phase:Math.max(0,Math.min(1,(t-1.56)/.69)),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand),release:torchRelease.clone().add(origin('s07')).toArray(),ground,floorGap:ground?bb.min.y-ground.y:null,preciseFloorGap:ground?preciseTorchBox().min.y-ground.y:null,settle:S((t-2.25)/.24),rotationZ:torch.rotation.z,supportGaps:ground?[torchShaft,torchCap].map(o=>new THREE.Box3().setFromObject(o,true).min.y-ground.y):[]}}
   if(id==='s07c')state.reveal={lakeVisible:hiddenLake.o.visible,expected:t>=4.78,water:boxRecord(hiddenLake.o)};
   if(id==='s08'){
    const center=wheel2.getWorldPosition(V(0,0,0)),plan=cast.hero.rig.object.userData.valveQA;
