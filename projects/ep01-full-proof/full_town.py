@@ -16,6 +16,51 @@ def shot(f):
  idx=max(0,max((i for i,(_,b) in enumerate(F.CUT[:-1]) if f>=b-.5),default=0));return F.CUT[idx][0],F.CUT[idx][1],F.CUT[idx+1][1]
 F.shot=shot
 def progress(n,t):return min(1,max(0,t/D[n]['seconds']))
+def valve_contacts(t):
+ # A material-point grip on the turning ring. Stagger the two release/re-grip windows:
+ # at least one hand stays attached at all times. Returning targets is native R15-like
+ # rig contact planning, not animation of the prop independently of both hands.
+ spin=2.2*F.e(t,1.2,2.3);out={}
+ for side,base,a,b in [('R',0.,.94,1.24),('L',pi,1.25,1.55)]:
+  released=a<spin<b
+  if spin<=a:phase=spin;lift=0.
+  elif spin>=b:phase=spin-1.45;lift=0.
+  else:
+   u=F.e(spin,a,b)
+   phase=F.lerp(a,spin-1.45,u);lift=.26*sin(pi*u)
+  theta=base+phase;target=V((.25+1.314*cos(theta),-2.4-lift,4.046-1.314*sin(theta)))
+  out[side]=(target,not released,theta)
+ return spin,out
+def solve_native_wrist(rig,side,target):
+ # Constrained per-joint CCD in original bone hierarchy: rotate shoulders/elbows
+ # only; never alter local positions, scale, bone lengths, mesh or bind shape.
+ from mathutils import Quaternion
+ for it in range(22):
+  for name in [side+'_Elbow',side+'_Shoulder']:
+   pb=rig.pose.bones[name];origin=rig.matrix_world@pb.head
+   H=F.bone(rig,side+'_Wrist',(0,-.25,0));v=H-origin;w=target-origin
+   if v.length<1e-5 or w.length<1e-5:continue
+   delta=v.normalized().rotation_difference(w.normalized())
+   if delta.angle>.35:delta=Quaternion().slerp(delta,.35/delta.angle)
+   q=(rig.matrix_world@pb.matrix).to_quaternion();loc=q.inverted()@delta@q
+   pb.rotation_quaternion=(pb.rotation_quaternion@loc).normalized()
+   bpy.context.view_layer.update()
+  if (F.bone(rig,side+'_Wrist',(0,-.25,0))-target).length<.014:break
+ return (F.bone(rig,side+'_Wrist',(0,-.25,0))-target).length
+def bake_valve_grip():
+ from rig import action_curves
+ want=set()
+ for frame in F.FR:
+  if shot(frame)[0]=='s08':want.update(round(a,2) for a in (frame-1,frame-.49,frame,frame+.49,frame+1) if shot(a)[0]=='s08')
+ for f in sorted(want):
+  n,s0,s1=shot(f);S.frame_set(math.floor(f),subframe=f-math.floor(f));bpy.context.view_layer.update();spin,targets=valve_contacts((f-s0)/24)
+  for side,(target,attached,theta) in targets.items():
+   gap=solve_native_wrist(SR,side,target)
+   for nm in [side+'_Shoulder',side+'_Elbow']:
+    pb=SR.pose.bones[nm];pb.keyframe_insert(data_path='rotation_quaternion',frame=f,group=nm)
+  if abs(f-round(f))<.01:print('BAKE_VALVE_GRIP',round(f),round(spin,4),flush=True)
+ for fc in action_curves(SR):
+  for k in fc.keyframe_points:k.interpolation='LINEAR'
 def pose(n,t,T,role):
  p=progress(n,t);br=sin(tau*.43*T);st=sin(tau*1.5*t);a=F.biped(lean=2+1.6*br,l=(-8,12,0),r=(-8,12,0),le=-13,re=-13,lk=8,rk=8);x,y,z=0,-2.1,0;fc=0;vis=False
  def action(kind):
@@ -36,7 +81,7 @@ def pose(n,t,T,role):
   if n=='s05c':x=-4.25;y=-4.0
   if n=='s06b':x=-.9;y=-2.18;z=.574+.70*min(4,int(4.99*F.e(p)));a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
   if n=='s07c':x=1.1;fc=5;a=action('fear')
-  if n=='s08':x=.25;y=-3.35;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
+  if n=='s08':x=.25;y=-3.35;z=.0463;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
   if n=='s08d':x=.65;y=-2.1;fc=25;a=F.biped(lean=2,pitch=8,turn=16,l=(-21,12,0),r=(-38,13,3),le=-18,re=-44)
   if n=='s01b':vis=True;x=-2;y=-2.4-F.e(p)*.8;a=action('walk');fc=24
   if n in ['s06c','s07b','s08b','s08c']:vis=False
@@ -184,9 +229,10 @@ wall('s06b',y=-1.6,h=3.8,w=10)
 for j in range(5):cube('s06b','Climb foothold',(-.9,-2.30,.39+j*.7),(2.38,1.03,.25),stone)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
 torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
-wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0))
+wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));wall('s08',h=4.6,w=11);valve=wheel('s08',(.25,-2.4,4.046),1.314);cylinder('s08','Axle to dam',(.25,-1.95,4.046),.22,.93,steel,(pi/2,0,0));cube('s08','Native quay service footing',(.25,-3.35,-.11),(4.8,2.65,.22),wood,.055)
+for x in [-1.58,.25,2.08]:cube('s08','Quay footing timber pile',(x,-4.2,-2.57),(.27,.30,5.12),wood,.025)
 desk('s08d',-1.5);page('s08d','flood',(-1.85,-4.2,3.18),2.1,2.4)
-F.bake()
+F.bake();bake_valve_grip()
 EXTRAS=[bpy.data.objects['Grandma_Rig'],bpy.data.objects['Pip_Rig']]
 crowd_cuts={'s03b','s05c','s06c','s07b','s08b','s08c'}
 from rig import insert_bone_keyframe,action_curves
@@ -256,10 +302,10 @@ def update(n,t,T):
     xyz=[foot.matrix_world@V(v) for v in foot.bound_box]
     print('QA_FOOT',foot.name,'bottom',round(min(v.z for v in xyz),3),'rung_top',round(rung,3),'gap',round(min(v.z for v in xyz)-rung,3),flush=True)
  if n=='s08':
-  valve.rotation_euler.y=2.2*F.e(t,1.2,2.3)
-  for hand in ['L_Wrist','R_Wrist']:
-   H=F.bone(SR,hand,(0,-.25,0));d=H-valve.location;gap=math.hypot(math.hypot(d.x,d.z)-1.314,d.y)
-   print('QA_GRIP',n,hand,round(gap,3),[round(i,3) for i in H],flush=True)
+  spin,targets=valve_contacts(t);valve.rotation_euler.y=spin
+  for side,(target,attached,theta) in targets.items():
+   H=F.bone(SR,side+'_Wrist',(0,-.25,0));d=H-valve.location;gap=(H-target).length
+   print('QA_GRIP',n,side,'attached',attached,'target_gap',round(gap,4),'rim_gap',round(math.hypot(math.hypot(d.x,d.z)-1.314,d.y),4),'hand_angle',round(math.atan2(-d.z,d.x),4),'wheel_angle',round(spin,4),flush=True)
  if n in ['s08b','s08c'] or (n=='s07c' and t>=4.78):
   # Native FFT SWELL/CHOP and shader water from author's current pinned kit.
   F.W.tick(T)

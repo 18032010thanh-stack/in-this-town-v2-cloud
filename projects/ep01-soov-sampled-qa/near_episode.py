@@ -9,7 +9,7 @@ marker='# Validate exact native 24-fps cut receipts'
 assert marker in src
 exec(compile(src.split(marker,1)[0], 'full_town.py', 'exec'),globals())
 cache={}
-near=[];physical=[];temporal=[];reveal=[]
+near=[];physical=[];temporal=[];reveal=[];planted=[]
 rigs={'hero':SR,'dad':DR,'grandma':EXTRAS[0],'pip':EXTRAS[1]}
 def visible_foot(rig):
  return [o for o in rig.children_recursive if o.type=='MESH' and not o.hide_render and any(k in o.name.lower() for k in ('foot','boot','shoe'))]
@@ -37,10 +37,34 @@ def support_hit(x,y,z,exclude):
  for _ in range(96):
   ok,loc,norm,index,ob,matrix=S.ray_cast(dg,origin,direction,distance=10.)
   if not ok:return None
-  if not ob.hide_render and ob.name not in exclude and ob not in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.EYE):return (ob.name,float(loc.z))
+  if not ob.hide_render and ob.name not in exclude and not ob.name.startswith(('Flame','Mist','Smoke','Sparks','Core','Droplets','Ring')) and ob not in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.EYE):return (ob.name,float(loc.z))
   origin=loc+V((0,0,-.012))
  return None
 exclude={o.name for r in rigs.values() for o in r.children_recursive}
+def sole_samples(o):
+ # Use lowest actual evaluated FOOT mesh vertices, not a bounding-box center ray.
+ dg=bpy.context.evaluated_depsgraph_get();eo=o.evaluated_get(dg);mesh=eo.to_mesh()
+ xyz=[eo.matrix_world@v.co for v in mesh.vertices];eo.to_mesh_clear()
+ if not xyz:return []
+ low=min(v.z for v in xyz);pts=[v for v in xyz if v.z<=low+.09]
+ if not pts:return []
+ center=sum(pts,V((0,0,0)))/len(pts)
+ picks=[min(pts,key=lambda p:p.x),max(pts,key=lambda p:p.x),min(pts,key=lambda p:p.y),max(pts,key=lambda p:p.y),min(pts,key=lambda p:(p-center).length)]
+ uniq=[]
+ for v in picks:
+  if not any((v-w).length<.025 for w in uniq):uniq.append(v)
+ return uniq
+def foot_contact(frame,n,role,o):
+ pts=sole_samples(o);details=[]
+ for p in pts:
+  hit=support_hit(p.x,p.y,p.z,exclude)
+  gap=(p.z-hit[1]) if hit else None
+  details.append({'point':[round(v,4) for v in p],'surface':hit[0] if hit else None,'gap':round(gap,4) if gap is not None else None})
+ good=[q for q in details if q['gap'] is not None and abs(q['gap'])<=.10]
+ # A foot with just one tiny edge ray is not a planted sole.
+ mindemand=min(2,len(pts));support=bool(pts) and len(good)>=mindemand and len(good)/len(pts)>=.40
+ return {'frame':frame,'cut':n,'role':role,'foot':o.name,'supported':support,'sample_count':len(pts),'contact_rays':len(good),'rays':details}
+
 for fr in F.FR:
  n,s0,s1=shot(fr);t=(fr-s0)/24;T=(fr-1)/24;S.frame_set(fr);bpy.context.view_layer.update();update(n,t,T);bpy.context.view_layer.update()
  native_near(fr,n)
@@ -48,23 +72,29 @@ for fr in F.FR:
   if role=='hero' and pose(n,t,T,'hero')[1].y>=50:continue
   if role=='dad' and pose(n,t,T,'dad')[1].y>=50:continue
   if role in ('grandma','pip') and n not in crowd_cuts:continue
-  for o in visible_foot(rig):
-   xyz=[o.matrix_world@V(v) for v in o.bound_box];x=sum(v.x for v in xyz)/len(xyz);y=sum(v.y for v in xyz)/len(xyz);bottom=min(v.z for v in xyz)
-   hit=support_hit(x,y,bottom,exclude)
-   physical.append({'frame':fr,'cut':n,'role':role,'foot':o.name,'world_bottom':round(bottom,4),'support':hit[0] if hit else None,'gap':round(bottom-hit[1],4) if hit else None})
+  feet=[foot_contact(fr,n,role,o) for o in visible_foot(rig)];physical.extend(feet)
+  required=1 if n in ('s01b','s02d') else 2
+  # Walking/tripping can intentionally lift a swing foot, but at least one planted
+  # sole is still required; stationary acting and climbing require both samples.
+  planted.append({'frame':fr,'cut':n,'role':role,'required_planted_feet':required,'supported_feet':sum(x['supported'] for x in feet),'pass':sum(x['supported'] for x in feet)>=required})
  if n=='s05c':
   front=-2.421+1.65*F.e(progress(n,t))
   for hd in ['L_Wrist','R_Wrist']:
    H=F.bone(DR,hd,(0,-.25,0));dx=max(0,abs(H.x)-1.775);dz=max(0,abs(H.z-4.282)-.16);dy=abs(H.y-front)
    temporal.append({'frame':fr,'cut':n,'hand':hd,'finite_surface_gap':round(math.sqrt(dx*dx+dy*dy+dz*dz),5)})
  if n=='s08':
-  for hd in ['L_Wrist','R_Wrist']:
-   H=F.bone(SR,hd,(0,-.25,0));d=H-valve.location
-   temporal.append({'frame':fr,'cut':n,'hand':hd,'radial_gap':round(math.hypot(math.hypot(d.x,d.z)-1.314,d.y),5),'hand_angle':round(math.atan2(d.z,d.x),4),'wheel_angle':round(valve.rotation_euler.y,4)})
+  spin,targets=valve_contacts(t);attached_group=[]
+  for side,(target,attached,theta) in targets.items():
+   H=F.bone(SR,side+'_Wrist',(0,-.25,0));d=H-valve.location;target_gap=(H-target).length
+   radial=math.hypot(math.hypot(d.x,d.z)-1.314,d.y);actual=math.atan2(-d.z,d.x)
+   row={'frame':fr,'cut':n,'hand':side+'_Wrist','attached':attached,'target_gap':round(target_gap,5),'radial_gap':round(radial,5),'hand_angle':round(actual,4),'planned_angle':round(math.atan2(sin(theta),cos(theta)),4),'wheel_angle':round(spin,4)}
+   temporal.append(row)
+   if attached:attached_group.append(target_gap)
+  temporal.append({'frame':fr,'cut':n,'type':'at_least_one_attached_contact','pass':bool(attached_group) and min(attached_group)<.10})
  if n=='s07c':
   reveal.append({'frame':fr,'seconds':round(t,3),'lake_visible':not F.SEA.hide_render,'expected':t>=4.78})
  print('SAMPLE',fr,n,'t',round(t,3),flush=True)
 root=Path(F.OUT);root.mkdir(parents=True,exist_ok=True)
-report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'named_contact_timeline':temporal,'dam_reveal':reveal}
+report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'planted_phase':planted,'named_contact_timeline':temporal,'dam_reveal':reveal}
 (root/'sampled-qa.json').write_text(json.dumps(report,indent=2))
-print('NEAR_HITS',len(near),'FOOT_SAMPLES',len(physical),'HAND_SAMPLES',len(temporal),'REVEAL',reveal,flush=True)
+print('NEAR_HITS',len(near),'FOOT_SAMPLES',len(physical),'PLANTED_FAIL',sum(not x['pass'] for x in planted),'HAND_SAMPLES',len(temporal),'REVEAL',reveal,flush=True)
