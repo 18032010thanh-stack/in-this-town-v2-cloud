@@ -1,0 +1,25 @@
+name: EP01 · Prewarm exact public Blender archive only (no render)
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-blender-cache.yml','projects/ep01-native-cache/fetch-blender.sh']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-soov-blender-cache
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: projects/ep01-native-cache
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: blender-5.3.1-linux-x64-32949925325bb85e
+      - run: bash projects/ep01-native-cache/fetch-blender.sh .render-cache/blender.tar.xz
+      - run: sha256sum .render-cache/blender.tar.xz
