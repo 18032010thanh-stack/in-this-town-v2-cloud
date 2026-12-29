@@ -1,0 +1,111 @@
+{
+  "scope": "Native actual release/solid floor/lights-only bounded numeric recheck, no whole motion, private audio pending",
+  "fps": 60,
+  "totalFrames": 7800,
+  "shard": 1,
+  "cuts": [
+    "s07"
+  ],
+  "events": [
+    {
+      "cut": "s07",
+      "id": "torch-fall-onset",
+      "local_seconds": 1.56,
+      "frame": 5759,
+      "from": 5757,
+      "to": 5761,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-fall-end",
+      "local_seconds": 1.8,
+      "frame": 5773,
+      "from": 5771,
+      "to": 5775,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-release",
+      "local_seconds": 1.56,
+      "frame": 5759,
+      "from": 5757,
+      "to": 5761,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-floor",
+      "local_seconds": 2.25,
+      "frame": 5800,
+      "from": 5798,
+      "to": 5802,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07",
+      "id": "actual-late-torch-floor",
+      "frame": 5850,
+      "from": 5850,
+      "to": 5850,
+      "local_seconds": 3.0833333333333335,
+      "scope": "settled native prop"
+    }
+  ],
+  "criticalFrames": [
+    5757,
+    5758,
+    5759,
+    5760,
+    5761,
+    5771,
+    5772,
+    5773,
+    5774,
+    5775,
+    5798,
+    5799,
+    5800,
+    5801,
+    5802,
+    5850
+  ],
+  "frames": [
+    5757,
+    5758,
+    5759,
+    5760,
+    5761,
+    5771,
+    5772,
+    5773,
+    5774,
+    5775,
+    5798,
+    5799,
+    5800,
+    5801,
+    5802,
+    5850
+  ],
+  "ranges": [
+    [
+      5757,
+      5761
+    ],
+    [
+      5771,
+      5775
+    ],
+    [
+      5798,
+      5802
+    ],
+    [
+      5850,
+      5850
+    ]
+  ],
+  "supplementalCount": 0
+}

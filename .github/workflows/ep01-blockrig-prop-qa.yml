@@ -1,0 +1,36 @@
+name: EP01 · BlockRig native solid prop release and light QA
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-blockrig-prop-qa.yml','projects/ep01-br-prop-qa/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-blockrig-native-prop-cues
+  cancel-in-progress: false
+jobs:
+  critical-cues:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-br-prop-qa
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: bash projects/ep01-br-prop-qa/runner.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-blockrig-native-prop-qa-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error

@@ -1,0 +1,132 @@
+{
+  "scope": "Native actual release/solid floor/lights-only bounded numeric recheck, no whole motion, private audio pending",
+  "fps": 60,
+  "totalFrames": 7800,
+  "shard": 2,
+  "cuts": [
+    "s08b"
+  ],
+  "events": [
+    {
+      "cut": "s08b",
+      "id": "water-arrival-onset",
+      "local_seconds": 0.39,
+      "frame": 6918,
+      "from": 6916,
+      "to": 6920,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "water-arrival-end",
+      "local_seconds": 0.629,
+      "frame": 6933,
+      "from": 6931,
+      "to": 6935,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "extinguish-onset",
+      "local_seconds": 2.16,
+      "frame": 7025,
+      "from": 7023,
+      "to": 7027,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "extinguish-end",
+      "local_seconds": 2.43,
+      "frame": 7041,
+      "from": 7039,
+      "to": 7043,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "water-start",
+      "local_seconds": 0.39,
+      "frame": 6918,
+      "from": 6916,
+      "to": 6920,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08b",
+      "id": "last-flame-end",
+      "local_seconds": 2.4,
+      "frame": 7039,
+      "from": 7037,
+      "to": 7041,
+      "scope": "authored-action"
+    }
+  ],
+  "criticalFrames": [
+    6916,
+    6917,
+    6918,
+    6919,
+    6920,
+    6931,
+    6932,
+    6933,
+    6934,
+    6935,
+    7023,
+    7024,
+    7025,
+    7026,
+    7027,
+    7037,
+    7038,
+    7039,
+    7040,
+    7041,
+    7042,
+    7043
+  ],
+  "frames": [
+    6916,
+    6917,
+    6918,
+    6919,
+    6920,
+    6931,
+    6932,
+    6933,
+    6934,
+    6935,
+    7023,
+    7024,
+    7025,
+    7026,
+    7027,
+    7037,
+    7038,
+    7039,
+    7040,
+    7041,
+    7042,
+    7043
+  ],
+  "ranges": [
+    [
+      6916,
+      6920
+    ],
+    [
+      6931,
+      6935
+    ],
+    [
+      7023,
+      7027
+    ],
+    [
+      7037,
+      7043
+    ]
+  ],
+  "supplementalCount": 0
+}

@@ -64,7 +64,17 @@ export function buildTown(lib:AssetLibrary){
   const actualClear=after.min.z-new THREE.Box3().setFromObject(truck).max.z;root.userData.deliveryClearance=actualClear;
   const l=rig.jointPosition('LeftFoot'),r=rig.jointPosition('RightFoot');if(root.userData.contact){root.userData.contact.x=(l.x+r.x)/2;root.userData.contact.z=(l.z+r.z)/2;}
   console.log('[town-courier-clearance]',actualClear);};
- const trip=group('s02d');for(const q of tripSteps)b(trip,q.w,q.h,q.d,'#a5a4a0',q.x,q.h/2,q.z);const falling=cake();add(trip,falling);motion.s02d=(p,t,c)=>{const hand=c.baker.rig.jointPosition('RightHand');const u=S((t-.36)/.63);falling.position.copy(hand).add(V(0,.15,.9)).lerp(V(1.25,.25,2.6),u);falling.rotation.z=-1.21*u;};
+ const trip=group('s02d');for(const q of tripSteps)b(trip,q.w,q.h,q.d,'#a5a4a0',q.x,q.h/2,q.z);const falling=cake();add(trip,falling);
+ // Measured actual f1781 (last native frame before cue .36) prop origin
+ // from run52431857240/artifact18107388688. Detach at the real release,
+ // never track the subsequent surprised arm pose.
+ const cakeRelease=V(-2.081806462797318,3.2852995782263594,.17905548449437025);
+ falling.rotation.z=-1.21;falling.updateWorldMatrix(true,true);
+ const cakeRestY=-new THREE.Box3().setFromObject(falling).min.y;falling.rotation.z=0;
+ motion.s02d=(p,t,c)=>{const hand=c.baker.rig.jointPosition('RightHand');
+  if(t<=.36){falling.position.copy(hand).add(V(0,.15,.9));falling.rotation.z=0;}
+  else{const u=Math.max(0,Math.min(1,(t-.36)/.63)),dest=V(1.25,cakeRestY,2.6),v=cakeRelease.clone().lerp(dest,u);v.y=cakeRelease.y+(cakeRestY-cakeRelease.y)*u*u;falling.position.copy(v);falling.rotation.z=-1.21*u;}
+ };
  const blame=group('s03');add(blame,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',3.1,4.1),-2.5,3.0,1.2);b(blame,3.25,.18,.42,'#7e6550',-2.5,.92,1.1);b(blame,.25,.83,.28,'#7e6550',-2.5,.43,1.1);b(blame,1.1,.14,.75,'#7e6550',-2.5,.07,1.1);
  const sand=group('s03b');for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=shape(new THREE.SphereGeometry(1,20,12),'#bca17b');o.scale.set(.86,.34,.49);add(sand,o,-3+i*1.57+(j%2)*.45,.33+j*.60,-.15);o.rotation.y=.1*Math.sin(i+j);}
  const water=group('s03c');desk(water,0,-.5);const bottle=shape(new THREE.CylinderGeometry(.27,.32,1.02,18),'#83b9d0');add(water,bottle,0,2.74,.2);b(water,.35,.15,.35,'#2b76a2',0,3.30,.2);
@@ -127,11 +137,23 @@ export function buildTown(lib:AssetLibrary){
  }
  festival('s06c');
  const flame=(g:THREE.Group,x:number,y:number,z:number)=>{const f=new THREE.Group();for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(.31-i*.075,1.1+i*.03,12),new THREE.MeshStandardMaterial({color:i===1?'#ffe286':'#ff6835',emissive:i===1?'#ff8b15':'#d92409',emissiveIntensity:2.2,transparent:true,opacity:.9}));m.position.set(i*.1,.35+i*.09,0);m.rotation.z=(i-1)*.18;f.add(m)}const l=new THREE.PointLight('#ff8939',80,7);f.add(l);const halo=glow('#ff802d',2.15,.73);halo.position.y=.62;f.add(halo);add(g,f,x,y,z);return f};
- const drop=festival('s07');const torch=new THREE.Group();b(torch,.23,1.62,.24,'#76533a',0,0,0);b(torch,.31,.28,.32,'#d4ac65',0,-.66,0);flame(torch,0,.85,0);add(drop,torch,0,5,-.7);motion.s07=(p,t,c)=>{const u=S((t-1.56)/.69);const hand=c.crowd[0].rig.jointPosition('RightHand').sub(origin('s07'));torch.position.copy(hand).lerp(V(-2.8,.82,3.2),u);torch.rotation.z=-2.10*u;};
+ const drop=festival('s07');const torch=new THREE.Group();
+ const torchShaft=b(torch,.23,1.62,.24,'#76533a',0,0,0),torchCap=b(torch,.31,.28,.32,'#d4ac65',0,-.66,0);flame(torch,0,.85,0);
+ // Derive resting height from the actual solid shaft + cap, NOT the
+ // transparent flame halo. Target is open plaza z3.2 (outside the stage).
+ torch.rotation.z=-2.10;torch.updateWorldMatrix(true,true);
+ const solidTorchBox=()=>new THREE.Box3().setFromObject(torchShaft).union(new THREE.Box3().setFromObject(torchCap));
+ const torchRestY=-solidTorchBox().min.y;torch.rotation.z=0;
+ const torchRelease=V(397.9405081324938,4.710994878612616,-1.0859962028102645).sub(origin('s07'));
+ add(drop,torch,0,5,-.7);
+ motion.s07=(p,t,c)=>{const hand=c.crowd[0].rig.jointPosition('RightHand').sub(origin('s07'));
+  if(t<=1.56){torch.position.copy(hand);torch.rotation.z=0;}
+  else{const u=Math.max(0,Math.min(1,(t-1.56)/.69)),dest=V(-2.8,torchRestY,3.2),v=torchRelease.clone().lerp(dest,u);v.y=torchRelease.y+(torchRestY-torchRelease.y)*u*u;torch.position.copy(v);torch.rotation.z=-2.10*u;}
+ };
  const fire=festival('s07b');const flames=[-4,-2,1,4].map((x,i)=>flame(fire,x,.58,3.0));const sparks=flames.map((f,i)=>{const burst=particleBurst({count:35,seed:818+i,colors:['#ffac55','#ffe1a0'],size:.10,life:1.4,speed:1.5,up:4,spread:.4,acceleration:V(0,-2,0)});f.add(burst.root);return burst});motion.s07b=(p,t)=>flames.forEach((f,i)=>{f.scale.setScalar((1.50+.18*i)*(.9+.12*Math.sin(8*t+i)));sparks[i].update((t+i*.21)%1.4);});
  const dam=group('s07c');wall(dam,0,-1,16,4.9);const valve=wheel();add(dam,valve,-1.2,3.12,.1);const hiddenLake=river(16,8);add(dam,hiddenLake.o,0,3.48,-5.7);motion.s07c=(p,t)=>{hiddenLake.o.visible=t>=4.78;hiddenLake.pose(t)};
  const turn=group('s08');wall(turn,0,-1,12,4.9);const wheel2=wheel();add(turn,wheel2,-1.4,3.12,.1);b(turn,.27,.27,1.1,'#656f7d',-1.4,3.12,-.38);motion.s08=(p,t)=>{wheel2.rotation.z=-2.6*S((t-1.2)/1.1);};
- const flood=festival('s08b');const fl=[-3,-1,2].map(x=>flame(flood,x,.55,-1.5));const surf=river(19,20);add(flood,surf.o,0,.38,-5);surf.o.scale.z=.1;motion.s08b=(p,t)=>{surf.o.scale.z=.10+.9*S((t-.39)/1.4);surf.o.position.z=-5+4*S((t-.39)/1.4);surf.pose(t);fl.forEach((o,i)=>o.scale.setScalar(Math.max(.001,2*(1-S((t-1.5-i*.12)/.66)))));};
+ const flood=festival('s08b');const fl=[-3,-1,2].map(x=>flame(flood,x,.55,-1.5));const surf=river(19,20);add(flood,surf.o,0,.38,-5);surf.o.scale.z=.1;motion.s08b=(p,t)=>{surf.o.scale.z=.10+.9*S((t-.39)/1.4);surf.o.position.z=-5+4*S((t-.39)/1.4);surf.pose(t);fl.forEach((o,i)=>{const a=1-S((t-1.5-i*.12)/.66);o.visible=a>.0015;o.scale.setScalar(Math.max(.001,2*a));o.traverse((v:any)=>{if(v.isPointLight)v.intensity=80*a;});});};
  const rescue=festival('s08c');const still=river(19,20);add(rescue,still.o,0,.35,0);motion.s08c=(p,t)=>still.pose(t);
  const thanks=group('s08d');add(thanks,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',2.75,3.7),-2.6,3,1.0);b(thanks,2.95,.18,.45,'#835d44',-2.6,1.1,.9);b(thanks,.27,1.0,.28,'#835d44',-2.6,.5,.9);b(thanks,1.12,.14,.74,'#835d44',-2.6,.07,.9);
  for(const [id,g] of Object.entries(by)){g.position.copy(origin(id));g.visible=false;root.add(g);}
