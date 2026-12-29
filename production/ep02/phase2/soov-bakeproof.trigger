@@ -1,1 +1,1 @@
-Native cut-safe evaluated bake diagnostic: 31 critical selected frames and shutter subsamples, no bpy render or video. 2026-12-29.
+Retry exact 64-char verified Blender SHA checksum syntax; bake diagnostic only. 2026-12-29.
