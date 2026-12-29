@@ -484,8 +484,8 @@ if mode in ('benchmark','draft','final'):
  rows=[];t0=time.time()
  for f in F.FR:
   st=time.time();q=update(f)
-  rigs=[r.name for r in active];props=[o.name for o in (ball,gate,bus,cup,slippers,*pile.children) if not o.hide_render]
-  check=float_contact(rigs,props,f);contact=contacts_on_stage(f);reveal=reveal_geometry(f,q['id'])
+  rigs=[r.name for r in active];probe_props=[o.name for o in (ball,gate,bus,cup,slippers,*pile.children) if not o.hide_render]
+  check=float_contact(rigs,probe_props,f);contact=contacts_on_stage(f);reveal=reveal_geometry(f,q['id'])
   row={'frame':f,'shot':q['id'],'flags':check['flags'],'soles':check['soles'],'wheels':check['wheels'],'near':check['near'],'prop_contact':contact,'reveal':reveal,'ball_center':[round(x,4) for x in ball.matrix_world.translation],'bus_center':[round(x,4) for x in bus.matrix_world.translation]};rows.append(row)
   # Check true native prop contact only where required by the approved staging (not airborne football).
   for key in ({'01c':['Grandma_Rig:RightHand'],'03b':['Pip_Rig:LeftHand'],'05c':['Soovierr_Rig:RightHand']}.get(q['id'],[])):
