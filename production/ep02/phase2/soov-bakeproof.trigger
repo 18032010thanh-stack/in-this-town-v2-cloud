@@ -1,1 +1,1 @@
-Targeted native BVH prop-contact correction proof: actual boot tangent 03a/06b, held ball 03b, isolated native wrist-surface checks; no render.
+B01c/05c true glove/hand tangent repair; actual cup diagnostic only; no video.

@@ -123,6 +123,25 @@ def contacts_on_stage(f):
   trees,c,labels=limb_surface(rig,part)
   signed=surface_gap(trees,V(prop.matrix_world.translation),r) if trees else None
   out[rig.name+':'+part]={'signed_surface_gap':round(signed,5) if signed is not None else None,'meshes':labels,'ball_or_prop_center':[round(x,4) for x in prop.matrix_world.translation]}
+ if key=='05a':
+  trees,_,labels=limb_surface(D,'RightHand');gaps=[];depths=[];overlap=0
+  if trees:
+   dg=bpy.context.evaluated_depsgraph_get()
+   for o in cup.children_recursive:
+    if o.type!='MESH' or o.hide_render:continue
+    ev=o.evaluated_get(dg);mesh=ev.to_mesh()
+    try:
+     co=[ev.matrix_world@v.co for v in mesh.vertices];poly=[tuple(q.vertices) for q in mesh.polygons]
+     if not co or not poly:continue
+     bt=BVHTree.FromPolygons(co,poly,all_triangles=False)
+     for tree in trees:
+      overlap+=len(tree.overlap(bt))
+      for v in co:
+       h,n,_,dist=tree.find_nearest(v)
+       if dist is None:continue
+       gaps.append(float(dist));depths.append(max(0.,float(-(v-h).dot(n))))
+    finally:ev.to_mesh_clear()
+  out['Dad_Rig:cup']={'meshes':labels,'closest_vertex_gap':round(min(gaps),5) if gaps else None,'triangle_overlap_pairs':overlap,'max_vertex_interior_depth':round(max(depths),5) if depths else None}
  return out
 frames=sorted(set(F.FR));want=selected_samples(frames);expected={}
 # Direct stage numeric reference for exactly these shutter samples. Store visibility and pose after actual view-layer update.

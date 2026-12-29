@@ -189,6 +189,8 @@ def limb_surface(rig,part):
  dg=bpy.context.evaluated_depsgraph_get();norm=lambda s:s.replace(' ','').lower()
  meshes=[o for o in rig.children_recursive if o.type=='MESH' and not o.hide_render]
  selected=[o for o in meshes if norm(part) in norm(o.name)]
+ if not selected and part.endswith('Hand') and rig==R:
+  side='R' if part.startswith('Right') else 'L';selected=[o for o in meshes if o.name.startswith(side+' ') and '27' in o.name and max(o.dimensions)>.12]
  if not selected and part.endswith('Hand'):
   side='R' if part.startswith('Right') else 'L';w=F.bone(rig,side+'_Wrist',(0,0,0));nearby=[]
   for o in meshes:
@@ -269,7 +271,7 @@ def stage(f):
  elif key=='01c':
   # Inside yard: owner closes gate while lifting the ball; crop at wrist/waist, no face reveal.
   pose(G,(2.2,4.8,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
-  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=h+V((.28,-.25,.11));v=shot((h.x+4.55,h.y+2.8,h.z-.66),(h.x-.10,h.y-1.15,h.z-.65),36,5.0,-1)
+  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=contact_sphere(G,'RightHand',h+V((.28,-.25,.11)));v=shot((h.x+4.55,h.y+2.8,h.z-.66),(h.x-.10,h.y-1.15,h.z-.65),36,5.0,-1)
  elif key=='02a':
   pileAt();see(shop,True);ball.hide_render=True
   for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))
@@ -299,7 +301,7 @@ def stage(f):
  elif key=='05b':
   y=19-7*E(p,0,1);busAt(y);walk(D,route_pos((12.1,y+6.1,roadZ(y+6.1))),route_yaw(0),7*p,T,8);ball.hide_render=True;v=shot((24.0,y-17.5,roadZ(y)+10.3),(10.2,y+2.0,roadZ(y)+2.4),31,4.8)
  elif key=='05c':
-  busAt(12-6*E(p,0,1));hero(A=F.biped(yaw=18,lean=5,pitch=18,l=(-42,13,0),r=(-47,14,0),le=-60,re=-61),fc=10);bpy.context.view_layer.update();ball.location=(F.bone(R,'R_Wrist',(0,-.32,-.40))+F.bone(R,'L_Wrist',(0,-.32,-.40)))*.5+V((0,0,-.75));v=shot((2.0,-16.7,4.3),(.1,-1.1,3.0),37,3.8);see(bus,False)
+  busAt(12-6*E(p,0,1));hero(A=F.biped(yaw=18,lean=5,pitch=18,l=(-42,13,0),r=(-47,14,0),le=-60,re=-61),fc=10);bpy.context.view_layer.update();ball.location=contact_sphere(R,'RightHand',(F.bone(R,'R_Wrist',(0,-.32,-.40))+F.bone(R,'L_Wrist',(0,-.32,-.40)))*.5+V((0,0,-.75)));v=shot((2.0,-16.7,4.3),(.1,-1.1,3.0),37,3.8);see(bus,False)
  elif key=='06a':
   hero(A=F.biped(yaw=18,lean=5,twist=8,pitch=6,turn=-13,tilt=2,l=(-17,13,0),r=(-13,16,-6),le=-16,re=-24,lk=9,rk=18,step=11,spread=7));v=shot((3.55,-15.05,3.74),(.70,-1.45,2.90),37,3.1)
  elif key=='07a':

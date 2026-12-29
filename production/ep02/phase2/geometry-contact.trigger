@@ -1,0 +1,1 @@
+Native actual triangle sphere tangent; A01c/03a/03b/06b target proof only, .08 QA before .5 actual pictures.
