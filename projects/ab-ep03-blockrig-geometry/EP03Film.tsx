@@ -143,7 +143,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const landed=new THREE.Box3();for(const p of Object.values(ong.rig.parts as Record<string,THREE.Mesh>))landed.union(new THREE.Box3().setFromObject(p));
   contacts.push({what:'actual duvet and landing floor mesh',surfaceY:restY,floorY:floor.point.y,floorMesh:floor.object.name,supportY,actualBodyMin:landed.min.y,landingGap:fall>.999?landed.min.y-floor.point.y:null,slide,fall});
 
-  pose(ro,.70,[-3.8-4.0*slide,-1.18+2.0*fall,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
+  pose(ro,.70,[-3.8-4.0*slide,-1.18+2.60*slide,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
  }
  if(a==='tall'||a==='knees'){pose(visitor,[.8,1.48,.88],[0,1.8,0],{UpperTorso:v(a==='knees'?-.70*Math.sin(u*PI):b,0,0),LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined')}
@@ -156,7 +156,10 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const ray=new THREE.Raycaster(V(travel.position.x,1.5,travel.position.z),V(0,-1,0));const floor=ray.intersectObjects(fmesh,false).find(h=>h.point.y<.20&&h.point.y>-.45);if(!floor)throw Error('actual dining floor for cushion unresolved');
   const bbox=new THREE.Box3().setFromObject(travel);travel.position.y+=floor.point.y+.025+.47*(1-lower)-bbox.min.y;travel.updateMatrixWorld(true);
   const vbox=new THREE.Box3().setFromObject(travel),center=vbox.getCenter(V(0,0,0)),from=center.clone().add(V(2,.45,.02)),pRay=new THREE.Raycaster(from,center.clone().sub(from).normalize()),hit=pRay.intersectObject(travel,true)[0];if(!hit)throw Error('actual native pillow surface unresolved');
-  const goal=hit.point.clone(),rest=getGrip(mother,'Right');if(release<.03)touch(mother,'Right',goal,'mother actual pillow edge',0);else if(release<1)reachHand(mother.rig,'Right',goal.clone().lerp(rest,release),{followForearm:true});
+  const goal=hit.point.clone(),rest=getGrip(mother,'Right'),rootOffset=V(0,0,0),aim=goal.clone().lerp(rest,release);
+  if(release<1){for(let i=0;i<4;i++){reachHand(mother.rig,'Right',aim,{followForearm:true});const delta=aim.clone().sub(getGrip(mother,'Right'));delta.y=0;delta.multiplyScalar(.90*(1-release));if(delta.length()>.22)delta.setLength(.22);mother.rig.object.position.add(delta);rootOffset.add(delta);mother.rig.object.updateMatrixWorld(true);const ct=mother.rig.object.userData.contact;if(ct){ct.x+=delta.x;ct.z+=delta.z;}}
+   reachHand(mother.rig,'Right',aim,{followForearm:true});}
+  contacts.push({what:'continuous native grounded pillow contact root correction',rootOffset:rootOffset.toArray(),goal:goal.toArray(),grip:getGrip(mother,'Right').toArray(),release});
   const grip=getGrip(mother,'Right'),dir=center.clone().sub(grip).normalize(),hRay=new THREE.Raycaster(grip.clone().addScaledVector(dir,-2),dir),closest=hRay.intersectObject(travel,true)[0];
   contacts.push({what:'actual mother pillow placing support and hold/release',lower,release,pillowMin:vbox.min.y,actualFloor:floor.point.y,floorGap:vbox.min.y-floor.point.y,gloveSurfaceGap:closest?closest.point.distanceTo(grip):null,goalError:grip.distanceTo(goal),surfaceMissing:!closest});
  }
@@ -223,7 +226,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  }
  let cp=W(shot.camera),target=W(shot.target),lens=shot.lens;
  const cams:Record<string,[number[],number[],number]>={
-  'bed-danger':[[-4.9,-11.5,8.2],[-.7,-.55,4.35],17.5],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[.15,-10.0,1.55],[.35,-4.25,.95],21],pillow:[[2.9,-6.3,2.45],[4.35,-1.55,1.45],19],
+  'bed-danger':[[-4.9,-11.5,8.2],[-.7,-.55,4.35],17.5],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[.15,-10.0,1.55],[.35,-4.25,.95],21],pillow:[[5.6,-5.8,2.55],[4.00,-1.55,1.05],20],
   bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[-6.1,-3.7,4.6],[0,1.15,2.65],17.5],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
   sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.7,-9.2,4.2],[.85,.2,2.65],23],clock:u<.45?[[4.25,-5.8,6.4],[6.28,4.57,7.12],35]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[5.8,-10.5,4.5],[.1,-2.6,1.20],20],curtain:[[.45,3.65,2.35],[3.1,1.20,1.65],17],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};

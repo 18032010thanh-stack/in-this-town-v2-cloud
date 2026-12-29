@@ -565,7 +565,7 @@ def stage(f):
   place(GR,.76,biped(lean=32,r=(-73,9,0),re=-30,turn=-14,lk=48,rk=48),(2.4,-3.0,1.65),rot=(0,0,-.65),support=0);face_at(GR,14);point_hand(GR,'R',bone(SR,'R_Ankle',(0,0,0))+V((.25,0,.35)),10)
  if action=='pillow':
   lower=envelope(0,.80,u);release=envelope(.80,1,u)
-  place(GR,.70,biped(lean=53+br+14*lower-12*release,r=(-90+55*release,8,0),re=-14+8*release,lk=90,rk=90),(4.12-.18*lower,-1.55,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
+  place(GR,.70,biped(lean=53+br+22*lower-12*release,r=(-90+76*release,8,0),re=-14+8*release,lk=90,rk=90),(4.12-.42*lower,-1.55,1.65),rot=(0,0,-.75),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(2.85-.10*lower,-1.60,.4)
   bpy.context.view_layer.update()
   floors=[o for o in room if o.name.startswith('Floor timber') and not o.hide_render]
@@ -573,9 +573,17 @@ def stage(f):
   dg=bpy.context.evaluated_depsgraph_get();ev=pillow.evaluated_get(dg);mn=min((ev.matrix_world@V(q)).z for q in ev.bound_box)
   pillow.location.z+=floor.z+.025+.45*(1-lower)-mn;bpy.context.view_layer.update()
   goal=mesh_point(pillow,pillow.location+V((1.3,0,.34)))
-  rest=bone(GR,'R_Wrist',(0,0,0))
-  if release<.03:precise(GR,'R',goal,0,.14)
-  elif release<1:point_hand(GR,'R',(goal+V((0,0,.14))).lerp(rest,release),14)
+  rest=bone(GR,'R_Wrist',(0,0,0));rootOffset=V()
+  if release<1:
+   for _ in range(2):
+    precise(GR,'R',goal,0,.14);_,gp,_=hand_surface_detail(GR,'R',goal)
+    delta=(goal-gp);delta.z=0;delta*=.90*(1-release)
+    if delta.length>.18:delta=delta.normalized()*.18
+    GR.location+=delta;rootOffset+=delta;bpy.context.view_layer.update()
+   precise(GR,'R',goal,0,.14)
+   if release>0:point_hand(GR,'R',bone(GR,'R_Wrist',(0,0,0)).lerp(rest+rootOffset,release),14)
+  print('PILLOW_ROOT_CORRECTION',list(rootOffset),flush=True)
+
   bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();ev=pillow.evaluated_get(dg);mn=min((ev.matrix_world@V(q)).z for q in ev.bound_box)
   _,gp,n=hand_surface_detail(GR,'R',goal);surf=mesh_point(pillow,gp);gap=hand_surface(GR,'R',surf)
   CONTACT.extend([('actual mother pillow glove surface gap',round(gap,3)),('actual pillow floor gap',round(mn-floor.z,3)),('placement phase',round(lower,3)),('release phase',round(release,3))])
