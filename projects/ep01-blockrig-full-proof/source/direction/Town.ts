@@ -222,7 +222,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's02d':set(V(2.85,5.15,13.5),V(.2,2.7,.25),48);break;
  case 's02b':set(V(-.6,5.25,19.2),V(0,3.5,-.5),45);break;
  case 's02c':case 's05b':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
- case 's05c':set(V(-21.0,9.9,8.4),V(-.75,2.85,-.65),55);break;
+ case 's05c':set(V(-25.5,11.2,10.2),V(-.8,2.9,-1.7),55);break;
  case 's04c':set(V(1.2,5.0,14.9),V(0,3.2,0),46);break;
  case 's03c':set(V(.5,5,17.7),V(0,3.2,0),46);break;
  case 's04':set(V(.8,5.6,18.9),V(0,3.7,0),46);break;
