@@ -1,0 +1,43 @@
+name: EP02 SoovWrld native corrected hook draft only
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/hook-draft-b.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-soov-hook-draft,cancel-in-progress: false}
+jobs:
+  draft:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {id: '01a', first: 1, last: 83}
+          - {id: '01b', first: 85, last: 143}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender.tar.xz
+          key: ep02-official-blender-5.3.1-32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+      - run: |
+          python -m venv "$RUNNER_TEMP/picture-tools"
+          source "$RUNNER_TEMP/picture-tools/bin/activate"
+          pip -q install pillow numpy
+          bash production/ep02/phase3/soov-hook-produce.sh draft ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-b-native-hook-draft-${{ matrix.id }}
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 14
