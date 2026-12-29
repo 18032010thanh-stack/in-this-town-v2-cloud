@@ -1,0 +1,146 @@
+name: EP03 BlockRig native full draft and benchmark
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-blockrig-motion.yml'
+      - 'projects/ab-ep03-blockrig-motion/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-blockrig-motion-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - part: bench-draft
+            profile: draft
+            first: 830
+            last: 848
+          - part: bench-final
+            profile: final
+            first: 1672
+            last: 1687
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: author-blockrig
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Native CTF Remotion CPU visual export
+        run: |
+          set -euo pipefail
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-blockrig-motion"
+          cd author-blockrig
+          npm ci --no-audit --no-fund
+          cp -a examples/ctf examples/ep03-motion
+          cd examples/ep03-motion
+          npm ci --no-audit --no-fund
+          cp "$p/EP03Film.tsx" "$p/UnderScene.tsx" "$p/full-entry.tsx" "$p/ep03-clock.json" src/
+          cp "$p/render-motion.mjs" .
+          npm run assets
+          mkdir -p "$GITHUB_WORKSPACE/ep03-motion-a"
+          node render-motion.mjs "$GITHUB_WORKSPACE/ep03-motion-a" "${{ matrix.profile }}" "${{ matrix.first }}" "${{ matrix.last }}"
+          cd "$GITHUB_WORKSPACE/ep03-motion-a"
+          ffprobe -v error -show_streams -show_format -of json picture.mp4 > ffprobe.json
+          sha256sum picture.mp4 qa.ndjson motion-receipt.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep03-a-${{ matrix.profile }}-${{ matrix.part }}
+          path: ep03-motion-a/
+          if-no-files-found: error
+          retention-days: 7
+  full-draft:
+    needs: benchmark
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - part: 00
+            profile: draft
+            first: 0
+            last: 351
+          - part: 01
+            profile: draft
+            first: 352
+            last: 703
+          - part: 02
+            profile: draft
+            first: 704
+            last: 1055
+          - part: 03
+            profile: draft
+            first: 1056
+            last: 1407
+          - part: 04
+            profile: draft
+            first: 1408
+            last: 1759
+          - part: 05
+            profile: draft
+            first: 1760
+            last: 2111
+          - part: 06
+            profile: draft
+            first: 2112
+            last: 2463
+          - part: 07
+            profile: draft
+            first: 2464
+            last: 2815
+          - part: 08
+            profile: draft
+            first: 2816
+            last: 3167
+          - part: 09
+            profile: draft
+            first: 3168
+            last: 3517
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: author-blockrig
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Native CTF Remotion CPU visual export
+        run: |
+          set -euo pipefail
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-blockrig-motion"
+          cd author-blockrig
+          npm ci --no-audit --no-fund
+          cp -a examples/ctf examples/ep03-motion
+          cd examples/ep03-motion
+          npm ci --no-audit --no-fund
+          cp "$p/EP03Film.tsx" "$p/UnderScene.tsx" "$p/full-entry.tsx" "$p/ep03-clock.json" src/
+          cp "$p/render-motion.mjs" .
+          npm run assets
+          mkdir -p "$GITHUB_WORKSPACE/ep03-motion-a"
+          node render-motion.mjs "$GITHUB_WORKSPACE/ep03-motion-a" "${{ matrix.profile }}" "${{ matrix.first }}" "${{ matrix.last }}"
+          cd "$GITHUB_WORKSPACE/ep03-motion-a"
+          ffprobe -v error -show_streams -show_format -of json picture.mp4 > ffprobe.json
+          sha256sum picture.mp4 qa.ndjson motion-receipt.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ep03-a-${{ matrix.profile }}-${{ matrix.part }}
+          path: ep03-motion-a/
+          if-no-files-found: error
+          retention-days: 7
