@@ -70,10 +70,10 @@ def climb_contacts(t):
  # to the next tread while the opposite sole remains planted, then alternate.
  u=4*F.e(progress('s06b',t));j=min(3,int(u));f=u-j;low=.515+.70*j;target={}
  if f<=.5:
-  v=2*f;z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.059+.20*F.e(v)
+  v=2*f;z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low-.10+.13*F.e(v)
   target={'L':(V((-1.58,-2.48,low+.025)),True),'R':(V((-.22,-2.48,z+.025)),v<=.001 or v>=.999)}
  else:
-  v=2*(f-.5);z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.259+.50*F.e(v)
+  v=2*(f-.5);z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.03+.57*F.e(v)
   target={'R':(V((-.22,-2.48,low+.725)),True),'L':(V((-1.58,-2.48,z+.025)),v<=.001 or v>=.999)}
  return pelvis,target
 def sole_center(rig,side):
@@ -89,17 +89,24 @@ def sole_center(rig,side):
 def solve_native_sole(rig,side,target):
  from mathutils import Quaternion
  ankle=rig.pose.bones[side+'_Ankle'];desired=(rig.matrix_world@ankle.matrix).to_quaternion()
- for i in range(24):
+ # Ankle head is the real two-link endpoint. With world ankle orientation
+ # preserved, the measured sole-to-head offset is constant. Solving the sole
+ # directly then compensating ankle angle changes the effective CCD endpoint.
+ target_head=target+(rig.matrix_world@ankle.head)-sole_center(rig,side)
+ start=(rig.matrix_world@ankle.head-target_head).length
+ for i in range(36):
   for name in [side+'_Knee',side+'_Hip']:
    pb=rig.pose.bones[name];origin=rig.matrix_world@pb.head
-   h=sole_center(rig,side);a=h-origin;b=target-origin
+   h=rig.matrix_world@ankle.head;a=h-origin;b=target_head-origin
    if a.length<1e-5 or b.length<1e-5:continue
    dq=a.normalized().rotation_difference(b.normalized())
-   if dq.angle>.27:dq=Quaternion().slerp(dq,.27/dq.angle)
+   if dq.angle>.32:dq=Quaternion().slerp(dq,.32/dq.angle)
    q=(rig.matrix_world@pb.matrix).to_quaternion();pb.rotation_quaternion=(pb.rotation_quaternion@q.inverted()@dq@q).normalized();bpy.context.view_layer.update()
-   aq=(rig.matrix_world@ankle.matrix).to_quaternion();ankle.rotation_quaternion=(ankle.rotation_quaternion@aq.inverted()@desired).normalized();bpy.context.view_layer.update()
-  if (sole_center(rig,side)-target).length<.035:break
- return (sole_center(rig,side)-target).length
+  if (rig.matrix_world@ankle.head-target_head).length<.018:break
+ aq=(rig.matrix_world@ankle.matrix).to_quaternion();ankle.rotation_quaternion=(ankle.rotation_quaternion@aq.inverted()@desired).normalized();bpy.context.view_layer.update()
+ gap=(sole_center(rig,side)-target).length
+ print('CLIMB_SOLVER',side,'initial_head_gap',round(start,4),'final_head_gap',round((rig.matrix_world@ankle.head-target_head).length,4),'sole_gap',round(gap,4),flush=True)
+ return gap
 def bake_climb_grip():
  from rig import action_curves
  want=set()

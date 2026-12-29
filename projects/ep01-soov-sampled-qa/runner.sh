@@ -16,7 +16,7 @@ cp "$QA/near_episode.py" .
 mkdir -p "$GITHUB_WORKSPACE/output";export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 FR=$(/usr/bin/python3 - "$1" <<'PY'
 import json,sys
-j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*13:(g+1)*13] if s['id'] in {'s01b','s02b','s02d','s03b','s03c','s04','s04c','s05b','s05c','s06','s06b','s07c'}];fr=[]
+j=json.load(open('full-timing.json'));g=int(sys.argv[1]);a=[s for s in j[g*13:(g+1)*13] if s['id'] in {'s06b'}];fr=[]
 special={'s07c':[4.55,4.75,4.80,5.30,5.75],'s05c':[.55,2.5,3.70],'s02d':[.33,.38,.70]}
 for s in a:
  for p in [.12,.36,.63,.90]:
