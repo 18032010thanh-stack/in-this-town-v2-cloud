@@ -21,13 +21,17 @@ def valve_contacts(t):
  # at least one hand stays attached at all times. Returning targets is native R15-like
  # rig contact planning, not animation of the prop independently of both hands.
  spin=2.2*F.e(t,1.2,2.3);out={}
- for side,base,a,b in [('R',0.,.94,1.24),('L',pi,1.25,1.55)]:
-  released=a<spin<b
-  if spin<=a:phase=spin;lift=0.
-  elif spin>=b:phase=spin-1.45;lift=0.
-  else:
-   u=F.e(spin,a,b)
-   phase=F.lerp(a,spin-1.45,u);lift=.26*sin(pi*u)
+ # Left hand cannot follow a material point above its native reach envelope.
+ # Use two early/late regrips, neither overlaps the right hand release.
+ for side,base,windows in [('R',0.,[(.94,1.24,1.45)]),('L',pi-.50,[(.42,.75,.67),(1.33,1.70,.82)])]:
+  phase=spin;lift=0.;released=False;acc=0.
+  for a,b,offset in windows:
+   if spin>=b:acc+=offset;continue
+   if a<spin<b:
+    u=F.e(spin,a,b);phase=F.lerp(a-acc,spin-acc-offset,u);lift=.26*sin(pi*u);released=True
+   else:phase=spin-acc
+   break
+  else:phase=spin-acc
   theta=base+phase;target=V((.25+1.314*cos(theta),-2.4-lift,4.046-1.314*sin(theta)))
   out[side]=(target,not released,theta)
  return spin,out

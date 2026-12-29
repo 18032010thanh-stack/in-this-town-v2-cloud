@@ -31,15 +31,31 @@ def native_near(frame,n):
   q=(cache[o]@(inv@np.array(o.matrix_world)).T)[:,:3];z=-q[:,2]
   ok=(z>.8)&(z<3.)&(abs(q[:,0])<z*.6)&(abs(q[:,1])<z*1.0)
   if ok.any():near.append({'frame':frame,'cut':n,'object':o.name,'near_z':float(z[ok].min()),'vertices':int(ok.sum())})
+support_candidates=[]
+def prepare_support(exclude):
+ # Render-hidden props from earlier/later cuts remain in the viewport evaluated
+ # scene. Repeated scene ray casts can skip coplanar visible support when a
+ # hidden prop is hit first. Cast directly into only visible evaluated meshes.
+ support_candidates.clear()
+ dg=bpy.context.evaluated_depsgraph_get()
+ for ob in S.objects:
+  if ob.type!='MESH' or ob.hide_render or ob.name in exclude or ob.name.startswith(('Flame','Mist','Smoke','Sparks','Core','Droplets','Ring')) or ob in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.EYE):continue
+  eo=ob.evaluated_get(dg);m=eo.matrix_world.copy();inv=m.inverted_safe()
+  corners=[m@V(c) for c in eo.bound_box]
+  if not corners:continue
+  bbox=(min(c.x for c in corners),max(c.x for c in corners),min(c.y for c in corners),max(c.y for c in corners),min(c.z for c in corners),max(c.z for c in corners))
+  support_candidates.append((ob.name,eo,m,inv,bbox))
 def support_hit(x,y,z,exclude):
- dg=bpy.context.evaluated_depsgraph_get();origin=V((x,y,z+.12));direction=V((0,0,-1))
- # Raycast until an actual visible non-actor surface: hidden props from other cuts cannot count.
- for _ in range(96):
-  ok,loc,norm,index,ob,matrix=S.ray_cast(dg,origin,direction,distance=10.)
-  if not ok:return None
-  if not ob.hide_render and ob.name not in exclude and not ob.name.startswith(('Flame','Mist','Smoke','Sparks','Core','Droplets','Ring')) and ob not in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.EYE):return (ob.name,float(loc.z))
-  origin=loc+V((0,0,-.012))
- return None
+ origin=V((x,y,z+.12));world_down=V((0,0,-1));best=None
+ for name,eo,m,inv,(x0,x1,y0,y1,z0,z1) in support_candidates:
+  if not(x0-.002<=x<=x1+.002 and y0-.002<=y<=y1+.002 and z0<=origin.z+.002 and z1>=origin.z-10):continue
+  local_down=inv.to_3x3()@world_down
+  if local_down.length<1e-8:continue
+  ok,loc,norm,index=eo.ray_cast(inv@origin,local_down.normalized(),distance=10*local_down.length)
+  if not ok:continue
+  world=m@loc
+  if world.z<=origin.z+.003 and (best is None or world.z>best[1]):best=(name,float(world.z))
+ return best
 exclude={o.name for r in rigs.values() for o in r.children_recursive}
 def sole_samples(o):
  # Use lowest actual evaluated FOOT mesh vertices, not a bounding-box center ray.
@@ -68,6 +84,7 @@ def foot_contact(frame,n,role,o):
 for fr in F.FR:
  n,s0,s1=shot(fr);t=(fr-s0)/24;T=(fr-1)/24;S.frame_set(fr);bpy.context.view_layer.update();update(n,t,T);bpy.context.view_layer.update()
  native_near(fr,n)
+ prepare_support(exclude)
  for role,rig in rigs.items():
   if role=='hero' and pose(n,t,T,'hero')[1].y>=50:continue
   if role=='dad' and pose(n,t,T,'dad')[1].y>=50:continue
@@ -95,6 +112,6 @@ for fr in F.FR:
   reveal.append({'frame':fr,'seconds':round(t,3),'lake_visible':not F.SEA.hide_render,'expected':t>=4.78})
  print('SAMPLE',fr,n,'t',round(t,3),flush=True)
 root=Path(F.OUT);root.mkdir(parents=True,exist_ok=True)
-report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'planted_phase':planted,'named_contact_timeline':temporal,'dam_reveal':reveal}
+report={'status':'sampled native near/lens and named geometric checks only; no motion/audio approval','frames':F.FR,'cut_count':len(set(shot(f)[0] for f in F.FR)),'support_method':'evaluated visible-only object raycast; same sole vertices/.10 & >=2/>=.40 thresholds','near_threshold':'original near.py z>.8 <3, abs(x)<.6z abs(y)<z','near_hits':near,'foot_support':physical,'planted_phase':planted,'named_contact_timeline':temporal,'dam_reveal':reveal}
 (root/'sampled-qa.json').write_text(json.dumps(report,indent=2))
 print('NEAR_HITS',len(near),'FOOT_SAMPLES',len(physical),'PLANTED_FAIL',sum(not x['pass'] for x in planted),'HAND_SAMPLES',len(temporal),'REVEAL',reveal,flush=True)
