@@ -245,6 +245,67 @@ def contact_sphere(rig,part,desired,radius=.72,floor_z=None):
  assert abs(surface_gap(trees,q,radius))<.015
  return q
 
+# This 01c camera deliberately excludes evaluated head/hair geometry, without hiding native meshes.
+# Owner pose and prop remain identical to the accepted tangent proof. Choose one stable camera from
+# nearby native cinematic lenses; inspect actual head/ball projections before any still is made.
+MYSTERY_CAMERA=None
+def mystery_head_boxes():
+ dg=bpy.context.evaluated_depsgraph_get();out={}
+ for o in G.children_recursive:
+  if o.type!='MESH' or o.hide_render:continue
+  name=o.name.lower().replace(' ','')
+  if not any(k in name for k in ('head','hair','face','eyelash','eyebrow','glasses','hat','eye','bun')):continue
+  ev=o.evaluated_get(dg);out[o.name]=[ev.matrix_world@V(c) for c in ev.bound_box]
+ assert out,'Native Grandma head/hair geometry required for mystery framing'
+ return out
+def mystery_ball_points():
+ c=V(ball.location)
+ return [c+V((x*.72,y*.72,z*.72)) for x in (-1,1) for y in (-1,1) for z in (-1,1)]
+def mystery_project(points,pos,rot,fr):
+ inv=rot.inverted();q=[inv@(v-pos) for v in points]
+ if any(v.z>=-0.8 for v in q):return None
+ a=[(v.x/-v.z,v.y/-v.z) for v in q]
+ return ((min(x for x,y in a)-fr[0])/(fr[1]-fr[0]),(max(x for x,y in a)-fr[0])/(fr[1]-fr[0]),(min(y for x,y in a)-fr[2])/(fr[3]-fr[2]),(max(y for x,y in a)-fr[2])/(fr[3]-fr[2]))
+def mystery_intersects(box,margin=.02):
+ return box is None or (box[1]>=-margin and box[0]<=1+margin and box[3]>=-margin and box[2]<=1+margin)
+def mystery_camera():
+ global MYSTERY_CAMERA
+ if MYSTERY_CAMERA is not None:return MYSTERY_CAMERA
+ dg=bpy.context.evaluated_depsgraph_get();head=mystery_head_boxes()
+ hand=[]
+ for o in G.children_recursive:
+  if o.type=='MESH' and not o.hide_render and 'righthand' in o.name.lower().replace(' ',''):
+   ev=o.evaluated_get(dg);hand.extend(ev.matrix_world@V(c) for c in ev.bound_box)
+ assert hand,'No native right hand geometry'
+ hc=V([(min(q[i] for q in hand)+max(q[i] for q in hand))*.5 for i in range(3)])
+ bc=V(ball.location);focus=bc.lerp(hc,.42);bpoints=mystery_ball_points();choices=[]
+ az0=math.atan2(2.8,4.55)
+ for lens in (42,48,54,60,70,80):
+  CAM.data.lens=lens;vf=CAM.data.view_frame(scene=S);vs=[(p.x/-p.z,p.y/-p.z) for p in vf]
+  fr=(min(x for x,y in vs),max(x for x,y in vs),min(y for x,y in vs),max(y for x,y in vs))
+  for da in (0,-18,18,-36,36,-54,54):
+   az=az0+math.radians(da);direction=V((cos(az),sin(az),0));right=V((-sin(az),cos(az),0))
+   for dist in (5.6,6.6,7.6):
+    for el in (-.6,0,.5):
+     pos=focus+direction*dist+V((0,0,el))
+     for dx in (-.5,-.25,0,.25,.5):
+      for dz in (-.55,-.3,0,.25):
+       target=focus+right*dx+V((0,0,dz));rot=(target-pos).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1))).to_quaternion()
+       bb=mystery_project(bpoints,pos,rot,fr);hb=mystery_project(hand,pos,rot,fr)
+       if bb is None or hb is None or min(bb[0],bb[2])<.05 or max(bb[1],bb[3])>.95:continue
+       if not .25<=bb[1]-bb[0]<=.68:continue
+       hx=(hb[0]+hb[1])*.5;hy=(hb[2]+hb[3])*.5
+       if not (.12<hx<.88 and .12<hy<.88):continue
+       if any(mystery_intersects(mystery_project(v,pos,rot,fr)) for v in head.values()):continue
+       bx=(bb[0]+bb[1])*.5;by=(bb[2]+bb[3])*.5
+       # Keep enough environment and favor existing reverse camera side and a medium close-up.
+       score=abs(da)*.005+abs(lens-48)*.003+abs(bx-.42)+abs(by-.57)*.5+abs(hx-.6)*.35+abs(hy-.4)*.4+abs((bb[1]-bb[0])-.45)*.5
+       choices.append((score,pos.copy(),target.copy(),lens,5.0,-1))
+ assert choices,'No compliant native hand-only camera, keep still gate closed'
+ _,pos,target,lens,fs,roll=min(choices,key=lambda a:a[0]);MYSTERY_CAMERA=(pos,target,lens,fs,roll)
+ print('MYSTERY_NATIVE_CAMERA',list(pos),list(target),lens,'headParts',sorted(head),flush=True)
+ return MYSTERY_CAMERA
+
 def stage(f):
  global EP02_FRAMEKEY
  EP02_FRAMEKEY=float(f);T=(f-1)/24;mark=(max(1,min(2880,int(math.floor(float(f)+.5))))-1)/24;q=next((a for a in CUTS if a['start']<=mark<a['end']),CUTS[-1]);T=max(q['start'],min(q['end']-1e-7,T));p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
@@ -271,7 +332,7 @@ def stage(f):
  elif key=='01c':
   # Inside yard: owner closes gate while lifting the ball; crop at wrist/waist, no face reveal.
   pose(G,(2.2,4.8,.14),6,T,0,F.biped(yaw=6,lean=18,pitch=22,l=(-27,18,0),r=(-66,22,0),le=-42,re=-62,lk=17,rk=18),.78)
-  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=contact_sphere(G,'RightHand',h+V((.28,-.25,.11)));v=shot((h.x+4.55,h.y+2.8,h.z-.66),(h.x-.10,h.y-1.15,h.z-.65),36,5.0,-1)
+  bpy.context.view_layer.update();h=F.bone(G,'R_Wrist',(0,-.22,-.42));ball.location=contact_sphere(G,'RightHand',h+V((.28,-.25,.11)));v=mystery_camera()
  elif key=='02a':
   pileAt();see(shop,True);ball.hide_render=True
   for i,(o,_,__) in enumerate(sample):see(o,i<44+int(132*E(p,0,.96)))

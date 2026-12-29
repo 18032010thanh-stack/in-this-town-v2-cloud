@@ -144,6 +144,12 @@ def contacts_on_stage(f):
   out['Dad_Rig:cup']={'meshes':labels,'closest_vertex_gap':round(min(gaps),5) if gaps else None,'triangle_overlap_pairs':overlap,'max_vertex_interior_depth':round(max(depths),5) if depths else None}
  return out
 def reveal_geometry(frame,key):
+ if key=='01c':
+  def bb(points):
+   q=[world_to_camera_view(S,CAM,v) for v in points]
+   return [round(min(v.x for v in q),4),round(max(v.x for v in q),4),round(min(v.y for v in q),4),round(max(v.y for v in q),4)]
+  head={k:bb(v) for k,v in mystery_head_boxes().items()};ballbb=bb(mystery_ball_points())
+  return {'head_parts':head,'head_intersections':[k for k,v in head.items() if mystery_intersects(v)],'ball_box':ballbb,'ball_inside':min(ballbb[0],ballbb[2])>=.04 and max(ballbb[1],ballbb[3])<=.96}
  if key not in ('08a','08b'):return {}
  def proj(p):
   q=world_to_camera_view(S,CAM,V(p));return {'x':round(q.x,4),'y':round(q.y,4),'depth':round(q.z,4),'in_frame':bool(q.z>0 and 0<=q.x<=1 and 0<=q.y<=1)}
