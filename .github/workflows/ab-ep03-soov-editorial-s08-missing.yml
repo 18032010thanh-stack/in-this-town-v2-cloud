@@ -1,0 +1,84 @@
+name: EP03 Soov native s08 exact missing74 repair
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-soov-editorial-s08-missing.yml'
+      - 'projects/ab-ep03-soov-editorial-s08-missing/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-soov-editorial-s08-missing-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  benchmark:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - shot: s08
+            part: 1
+            frames: 842,843,844,845,846,847,848,851,852,853,854,855,856,857,858,859,860,861,862
+          - shot: s08
+            part: 2
+            frames: 863,864,865,868,869,870,871,872,873,874,875,876,877,878,879,880,881,882,883
+          - shot: s08
+            part: 3
+            frames: 884,885,886,887,888,889,890,891,892,893,894,897,898,899,900,901,902,903
+          - shot: s08
+            part: 4
+            frames: 904,905,906,907,908,909,910,911,912,913,914,915,916,917,918,919,920,921
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: author-soov
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: .render-cache/blender.tar.xz
+          key: ep03-blender-5.3.1-linux-32949925325bb85e
+      - name: Install original verified CPU Blender OpenGL
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libxkbcommon0
+          echo 'ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2  author-soov/kit/set.blend' | sha256sum -c -
+          mkdir -p .render-cache
+          if [ ! -f .render-cache/blender.tar.xz ]; then
+            curl -fL --retry 3 --retry-all-errors --connect-timeout 30 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o .render-cache/blender.tar.xz
+          fi
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  .render-cache/blender.tar.xz' | sha256sum -c -
+          tar xf .render-cache/blender.tar.xz -C "$RUNNER_TEMP"
+      - name: Native Soov exact missing74 approved editorial plates
+        env: {OMP_NUM_THREADS: '4'}
+        run: |
+          set -eu
+          export SOOV_KIT="$GITHUB_WORKSPACE/author-soov/kit"
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-soov-final"
+          d="$GITHUB_WORKSPACE/projects/ab-ep03-soov-editorial-s08-missing"
+          export EP03_CLOCK="$p/public-clock.json"
+          export EP03_BASE_FILM="$p/film.py"
+          export EP03_EDITORIAL_SHOT="${{ matrix.shot }}"
+          export EP03_EDITORIAL_SOURCE="$GITHUB_WORKSPACE/projects/ab-ep03-soov-editorial-s08-native-face/editorial.py"
+          mkdir ep03-motion-b
+          sha256sum "$p/film.py" "$p/public-clock.json" "$SOOV_KIT/set.blend" "$EP03_EDITORIAL_SOURCE" "$d/repair.py" > ep03-motion-b/render-source-sha256.txt
+          printf "native profile 75 percent 28 SPP step1, threads=4 native s08 exact missing74 shards; raw 80/82 elder central gate FAIL retained; literal contact N/A\n" > ep03-motion-b/render-profile.txt
+          trap 'cd "$GITHUB_WORKSPACE/ep03-motion-b" && find . -maxdepth 1 -type f ! -name sha256.txt -printf "%f\n" | sort | xargs -r sha256sum > sha256.txt' EXIT
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 4 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$d/repair.py" -- ep03-motion-b 75 28 list ${{ matrix.frames }}
+          cd ep03-motion-b
+          sha256sum *.jpg dense-native-gate.json raw-machine-status.json stills-receipts.json render-source-sha256.txt render-profile.txt > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep03-b-editorial-s08-missing-${{ matrix.part }}
+          path: ep03-motion-b/
+          if-no-files-found: error
+          retention-days: 3
