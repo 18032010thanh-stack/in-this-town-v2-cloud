@@ -1,4 +1,4 @@
-name: EP01 · BlockRig native FULL draft with every-frame staging
+name: EP01 · BlockRig corrected native FULL draft with every-frame combined staging
 on:
   push:
     branches: [ab-ep01-newspaper-20261229]
@@ -12,11 +12,11 @@ jobs:
   draft:
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13]
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:

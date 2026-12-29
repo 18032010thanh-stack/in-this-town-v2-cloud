@@ -133,7 +133,7 @@ export function buildTown(lib:AssetLibrary){
     // mark solving moves both feet; refresh the exact groundRig contact centre
     // with the same two FEET joints, without moving the already verified pose.
     const l=rig.jointPosition('LeftFoot').clone(),r=rig.jointPosition('RightFoot').clone(),ct=root.userData.contact;
-    if(ct){const prior=[ct.x,ct.z];ct.x=(l.x+r.x)/2;ct.z=(l.z+r.z)/2;console.log('[town-coach-contact] '+JSON.stringify({who:who.name,prior,updated:[ct.x,ct.z],feet:[l.toArray(),r.toArray()],ground:ct.ground,clearance,gaps}));}
+    if(ct){const prior=[ct.x,ct.z];ct.x=(l.x+r.x)/2;ct.z=(l.z+r.z)/2;console.log('[town-coach-contact] '+JSON.stringify({frame:4450+Math.round(t*60),who:who.name,prior,updated:[ct.x,ct.z],feet:[l.toArray(),r.toArray()],ground:ct.ground,clearance,gaps}));}
     for(let k=0;k<2;k++)console.log('[town-coach-grip]',who.name,k===0?'Right':'Left',gaps[k],best.targets[k].object.name,'clearance',clearance,'target',JSON.stringify(best.targets[k].point.toArray()),'mark',JSON.stringify(best.mark.toArray()));}
    else console.log('[town-coach-grip]',who.name,'NO_SURFACE');
   }
