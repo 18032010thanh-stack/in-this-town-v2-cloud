@@ -1,0 +1,33 @@
+name: EP01 · BlockRig valve full native 230-frame draft and staging
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-br-native-s08-draft.yml','projects/ep01-native-s08-draft/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-br-native-s08-draft
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-native-draft
+            projects/ep01-native-s08-draft
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-native-s08-draft/runner.sh 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-blockrig-native-draft-s08
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
