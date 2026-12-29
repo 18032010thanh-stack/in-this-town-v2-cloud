@@ -99,7 +99,14 @@ for fr in F.FR:
   if n=='s06b' and role=='hero':
    _,tar=climb_contacts(t);expected=[side for side,(_,attached) in tar.items() if attached];required=len(expected)
    for side,(target,attached) in tar.items():
-    h=sole_center(SR,side);temporal.append({'frame':fr,'cut':n,'foot':side,'planted':attached,'target_gap':round((h-target).length,5),'target_z':round(target.z,4),'actual_z':round(h.z,4)})
+    h=sole_center(SR,side);xyz=foot_vertices(SR,side);inner=[]
+    for rung in [o for o in props[n] if o.name.startswith('Climb foothold') and not o.hide_render]:
+     bb=[rung.matrix_world@V(w) for w in rung.bound_box];lo=V(tuple(min(v[i] for v in bb) for i in range(3)));hi=V(tuple(max(v[i] for v in bb) for i in range(3)))
+     # Count true evaluated foot vertices strictly inside a tread's solid
+     # interior. Exclude shallow .035 bevel/top contact, not deep collision.
+     count=sum(all(lo[i]+.035<v[i]<hi[i]-.035 for i in range(3)) for v in xyz)
+     if count:inner.append({'rung':rung.name,'interior_vertices':count})
+    temporal.append({'frame':fr,'cut':n,'foot':side,'planted':attached,'target_gap':round((h-target).length,5),'target_xyz':[round(v,4) for v in target],'actual_xyz':[round(v,4) for v in h],'rung_solid_interior':inner})
    supported=sum(f['supported'] for f in feet if ('L' if 'LeftFoot' in f['foot'] else 'R') in expected)
   else:supported=sum(x['supported'] for x in feet)
   planted.append({'frame':fr,'cut':n,'role':role,'required_planted_feet':required,'expected_side':expected,'supported_feet':supported,'pass':supported>=required})

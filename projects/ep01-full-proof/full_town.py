@@ -66,46 +66,52 @@ def bake_valve_grip():
  for fc in action_curves(SR):
   for k in fc.keyframe_points:k.interpolation='LINEAR'
 def climb_contacts(t):
- # Four real .70-high rung transitions. In each cycle the first foot swings
- # to the next tread while the opposite sole remains planted, then alternate.
+ # Alternate a REAL planted foot and a three-phase swing. Pull off the
+ # protruding tread, lift in front of it, then return and plant on the next.
  u=4*F.e(progress('s06b',t));j=min(3,int(u));f=u-j;low=.515+.70*j;target={}
+ def swing(v):
+  if v<.27:return -2.48-1.17*F.e(v,0,.27),low+.008+.022*F.e(v,0,.27)
+  if v<.73:return -3.65,low+.030+.825*F.e(v,.27,.73)
+  return -3.65+1.17*F.e(v,.73,.94),low+.855-.147*F.e(v,.90,1.)
  if f<=.5:
-  v=2*f;z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low-.10+.13*F.e(v)
-  target={'L':(V((-1.58,-2.48,low+.025)),True),'R':(V((-.22,-2.48,z+.025)),v<=.001 or v>=.999)}
+  v=2*f;y,z=swing(v);pelvis=low-.29+.04*F.e(v)
+  target={'L':(V((-1.58,-2.48,low+.008)),True),'R':(V((-.22,y,z)),v<=.001 or v>=.999)}
  else:
-  v=2*(f-.5);z=low+.70*F.e(v)+.14*sin(pi*v);pelvis=low+.03+.57*F.e(v)
-  target={'R':(V((-.22,-2.48,low+.725)),True),'L':(V((-1.58,-2.48,z+.025)),v<=.001 or v>=.999)}
+  v=2*(f-.5);y,z=swing(v);pelvis=low-.25+.66*F.e(v)
+  target={'R':(V((-.22,-2.48,low+.708)),True),'L':(V((-1.58,y,z)),v<=.001 or v>=.999)}
  return pelvis,target
+def foot_vertices(rig,side):
+ label=('LeftFoot' if side=='L' else 'RightFoot');ob=next(o for o in rig.children_recursive if o.type=='MESH' and label in o.name)
+ dg=bpy.context.evaluated_depsgraph_get();eo=ob.evaluated_get(dg);me=eo.to_mesh();xyz=[eo.matrix_world@v.co for v in me.vertices];eo.to_mesh_clear();return xyz
 def sole_center(rig,side):
- # Actual evaluated rigid foot mesh, not the ankle bone origin or a bounding
- # rectangle through empty space. Preserve native ankle orientation while
- # rotating the original hip/knee chain to place its sole.
- label=('LeftFoot' if side=='L' else 'RightFoot')
- ob=next(o for o in rig.children_recursive if o.type=='MESH' and label in o.name)
- dg=bpy.context.evaluated_depsgraph_get();eo=ob.evaluated_get(dg);me=eo.to_mesh()
- xyz=[eo.matrix_world@v.co for v in me.vertices];eo.to_mesh_clear()
- low=min(v.z for v in xyz);pts=[v for v in xyz if v.z<=low+.06]
+ xyz=foot_vertices(rig,side);low=min(v.z for v in xyz);pts=[v for v in xyz if v.z<=low+.06]
  return sum(pts,V((0,0,0)))/len(pts)
 def solve_native_sole(rig,side,target):
- from mathutils import Quaternion
- ankle=rig.pose.bones[side+'_Ankle'];desired=(rig.matrix_world@ankle.matrix).to_quaternion()
- # Ankle head is the real two-link endpoint. With world ankle orientation
- # preserved, the measured sole-to-head offset is constant. Solving the sole
- # directly then compensating ankle angle changes the effective CCD endpoint.
- target_head=target+(rig.matrix_world@ankle.head)-sole_center(rig,side)
- start=(rig.matrix_world@ankle.head-target_head).length
- for i in range(36):
-  for name in [side+'_Knee',side+'_Hip']:
-   pb=rig.pose.bones[name];origin=rig.matrix_world@pb.head
-   h=rig.matrix_world@ankle.head;a=h-origin;b=target_head-origin
-   if a.length<1e-5 or b.length<1e-5:continue
-   dq=a.normalized().rotation_difference(b.normalized())
-   if dq.angle>.32:dq=Quaternion().slerp(dq,.32/dq.angle)
-   q=(rig.matrix_world@pb.matrix).to_quaternion();pb.rotation_quaternion=(pb.rotation_quaternion@q.inverted()@dq@q).normalized();bpy.context.view_layer.update()
-  if (rig.matrix_world@ankle.head-target_head).length<.018:break
+ hip=rig.pose.bones[side+'_Hip'];knee=rig.pose.bones[side+'_Knee'];ankle=rig.pose.bones[side+'_Ankle']
+ H=rig.matrix_world@hip.head;K=rig.matrix_world@knee.head;A=rig.matrix_world@ankle.head
+ desired=(rig.matrix_world@ankle.matrix).to_quaternion();target_head=target+A-sole_center(rig,side)
+ a=(K-H).length;b=(A-K).length;v=target_head-H;want=v.length
+ if want<1e-6:return 999.
+ # Closed-form two-bone solve, preserving actual bind segment lengths.
+ # Bend in the native leg's current knee plane; no translation of child bones.
+ d=min(a+b-.0001,max(abs(a-b)+.0001,want));axis=v.normalized()
+ along=(a*a-b*b+d*d)/(2*d)
+ bend=(K-H)-axis*(K-H).dot(axis)
+ if bend.length<1e-5:
+  bend=V((0,1,0))-axis*axis.y
+  if bend.length<1e-5:bend=V((1,0,0))-axis*axis.x
+ desired_knee=H+axis*along+bend.normalized()*math.sqrt(max(0.,a*a-along*along))
+ target_clamped=H+axis*d
+ def turn(pb,old,new):
+  if old.length<1e-6 or new.length<1e-6:return
+  dq=old.normalized().rotation_difference(new.normalized());q=(rig.matrix_world@pb.matrix).to_quaternion()
+  pb.rotation_quaternion=(pb.rotation_quaternion@q.inverted()@dq@q).normalized();bpy.context.view_layer.update()
+ turn(hip,K-H,desired_knee-H)
+ K2=rig.matrix_world@knee.head;A2=rig.matrix_world@ankle.head
+ turn(knee,A2-K2,target_clamped-K2)
  aq=(rig.matrix_world@ankle.matrix).to_quaternion();ankle.rotation_quaternion=(ankle.rotation_quaternion@aq.inverted()@desired).normalized();bpy.context.view_layer.update()
  gap=(sole_center(rig,side)-target).length
- print('CLIMB_SOLVER',side,'initial_head_gap',round(start,4),'final_head_gap',round((rig.matrix_world@ankle.head-target_head).length,4),'sole_gap',round(gap,4),flush=True)
+ print('CLIMB_SOLVER',side,'lengths',round(a,4),round(b,4),'desired_reach',round(want,4),'clamped',round(d,4),'actual_endpoint_gap',round((rig.matrix_world@ankle.head-target_head).length,4),'sole_gap',round(gap,4),flush=True)
  return gap
 def bake_climb_grip():
  from rig import action_curves
@@ -289,7 +295,7 @@ cube('s05c','Quay coach approach decking',(0,-3.30,-.10),(3.30,2.10,.20),wood,.0
 for xx in [-1.2,1.2]:cube('s05c','Quay approach timber pile',(xx,-4.05,-2.57),(.24,.27,5.12),wood,.025)
 cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
-for j in range(5):cube('s06b','Climb foothold',(-.9,-2.53,.39+j*.7),(2.85,1.56,.25),stone)
+for j in range(5):cube('s06b','Climb foothold',(-.9,-2.53,.39+j*.7),(3.4,1.65,.25),stone)
 for id in ['s06c','s07','s07b','s08b','s08c']:festival(id)
 torch=cylinder('s07','Juggler torch',(0,-2.8,3.4),.085,1.4,wood)
 wall('s07c',h=4.6,w=11);wheel('s07c',(-1.0,-1.85,2.9));cube('s07c','Quay dam approach decking',(1.1,-2.55,-.10),(3.2,1.7,.20),wood,.04)
