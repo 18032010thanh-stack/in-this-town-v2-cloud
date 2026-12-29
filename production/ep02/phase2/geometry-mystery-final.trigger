@@ -1,1 +1,1 @@
-native strict owner head exclusion and measured slippers; selected still or affected numeric only, no video
+broaden exact native fixed mystery camera candidates; actual head out and real sphere whole in frame, still only
