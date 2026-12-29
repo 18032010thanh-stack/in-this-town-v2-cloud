@@ -1,0 +1,1 @@
+Native actual 1080x1920/60 dense HQ critical mystery/reveal uninterrupted source frames, precise physical receipts and bit-exact lossless intermediates. Reuse these accepted final segments; no full opposite scenes yet.

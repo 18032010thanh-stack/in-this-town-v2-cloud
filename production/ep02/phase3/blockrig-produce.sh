@@ -9,6 +9,7 @@ cd examples/ep02
 patch -s -p1 < "$P/a-public.patch"
 python "$P/../phase3/blockrig-detached-root-fix.py"
 python "$P/../phase3/blockrig-production-types.py"
+python "$P/../phase3/blockrig-hook-motion-fix.py"
 python - <<'PY'
 from pathlib import Path
 # Public QA frame slab contains no private narration, captions, face assets or soundtracks.

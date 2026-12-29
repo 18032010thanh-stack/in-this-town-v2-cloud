@@ -1,0 +1,56 @@
+name: EP02 BlockRig native HQ critical continuous slices
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/hq-critical-a.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-hq-critical,cancel-in-progress: false}
+jobs:
+  final:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: '01c-00', first: 360, last: 467}
+          - {id: '01c-01', first: 468, last: 575}
+          - {id: '01c-02', first: 576, last: 683}
+          - {id: '01c-03', first: 684, last: 791}
+          - {id: '01c-04', first: 792, last: 899}
+          - {id: '08a-00', first: 6480, last: 6599}
+          - {id: '08a-01', first: 6600, last: 6719}
+          - {id: '08b-00', first: 6720, last: 6839}
+          - {id: '08b-01', first: 6840, last: 6959}
+          - {id: '08b-02', first: 6960, last: 7079}
+          - {id: '08b-03', first: 7080, last: 7199}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase3/blockrig-produce.sh final ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-a-native-hq-critical-${{ matrix.id }}
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 14
