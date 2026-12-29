@@ -1,0 +1,53 @@
+name: EP01 · Soov native FINAL picture shards (private post later)
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-native-final.yml','projects/ep01-native-final/soov-final*','projects/ep01-native-final/soov-fetch-blender.sh']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-soov-native-final
+  cancel-in-progress: false
+jobs:
+  prepare-blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: projects/ep01-native-final
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: blender-5.3.1-linux-x64-32949925325bb85e
+      - run: bash projects/ep01-native-final/soov-fetch-blender.sh .render-cache/blender.tar.xz
+  final:
+    needs: prepare-blender
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-full-proof
+            projects/ep01-native-final
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: blender-5.3.1-linux-x64-32949925325bb85e
+      - run: bash projects/ep01-native-final/soov-final.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-soov-native-final-${{ matrix.shard }}
+          path: output/
+          retention-days: 1
+          if-no-files-found: error
