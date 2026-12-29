@@ -1,4 +1,4 @@
-name: EP03 Soov V7 physical prop edge contact and camera repair
+name: EP03 Soov V7 recover failed install shards only via SHA-verified cache
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -11,15 +11,38 @@ concurrency:
   group: ep03-full-stills-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  blender-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - id: restore
+        uses: actions/cache/restore@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: ep03-blender-5.3.1-linux-32949925325bb85e
+      - name: Verify or fetch official Blender once
+        run: |
+          set -eu
+          mkdir -p .render-cache
+          if [ ! -f .render-cache/blender.tar.xz ]; then
+            curl -fsSL --retry 3 --retry-all-errors --retry-delay 18 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o .render-cache/blender.tar.xz
+          fi
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  .render-cache/blender.tar.xz' | sha256sum -c -
+      - uses: actions/cache/save@v4
+        if: steps.restore.outputs.cache-hit != 'true'
+        with:
+          path: .render-cache/blender.tar.xz
+          key: ep03-blender-5.3.1-linux-32949925325bb85e
   soov-coverage:
+    needs: blender-cache
     strategy:
       fail-fast: false
       matrix:
         include:
           - part: 1
             frames: '1003,1320'
-          - part: 2
-            frames: '1637,1759'
           - part: 3
             frames: '2160'
     runs-on: ubuntu-24.04
@@ -33,15 +56,19 @@ jobs:
           ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
           path: author-soov
           persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: ep03-blender-5.3.1-linux-32949925325bb85e
+          fail-on-cache-miss: true
       - name: Install tested CPU OpenGL backend, verify source and Blender
         run: |
           set -eu
           sudo apt-get update -qq
           sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libxkbcommon0
           echo 'ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2  author-soov/kit/set.blend' | sha256sum -c -
-          curl -fsSL --retry 3 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o blender.tar.xz
-          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  blender.tar.xz' | sha256sum -c -
-          tar xf blender.tar.xz -C "$RUNNER_TEMP"
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  .render-cache/blender.tar.xz' | sha256sum -c -
+          tar xf .render-cache/blender.tar.xz -C "$RUNNER_TEMP"
       - name: Render remaining measured-cut stills only
         env: {OMP_NUM_THREADS: '2'}
         run: |
@@ -55,7 +82,7 @@ jobs:
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-soov-v7-${{ matrix.part }}
+          name: ep03-soov-v7-retry-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7
