@@ -24,15 +24,16 @@ printf '#!/bin/bash\nexec "%s" "$@" --use-gl=angle --use-angle=swiftshader --ena
 chmod +x "$wrapper";printf '%s\n' "$wrapper" >.browser-path
 npm run docs
 ./node_modules/.bin/tsc --noEmit
-# Native collide with explicitly bounded frame windows and unchanged source.
+# Exact bounded source-current windows, with per-window durable partial receipts.
 cp "$QA/critical-cli.mjs" ../../src/cli/critical-ep01.mjs
-export EP01_CRITICAL_PLAN="$QA/critical-plan.json"
-mkdir -p "$GITHUB_WORKSPACE/output"
+export EP01_CRITICAL_PLAN="$QA/critical-plan-$1.json"
+export EP01_PARTIAL_DIR="$GITHUB_WORKSPACE/output"
+mkdir -p "$EP01_PARTIAL_DIR"
+cp "$EP01_CRITICAL_PLAN" "$EP01_PARTIAL_DIR/plan.json"
 set +e
 node ../../src/cli/critical-ep01.mjs --no-roblox --every 1 2>&1 | tee "$RUNNER_TEMP/ep01-critical-native.log"
 rc=${PIPESTATUS[0]}
 set -e
-for f in collide.json motion.json critical-frames.json critical-cue-audit.json;do test -s "out/$f" && cp "out/$f" "$GITHUB_WORKSPACE/output/" || true;done
-cp "$QA/critical-plan.json" "$GITHUB_WORKSPACE/output/plan.json"
-printf '{"nativeCLIExit":%s,"scope":"picture critical temporal samples only, audio owner listening pending"}\n' "$rc" > "$GITHUB_WORKSPACE/output/status.json"
+for f in collide.json motion.json critical-frames.json critical-cue-audit.json;do test -s "out/$f" && cp "out/$f" "$EP01_PARTIAL_DIR/" || true;done
+printf '{"nativeCLIExit":%s,"scope":"picture critical temporal samples only, audio owner listening pending"}\n' "$rc" > "$EP01_PARTIAL_DIR/status.json"
 exit "$rc"

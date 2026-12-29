@@ -9,6 +9,12 @@ import {glow} from '../world/vfx';
 import {PX} from '../world/layout';
 import {wordsOf} from '../story';
 const S=(x:number)=>smooth(Math.max(0,Math.min(1,x)));
+const tripSteps=Array.from({length:3},(_,i)=>({x:0,z:-i*1.65,w:6,d:2,h:.35*(i+1)}));
+const climbSteps=Array.from({length:5},(_,i)=>({x:-1.4,z:6.55-i*1.40,w:3.1,d:1.52,h:.545+.79*i}));
+type Step={x:number,z:number,w:number,d:number,h:number};
+const actualStepGround=(base:THREE.Vector3,steps:Step[])=>(x:number,z:number)=>steps.reduce((h,k)=>Math.abs(x-base.x-k.x)<=k.w/2&&Math.abs(z-base.z-k.z)<=k.d/2?Math.max(h,k.h+base.y):h,base.y);
+type WalkPath={path:(d:number)=>{pos:THREE.Vector3;heading:number};ground?:number|((x:number,z:number)=>number);sway?:number;ankleRoll?:boolean;shinClearance?:boolean};
+
 const h=(p:Person)=>p.rig.jointPosition('Neck').add(V(0,.45,0));
 type Item={o:THREE.Object3D,p:THREE.Vector3,r:THREE.Euler};
 const groups:Record<string,string[]>={s01:['hero'],s01b:['crowd'],s01c:['hero'],s02b:['baker'],s02c:['baker','crowd'],s02d:['baker'],s03:['hero'],s03b:['crowd'],s03c:['hero','crowd'],s04:['hero','crowd'],s04b:['crowd'],s04c:['hero','crowd'],s05:['hero'],s05b:['hero'],s05c:['hero','crowd'],s06:['hero','pros'],s06b:['hero'],s06c:['crowd'],s07:['crowd'],s07b:['crowd'],s07c:['hero'],s08:['hero'],s08b:['crowd'],s08c:['crowd'],s08d:['hero','pros']};
@@ -51,8 +57,16 @@ export function buildTown(lib:AssetLibrary){
  const rain=group('s01b'),us=[umbrella(),umbrella(),umbrella()];us.forEach((o,i)=>add(rain,o,-3.5+i*3.5,6.6,-i*1.35));motion.s01b=(p,t,c)=>us.forEach((o,i)=>{const q=c.crowd[i];const hand=q.rig.jointPosition('RightHand');o.position.set(hand.x+.06,hand.y+3.2,hand.z);});
  const lottery=group('s01c');desk(lottery,0,-1);add(lottery,sign('THÔNG BÁO',['CẤM','XỔ SỐ'],'plain',3.8,3.5),0,4.2,-1.3);
  const shut=group('s02b');b(shut,3,.65*10,.7,'#81919c',-4.5,3.25,-1);b(shut,3,.65*10,.7,'#81919c',4.5,3.25,-1);b(shut,6,.55,.7,'#81919c',0,6.0,-1);b(shut,2.75,5.6,.3,'#77513c',-1.6,2.8,-.46);add(shut,sign('BAKERY',['ĐÓNG','CỬA'],'plain',1.7,2.2),-1.6,3.9,-.23);b(shut,.18,.22,.3,'#dabd6a',-.5,2.8,-.26);
- const deliver=group('s02c');const truck=bus(deliver);truck.position.set(-3.0,0,-3);const box=b(deliver,1.75,1.25,1.75,'#ead4b4',0,2.9,0);motion.s02c=(p,t,c)=>{const pt=c.baker.rig.jointPosition('RightHand');box.position.copy(pt).add(V(0,.45,.45));truck.position.z=-5+2*S(p*2)};
- const trip=group('s02d');for(let i=0;i<3;i++)b(trip,6,.35*(i+1),2,'#a5a4a0',0,.175*(i+1),-i*1.65);const falling=cake();add(trip,falling);motion.s02d=(p,t,c)=>{const hand=c.baker.rig.jointPosition('RightHand');const u=S((t-.36)/.63);falling.position.copy(hand).add(V(0,.15,.9)).lerp(V(1.25,.25,2.6),u);falling.rotation.z=-1.21*u;};
+ const deliver=group('s02c');const truck=bus(deliver);truck.position.set(-3.0,0,-3);const box=b(deliver,1.75,1.25,1.75,'#ead4b4',0,2.9,0);motion.s02c=(p,t,c)=>{const pt=c.baker.rig.jointPosition('RightHand');box.position.copy(pt).add(V(0,.45,.45));truck.position.z=-5+2*S(p*2);truck.updateWorldMatrix(true,true);
+  const rig=c.crowd[0].rig,root=rig.object,body=new THREE.Box3();
+  for(const part of ['Head','UpperTorso','LowerTorso','LeftUpperLeg','LeftLowerLeg','LeftFoot','RightUpperLeg','RightLowerLeg','RightFoot'] as const){const o=rig.parts[part];if(o)body.union(new THREE.Box3().setFromObject(o));}
+  const clear=body.min.z-new THREE.Box3().setFromObject(truck).max.z;
+  if(clear<.12){root.position.z+=.12-clear;root.updateWorldMatrix(true,true);}
+  const after=new THREE.Box3();for(const part of ['Head','UpperTorso','LowerTorso','LeftUpperLeg','LeftLowerLeg','LeftFoot','RightUpperLeg','RightLowerLeg','RightFoot'] as const){const o=rig.parts[part];if(o)after.union(new THREE.Box3().setFromObject(o));}
+  const actualClear=after.min.z-new THREE.Box3().setFromObject(truck).max.z;root.userData.deliveryClearance=actualClear;
+  const l=rig.jointPosition('LeftFoot'),r=rig.jointPosition('RightFoot');if(root.userData.contact){root.userData.contact.x=(l.x+r.x)/2;root.userData.contact.z=(l.z+r.z)/2;}
+  console.log('[town-courier-clearance]',actualClear);};
+ const trip=group('s02d');for(const q of tripSteps)b(trip,q.w,q.h,q.d,'#a5a4a0',q.x,q.h/2,q.z);const falling=cake();add(trip,falling);motion.s02d=(p,t,c)=>{const hand=c.baker.rig.jointPosition('RightHand');const u=S((t-.36)/.63);falling.position.copy(hand).add(V(0,.15,.9)).lerp(V(1.25,.25,2.6),u);falling.rotation.z=-1.21*u;};
  const blame=group('s03');add(blame,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',3.1,4.1),-2.5,3.0,1.2);b(blame,3.25,.18,.42,'#7e6550',-2.5,.92,1.1);b(blame,.25,.83,.28,'#7e6550',-2.5,.43,1.1);b(blame,1.1,.14,.75,'#7e6550',-2.5,.07,1.1);
  const sand=group('s03b');for(let j=0;j<2;j++)for(let i=0;i<4;i++){const o=shape(new THREE.SphereGeometry(1,20,12),'#bca17b');o.scale.set(.86,.34,.49);add(sand,o,-3+i*1.57+(j%2)*.45,.33+j*.60,-.15);o.rotation.y=.1*Math.sin(i+j);}
  const water=group('s03c');desk(water,0,-.5);const bottle=shape(new THREE.CylinderGeometry(.27,.32,1.02,18),'#83b9d0');add(water,bottle,0,2.74,.2);b(water,.35,.15,.35,'#2b76a2',0,3.30,.2);
@@ -115,7 +129,7 @@ export function buildTown(lib:AssetLibrary){
   }
  };
  const gate=group('s06');b(gate,9,.22,.3,'#e7b160',0,6.03,-.7);for(const x of [-4.4,4.4]){b(gate,.33,6.3,.33,'#ae5a4d',x,3.15,-.7);b(gate,.69,.15,.69,'#ae5a4d',x,.075,-.7);}add(gate,sign('LỄ HỘI',['KHÔNG','PHẬN SỰ'],'plain',2.7,2.3),0,6.15,-.6);
- const climb=group('s06b');wall(climb,0,-.2,12,4.2);for(let j=0;j<5;j++)b(climb,2.5,.23,1.25,'#9da4a9',-1.4,.43+j*.79,.81);
+ const climb=group('s06b');wall(climb,0,-.2,12,4.2);for(const q of climbSteps){const o=b(climb,q.w,q.h,q.d,'#9da4a9',q.x,q.h/2,q.z);o.name='Wall stair foothold';}
  function festival(id:string){
   const g=group(id);b(g,12,.55,5,'#77564c',0,.275,-3.0);for(let j=0;j<2;j++)b(g,.32,6,.32,'#c18454',-5.7+j*11.4,3,-5.1);b(g,12,.25,.22,'#c18454',0,5.6,-5.1);for(let j=0;j<9;j++){const flag=shape(new THREE.ConeGeometry(.42,.95,3),['#e9bb57','#b84f55','#6cb9ca'][j%3]);flag.rotation.z=Math.PI;add(g,flag,-5+j*1.25,5.1,-4.95);}return g;
  }
@@ -168,10 +182,12 @@ export function buildTown(lib:AssetLibrary){
    const hand=handPoint(cast.baker.rig,'Right',V(0,.15,0)),bb=new THREE.Box3().setFromObject(falling);
    state.cake={...boxRecord(falling),phase:S((t-.36)/.63),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand)};
   }
+  if(id==='s02c')state.courier={actualClearance:cast.crowd[0].rig.object.userData.deliveryClearance,delivery:boxRecord(truck)};
   if(id==='s05c')state.coach={...boxRecord(coach2),contacts:contacts.map(c=>{const actor=cast.all.find(q=>q.name===c.who)!;const point=handPoint(actor.rig,c.side,c.contact);return {who:c.who,side:c.side,gap:point.distanceTo(c.target),actual:point.toArray(),target:c.target.toArray()}})};
   if(id==='s06b'){
-   const r=cast.hero.rig,feet=['LeftFoot','RightFoot'].map(name=>({name,...boxRecord((r.parts as any)[name])}));
-   state.climb={rootY:r.object.position.y,expectedRung:.545+.79*Math.min(4,Math.floor(5*S(p))),feet};
+   const r=cast.hero.rig,floor=actualStepGround(origin(id),climbSteps),plants=r.object.userData.contact?.plants??[];
+   const feet=['LeftFoot','RightFoot'].map(name=>{const rec=boxRecord((r.parts as any)[name]),x=(rec.min[0]+rec.max[0])/2,z=(rec.min[2]+rec.max[2])/2;return {name,...rec,planted:plants.some((q:any)=>q.joint===name),actualFloor:floor(x,z),gap:rec.min[1]-floor(x,z)}});
+   state.climb={rootY:r.object.position.y,actualStanceGround:r.object.userData.contact?.ground,feet};
   }
   if(id==='s07'){const hand=handPoint(cast.crowd[0].rig,'Right',V(0,.15,0)),bb=new THREE.Box3().setFromObject(torch);state.torch={...boxRecord(torch),phase:S((t-1.56)/.69),hand:hand.toArray(),handBoxDistance:bb.distanceToPoint(hand)}}
   if(id==='s07c')state.reveal={lakeVisible:hiddenLake.o.visible,expected:t>=4.78,water:boxRecord(hiddenLake.o)};
@@ -189,22 +205,22 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
  const grips:any[]=[];
  for(const q of cast.all){q.rig.object.visible=false;q.tag.visible=false;if(q.laptop)q.laptop.visible=false;}
  cast.winner.visible=false;
- function put(q:Person,x:number,z:number,rot:number,expr='neutral',clip:any=C.idle,weight=1,height=0,distance?:number){
+ function put(q:Person,x:number,z:number,rot:number,expr='neutral',clip:any=C.idle,weight=1,height=0,distance?:number,walking?:WalkPath){
   q.rig.object.visible=true;q.rig.object.position.copy(base).add(V(x,0,z));q.rig.object.rotation.set(0,rot,0);
   poseAt(q.rig,[{clip:C.idle},{clip,weight,...(distance!=null?{timePosition:C.steps.layer(q.rig,distance).timePosition}: {})}],local);
   showExpression(q,expr);groundRig(q.rig,height,FEET,{preserveLift:clip===C.cheer});actingBeat(q.rig,local,{seed:seedOf(q.name),clock:local,breath:.58,stance:.48,arms:clip===C.idle});
-  if(distance!=null)C.steps.plant(q.rig,distance,{audit,ground:height,sway:.065});
+  if(distance!=null)C.steps.plant(q.rig,distance,{audit,ground:height,sway:.025,...walking});
   for(const u of (q.loose??[]))u(local,{cycles:distance==null?undefined:distance/3,wind:.23});
  }
  const look=(a:Person,b:Person)=>lookAt(a.rig,h(b),{weight:.65,body:.16});
  const turn=()=>.17*Math.sin(local*1.5);
  switch(id){
  case 's01':put(hero,1.4,0,-.30,'neutral',C.lookUp,.18);lookAt(hero.rig,base.clone().add(V(-2.4,3.6,1.25)),{weight:.58});break;
- case 's01b':for(let i=0;i<3;i++)put(c[i],-4.25+i*4.25,-i*1.35+2.2*p,.08,'happy',C.walk,.75,0,2.2*p);break;
+ case 's01b':for(let i=0;i<3;i++){const x=-4.25+i*4.25,z0=-i*1.35,d=2.2*p;put(c[i],x,z0+d,0,'happy',C.walk,.75,0,d,{path:q=>({pos:base.clone().add(V(x,0,z0+q)),heading:0}),ground:0,sway:.025});}break;
  case 's01c':put(hero,2.2,0,-.38,'knowing',C.shrug,.72);break;
  case 's02b':put(baker,1.2,-2.4,.12,'scared',C.slump,.70);break;
- case 's02c':put(baker,2.4,1.7,-.45,'surprised',C.disbelief,.7);put(c[0],-2.5,1.0,.35,'neutral',C.handOver,.55);look(baker,c[0]);break;
- case 's02d':put(baker,-.1,-1.7+2.8*S(p),.12,local>.36?'gasp':'neutral',local>.36?C.gasp:C.walk,.9,p<.38?.70:Math.max(0,.7*(1-S((p-.38)/.34))),2.8*S(p));if(local>.36){baker.rig.nudgeJoint('UpperTorso',-.52*S((local-.36)/.63),0,-.24*S((local-.36)/.63));}break;
+ case 's02c':put(baker,2.4,1.7,-.45,'surprised',C.disbelief,.7);put(c[0],-2.5,3.15,.35,'neutral',C.handOver,.55);look(baker,c[0]);break;
+ case 's02d':{const x=-.1,z0=-1.7,d=2.8*S(p),floor=actualStepGround(base,tripSteps);put(baker,x,z0+d,0,local>.36?'gasp':'neutral',local>.36?C.gasp:C.walk,.9,floor(base.x+x,base.z+z0+d),d,{path:q=>({pos:base.clone().add(V(x,0,z0+Math.max(-.5,Math.min(3.1,q)))),heading:0}),ground:floor,sway:.025,ankleRoll:true});if(local>.36){baker.rig.nudgeJoint('UpperTorso',-.52*S((local-.36)/.63),0,-.24*S((local-.36)/.63));}}break;
  case 's03':put(hero,1.25,0,-.24,'sad',C.slump,.55);lookAt(hero.rig,base.clone().add(V(-2.5,3.45,1.2)),{weight:.55});break;
  case 's03b':put(c[0],-2.9,-1.1,.24,'nervous',C.type,.83);put(c[1],2.5,-.75,-.23,'sad',C.disbelief,.5);break;
  case 's03c':put(hero,-2.50,1.60,.48,'sad',C.slump,.80);put(c[0],2.15,-1.4,-.25,'angry',C.shrug,.77);look(hero,c[0]);look(c[0],hero);break;
@@ -215,7 +231,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
  case 's05b':put(hero,3.4,2.7,-.28,'surprised',C.gasp,.55);break;
  case 's05c':put(c[0],0,3.0-.9*S(p),Math.PI,'determined',C.aim,.8);put(c[1],-3.7,-.5,Math.PI/2,'determined',C.aim,.8);put(c[2],2.8,-2.0,-1.25,'determined',C.aim,.55);put(hero,-4.15,-5.05,.72,'sad',C.slump,.85);break;
  case 's06':put(hero,-2.3,1.55,.40,'sad',C.slump,.75);put(mayor,2.25,.2,-.45,'angry',C.shrug,.85);look(hero,mayor);look(mayor,hero);break;
- case 's06b':{const rung=.545+.79*Math.min(4,Math.floor(5*S(p)));put(hero,-1.35,1.24,Math.PI,'determined',C.aim,.65,rung+.050);if(audit)for(const f of ['LeftFoot','RightFoot']){const o=hero.rig.parts[f];if(o){o.updateWorldMatrix(true,true);console.log('[town-foot]',id,f,'height-gap',new THREE.Box3().setFromObject(o).min.y-rung)}}}break;
+ case 's06b':{const x=-1.35,z0=6.55,d=5.60*S(p),floor=actualStepGround(base,climbSteps);put(hero,x,z0-d,Math.PI,'determined',C.aim,.65,floor(base.x+x,base.z+z0-d),d,{path:q=>({pos:base.clone().add(V(x,0,z0-Math.max(-.20,Math.min(5.6,q)))),heading:Math.PI}),ground:floor,sway:.025,ankleRoll:true});if(audit)for(const f of ['LeftFoot','RightFoot']){const o=hero.rig.parts[f];if(o){o.updateWorldMatrix(true,true);const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(V(0,0,0));console.log('[town-foot]',id,f,'height-gap',bb.min.y-floor(c.x,c.z))}}}break;
  case 's06c':for(let i=0;i<5;i++)put(c[i],-4.4+i*2.2,-2.4+(i%2)*.8,.1+turn(),'happy',C.cheer,.8,.55);break;
  case 's07':put(c[0],0,-1.7,.0,p>.3?'gasp':'happy',p>.3?C.gasp:C.cheer,.85,.55);put(c[1],3,-1.8,-.25,'surprised',C.gasp,.8,.55);break;
  case 's07b':for(let i=0;i<4;i++)put(c[i],-4.0+i*2.6,1.2+(i%2),.4-.2*i,'scared',C.panic,.95);break;
@@ -276,7 +292,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's05':set(V(-.2,4.65,16.8),V(-.8,3.18,0),45);break;
  case 's04b':set(V(.55,5.4,11.7),V(0,3.9,0),45);break;
  case 's06':set(V(.6,5.6,18.5),V(0,3.6,0),45);break;
- case 's06b':set(V(4.7,5.1+2.3*S(p),16.5),V(-.65,3.6+1.8*S(p),.0),47);break;
+ case 's06b':set(V(4.7,5.1+2.3*S(p),16.5),V(-.65,3.6+1.8*S(p),2.6-2.1*S(p)),47);break;
  case 's06c':set(V(1.7,8.2,21.4),V(0,3,-1.1),49);break;
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
  case 's07':set(V(-1.2,5.9,17.0),V(-.6,3.0,.2),46);break;

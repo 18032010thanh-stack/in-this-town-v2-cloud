@@ -11,7 +11,11 @@ concurrency:
 jobs:
   critical-cues:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,11 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.16.0'
-      - run: bash projects/ep01-br-critical-qa/runner.sh
+      - run: bash projects/ep01-br-critical-qa/runner.sh ${{ matrix.shard }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ep01-blockrig-native-critical-cue-qa
+          name: ep01-blockrig-native-critical-cue-qa-${{ matrix.shard }}
           path: output/
           retention-days: 3
           if-no-files-found: error

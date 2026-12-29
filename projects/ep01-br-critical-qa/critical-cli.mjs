@@ -25,7 +25,7 @@ const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "collide-"));
 const frames = new Map();
 let errors = 0;
 const browser = await openBrowser('chrome',{browserExecutable,chromiumOptions});
-try{for(const frameRange of critical.ranges) await renderFrames({
+try{for(const frameRange of critical.ranges){await renderFrames({
   composition, serveUrl, inputProps, outputDir, browserExecutable, chromiumOptions, puppeteerInstance:browser, frameRange, everyNthFrame:1, imageFormat: "jpeg", jpegQuality: 30, scale: 0.15, muted: true, // no audio: only the logs matter
   concurrency: Math.max(1, Math.min(4, os.cpus().length >> 1)), timeoutInMilliseconds: 180000,
   onStart: ({ frameCount }) => console.log(`checking ${frameCount} critical frames ${frameRange.join("-")}...`),
@@ -34,13 +34,17 @@ try{for(const frameRange of critical.ranges) await renderFrames({
     if (l.text.startsWith("COLLIDE ")) { const r = JSON.parse(l.text.slice(8)); if(expectedSet.has(r.frame))frames.set(r.frame,r);else ignored.add(r.frame); }
     else if (l.type === "error") { errors++; if (errors < 5) console.log(`  [browser error] ${l.text.slice(0, 300)}`); }
   },
-});}catch(err){errors++;console.log('critical capture error '+String(err).slice(0,400));}finally{await browser.close({silent:true});fs.rmSync(outputDir,{recursive:true,force:true});}
+});
+ const checkpoint=process.env.EP01_PARTIAL_DIR; if(checkpoint){fs.mkdirSync(checkpoint,{recursive:true});fs.writeFileSync(path.join(checkpoint,'partial-frames.json'),JSON.stringify([...frames.values()].sort((a,b)=>a.frame-b.frame)));fs.writeFileSync(path.join(checkpoint,'partial-progress.json'),JSON.stringify({reported:frames.size,expected:critical.frames.length,lastCompletedRange:frameRange,scope:critical.scope,notFinal:true}));}
+ }}catch(err){errors++;console.log('critical capture error '+String(err).slice(0,400));}finally{await browser.close({silent:true});fs.rmSync(outputDir,{recursive:true,force:true});}
 fs.mkdirSync("out",{recursive:true});
 const rows=[...frames.values()].sort((a,b)=>a.frame-b.frame);
 fs.writeFileSync("out/critical-frames.json",JSON.stringify(rows));
 const problems=[];const mark=(r,kind,detail)=>problems.push({frame:r.frame,shot:r.shot,kind,detail});
 for(let i=0;i<rows.length;i++){const r=rows[i],c=r.cue??{},prev=rows[i-1];
+ if(r.shot==="s02c"&&(!Number.isFinite(c.courier?.actualClearance)||c.courier.actualClearance<.10))mark(r,"delivery-body-clearance",c.courier);
  if(r.shot==="s05c" && (c.coach?.contacts?.length!==4 || c.coach.contacts.some(h=>h.gap>.20))) mark(r,"coach-contact",c.coach?.contacts);
+ if(r.shot==="s06b"&&c.climb?.feet?.some(f=>f.planted&&Math.abs(f.gap)>.10))mark(r,"climb-planted-surface",c.climb.feet);
  if(r.shot==="s06b" && prev?.shot===r.shot && prev.frame+1===r.frame && Math.abs(c.climb.rootY-prev.cue.climb.rootY)>.25) mark(r,"climb-single-frame-snap",{delta:c.climb.rootY-prev.cue.climb.rootY});
  if(r.shot==="s07c" && c.reveal?.lakeVisible!==c.reveal?.expected)mark(r,"reservoir-cue",c.reveal);
  if(r.shot==="s08"){const attached=c.valve?.contacts?.filter(x=>x.attached)??[];if(!attached.length||attached.some(h=>h.gap>.20))mark(r,"valve-grip",attached);}
