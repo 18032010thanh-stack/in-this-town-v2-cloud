@@ -1,0 +1,39 @@
+name: EP01 · Soov S04b isolated native HQ FULL printer repair
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-native-press-repair-full.yml','projects/ep01-soov-press-repair-full/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-soov-native-press-repair-full
+  cancel-in-progress: false
+jobs:
+  final:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [20,21]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-full-proof
+            projects/ep01-native-final
+            projects/ep01-soov-press-repair-full
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: .render-cache/blender.tar.xz
+          key: blender-5.3.1-linux-x64-32949925325bb85e
+      - run: bash projects/ep01-soov-press-repair-full/full.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-soov-native-press-repair-full-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
