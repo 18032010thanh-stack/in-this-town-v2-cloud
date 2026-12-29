@@ -239,7 +239,42 @@ fingers=[B('Long visitor finger '+str(i),(0,0,0),(.17,.16,1.0),charcoal,.055) fo
 for o in fingers:o.hide_render=True
 endfill=area('Under-table practical bounce',(-3,-4,1.1),(0,-1.2,1.4),(1,.66,.38),165,3.4);endfill.hide_render=True
 drag_rug=B('Movable drag rug',(0,-2,.07),(5.1,3.30,.1),rug,.09)
-for groups in [room,bed,dog,living,bank,dining,hall,stairs,{pillow,drag_rug}]:
+fold_mesh=bpy.data.meshes.new('Lifted rug continuous mesh');fold_rug=fx.obj('Lifted rug continuous edge',fold_mesh,rug);fold_rug.hide_render=True
+solid=fold_rug.modifiers.new('Rug thickness','SOLIDIFY');solid.thickness=.045;solid.offset=-1
+orig_cloth=next(o for o in under_objects if o.name.startswith('Woven hanging cloth'));orig_stripe=next(o for o in under_objects if o.name.startswith('Sewn linen stripe'))
+lifts={}
+for src in (orig_cloth,orig_stripe):
+ dup=src.copy();dup.data=src.data.copy();dup.name=src.name+' raised edge';S.collection.objects.link(dup);dup.hide_render=True;lifts[src]=dup
+def folded_rug(center,points):
+ # One contiguous textile, main bed remains flat beneath the elder. Raised left edge interpolates to the real hands.
+ yy0,yy1=center-1.65,center+1.65
+ if not all(-3.35<p.x<-1.70 and yy0+.05<p.y<yy1-.05 and .07<p.z<1.05 for p in points):return False
+ pp=sorted(points,key=lambda p:p.y)
+ if abs(pp[1].y-pp[0].y)<.10:return False
+ anchors=[V((-2.55,yy0,.13)),*pp,V((-2.55,yy1,.13))]
+ ys=sorted(set([yy0+(yy1-yy0)*i/20 for i in range(21)]+[p.y for p in pp]));us=[0,.08,.16,.24,.36,.52,.72,1.0]
+ verts=[];faces=[]
+ for y in ys:
+  j=next(i for i in range(len(anchors)-1) if anchors[i].y-1e-7<=y<=anchors[i+1].y+1e-7)
+  a,b=anchors[j],anchors[j+1];t=(y-a.y)/max(.0001,b.y-a.y);t=t*t*(3-2*t);edge=a.lerp(b,t)
+  for u in us:
+   w=max(0,1-u/.22);w=w*w*(3-2*w)
+   verts.append((-2.55+5.10*u+(edge.x+2.55)*w,y,.13+(edge.z-.13)*w))
+ for j in range(len(ys)-1):
+  for i in range(len(us)-1):
+   n=j*len(us)+i;faces.append((n,n+1,n+1+len(us),n+len(us)))
+ fold_mesh.clear_geometry();fold_mesh.from_pydata(verts,[],faces);fold_mesh.update();fold_rug.hide_render=False;bpy.context.view_layer.update();return True
+def raised_cloth(goal,point):
+ delta=V(point)-V(goal)
+ if delta.length>.75 or point.z<1.15 or point.z>2.4:return False
+ for src,dup in lifts.items():
+  inv=dup.matrix_world.inverted().to_3x3();d=inv@delta
+  for sv,v in zip(src.data.vertices,dup.data.vertices):
+   p=sv.co;w=exp(-((p.x-goal.x)/.45)**2)*max(0,min(1,(2.99-p.z)/1.35))**1.2
+   v.co=p+d*w
+  dup.data.update();src.hide_render=True;dup.hide_render=False
+ bpy.context.view_layer.update();return True
+for groups in [room,bed,dog,living,bank,dining,hall,stairs,{pillow,drag_rug,fold_rug}|set(lifts.values())]:
  for o in groups:o.hide_render=True
 # Native direction helpers set author shared-axis quaternion directly. Anchor pose to actual joints.
 def clear_pose(r):
@@ -325,6 +360,10 @@ def precise(r,side,goal,shift=0,wristup=.17):
  e,point,name=hand_surface_detail(r,side,goal)
  print('NATIVE PRECISION',r.name,side,name,round(e,4),flush=True)
  return e
+def mesh_point(o,target):
+ d=bpy.context.evaluated_depsgraph_get();ev=o.evaluated_get(d);hit,p,n,i=ev.closest_point_on_mesh(ev.matrix_world.inverted()@V(target))
+ if not hit:raise RuntimeError('Native prop closest surface failed '+o.name)
+ return ev.matrix_world@p
 def actor_bounds(r):
  d=bpy.context.evaluated_depsgraph_get();pts=[v.matrix_world@V(q) for o in native_mesh[r] if o.type=='MESH' and not o.hide_render for v in [o.evaluated_get(d)] for q in v.bound_box]
  return min(p.z for p in pts),max(p.z for p in pts)
@@ -355,7 +394,8 @@ def restored(r):
 def stage(f):
  shot=next(s for s in CLOCK if s['start24']<=f<=s['end24'])
  action=shot['action'];kind=shot['stage'];T=(f-1)/24;u=(f-shot['start24'])/max(1,shot['end24']-shot['start24']);br=1.1*sin(tau*.42*T);k=envelope(.18,.83,u);ramp=envelope(.05,.8,u)
- S.frame_set(f);endfill.hide_render=True;pillow.rotation_euler=(0,0,0)
+ S.frame_set(f);endfill.hide_render=True;pillow.rotation_mode='XYZ';pillow.rotation_euler=(0,0,0);pillow.scale=(1,1,1);fold_rug.hide_render=True
+ for dup in lifts.values():dup.hide_render=True
  for o in fingers:o.hide_render=True
  visitor_wardrobe(action in ('bed-danger','tall','knees','under','reach','pull','exit'));CONTACT=[]
  for o in room|bed|dog|living|bank|dining|hall|stairs|{pillow,drag_rug}|under_objects:o.hide_render=True
@@ -385,7 +425,7 @@ def stage(f):
    if k<.82:
     from bpy_extras.object_utils import world_to_camera_view
     # Choose physically supported native horizontal rig before selecting the camera.
-    camera_p=V((-.82,-2.65,.78));tg=V((.04,.60,.77));CAM.location=camera_p;CAM.rotation_quaternion=(tg-camera_p).to_track_quat('-Z','Y');CAM.data.lens=20;CAM.data.dof.focus_distance=(tg-camera_p).length
+    camera_p=V((-.54,-3.1,.88));tg=V((.45,.35,.69));CAM.location=camera_p;CAM.rotation_quaternion=(tg-camera_p).to_track_quat('-Z','Y');CAM.data.lens=16;CAM.data.dof.focus_distance=(tg-camera_p).length
     bpy.context.view_layer.update();best=None
     for tilt0 in (-pi/2,pi/2):
      for dt in (-.22,0,.22):
@@ -424,7 +464,7 @@ def stage(f):
   if action=='under':CAM.location=under_cam[0]
   if action=='pull':
    if k<.82:
-    CAM.location=V((-.82,-2.65,.78));tg=V((.04,.60,.77));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=20;CAM.data.dof.focus_distance=(tg-CAM.location).length
+    CAM.location=V((-.54,-3.1,.88));tg=V((.45,.35,.69));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=16;CAM.data.dof.focus_distance=(tg-CAM.location).length
    else:
     CAM.location=under_cam[0];CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3]
   if action=='exit':
@@ -474,11 +514,23 @@ def stage(f):
   place(SR,.72,cape(regular(l=(-70,9,0),r=(-79,9,0),le=-32,re=-35),T,.12),(-1.70,-.40,2.0),rot=(0,0,pi/2),support=0);face_at(SR,0)
   place(PR,.95,regular(l=(-73,5,0),r=(-84,6,0),le=-24,re=-26),(1.72,-.25,2.4),rot=(0,0,-pi/2),support=0);face_at(PR,0)
   place(GR,.90,regular(turn=-8),(3.55,2,2.5),support=0);face_at(GR,0)
-  pillow.hide_render=False;pillow.location=(.0,-.32,1.85);pillow.rotation_euler=(0,0,0)
+  pillow.hide_render=False;pillow.location=(.0,-.32,1.95);pillow.rotation_euler=(0,0,0)
   ta=pillow.location+V((-.62,-.12,.20));tb=pillow.location+V((.62,-.12,.20))
   precise(SR,'R',ta,.20,.15);precise(PR,'L',tb,.20,.15)
-  CONTACT.append(('hero pillow surface',round(hand_surface(SR,'R',ta),3)))
-  CONTACT.append(('father pillow surface',round(hand_surface(PR,'L',tb),3)))
+  # Find the real closest glove surfaces; adjust actor spacing at most .40stud without changing feet height.
+  _,pa,_=hand_surface_detail(SR,'R',pillow.location);_,pb,_=hand_surface_detail(PR,'L',pillow.location)
+  for _ in range(2):
+   vec=pb-pa;flat=V((vec.x,vec.y,0))
+   if flat.length<.1:break
+   delta=max(-.40,min(.40,(1.65-vec.length)/2));SR.location-=flat.normalized()*delta;PR.location+=flat.normalized()*delta
+   bpy.context.view_layer.update();_,pa,_=hand_surface_detail(SR,'R',pillow.location);_,pb,_=hand_surface_detail(PR,'L',pillow.location)
+  diff=pb-pa;span=diff.length
+  if .95<span<2.10:
+   pillow.location=(pa+pb)/2;pillow.rotation_euler=diff.to_track_quat('X','Z').to_euler();pillow.scale.x=max(.85,min(1.15,span/1.7))
+  bpy.context.view_layer.update()
+  ta=mesh_point(pillow,pa);tb=mesh_point(pillow,pb)
+  CONTACT.append(('hero glove to actual pillow surface',round(hand_surface(SR,'R',ta),3)))
+  CONTACT.append(('father glove to actual pillow surface',round(hand_surface(PR,'L',tb),3)))
  if action in ('sofa','shake','clock'):
   if action=='sofa':
    pose_watch=seated(br);pose_watch['Head']=(7 if u<.32 else 25+br,0,-42 if u<.32 else -12);place(DR,.80,pose_watch,(0,.70,1.99),rot=(0,0,-.78));face_at(DR,0 if u<.32 else 23)
@@ -486,7 +538,7 @@ def stage(f):
   place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.75,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
   if action=='shake':
    ls=bone(DR,'L_Shoulder',(0,0,0));rs=bone(DR,'R_Shoulder',(0,0,0));base=bone(SR,'Hips',(0,0,0))
-   tgt=min((ls,rs),key=lambda q:(q-base).length);tgt+=V((.14,0,.03));side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-tgt).length)
+   tgt=min((ls,rs),key=lambda q:(q-base).length);tgt+=V((.14,-.12,.03));side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-tgt).length)
    precise(SR,side,tgt,.28,.05);CONTACT.append(('hero elder shoulder surface',round(hand_surface(SR,side,tgt),3)))
  if action=='stairs':
   place(SR,.74,cape(regular(pitch=-20,turn=8),T,.2),(-1.95,-1.15,2.2),rot=(0,0,.3),support=0);face_at(SR,14)
@@ -494,16 +546,24 @@ def stage(f):
   drag_rug.hide_render=False;drag_rug.location=(.0,-.25-2*k,.08)
   place(DR,.85,biped(lk=4,rk=10,pitch=10),(0,-.25-2*k,.85),(-pi/2,0,-pi/2),support=.15);face_at(DR,23)
   place(SR,.68,cape(biped(lean=65+4*sin(tau*T),l=(-88,13,0),r=(-88,13,0),le=-24,re=-24,lk=101,rk=101),T,.12),(-3.45,-.42-2*k,1.45),rot=(0,0,pi/2),support=.02);face_at(SR,17)
-  goals={'L':V((-2.49,-.25-2*k+.48,.135)),'R':V((-2.49,-.25-2*k-.48,.135))}
-  # Root stays supported; independently solve both native glove surfaces, then remeasure after both arms.
-  for side,goal in goals.items():precise(SR,side,goal,0,.23)
-  for side,goal in goals.items():CONTACT.append(('rug grip surface '+side,round(hand_surface(SR,side,goal),3)))
+  goals={'L':V((-2.49,-.25-2*k+.48,.35)),'R':V((-2.49,-.25-2*k-.48,.35))}
+  for side,goal in goals.items():precise(SR,side,goal,0,.20)
+  points=[hand_surface_detail(SR,side,goal)[1] for side,goal in goals.items()]
+  lifted=folded_rug(-.25-2*k,points)
+  if lifted:drag_rug.hide_render=True
+  for (side,goal),pt in zip(goals.items(),points):
+   surface=mesh_point(fold_rug if lifted else drag_rug,pt)
+   CONTACT.append(('rug '+side+' actual cloth surface',round(hand_surface(SR,side,surface),3)))
+  print('RUG_EDGE',lifted,[list(p) for p in points],flush=True)
  if action=='curtain':
-  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(3.75,-.7,2.0),rot=(0,0,-pi/2),support=0);face_at(SR,14)
+  place(SR,.72,cape(regular(r=(-55-33*(1-k),9,0),re=-35),T,.12),(3.75,.72,2.0),rot=(0,0,-pi/2),support=0);face_at(SR,14)
   goal=V((3.0,.083-cos(7*3)*.10,1.45+.43*exp(-((3-.18)**2)/1.8)+.076*cos(7*3)))
   side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-goal).length)
   precise(SR,side,goal,.20,.08)
-  CONTACT.append(('curtain hem surface',round(hand_surface(SR,side,goal),3)))
+  _,pt,_=hand_surface_detail(SR,side,goal);raised=raised_cloth(goal,pt)
+  surface=mesh_point(lifts[orig_cloth] if raised else orig_cloth,pt)
+  CONTACT.append(('curtain actual hem surface',round(hand_surface(SR,side,surface),3)))
+  print('HEM_EDGE',raised,list(pt),flush=True)
   # Rug visible as physical reason for elder transfer.
   drag_rug.hide_render=False;drag_rug.location=(0,-2.0,.08)
  if action in ('wake','punchline'):
@@ -523,11 +583,11 @@ def stage(f):
  if action=='catch':cp=V((-.8,-11.2,4.4));tg=V((-.9,0,2.58));lens=24
  if action=='handoff':cp=V((-.8,-12,4.25));tg=V((.45,-.2,2.40));lens=23
  if action=='sofa':cp=V((-4.8,-11.5,4.4));tg=V((-1.2,.65,2.65));lens=20
- if action=='shake':cp=V((-.5,-8.8,4));tg=V((.65,.2,2.9));lens=30
+ if action=='shake':cp=V((-.5,-9.2,4.15));tg=V((.85,.2,2.65));lens=23
  if action=='clock':
   cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.32,.72,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.32,.72,u));lens=25
  if action=='drag':cp=V((-3.8,-11.8,4.5));tg=V((-1.1,-1.7,1.15));lens=24
- if action=='curtain':cp=V((5.5,-6.5,2.30));tg=V((3.05,-.12,1.65));lens=19
+ if action=='curtain':cp=V((6.25,3.85,2.50));tg=V((3.05,.28,1.60));lens=18
  if action=='knees':cp=V((4.2,-7.2,1.4));tg=V((0,1.55,2.05));lens=28
  if action in ('wake','punchline'):cp=V((.0,-6.2,1.52));tg=V((-.05,-1.3,1.38));lens=17.5
 

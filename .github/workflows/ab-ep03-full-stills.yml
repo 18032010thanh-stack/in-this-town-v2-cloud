@@ -1,4 +1,4 @@
-name: EP03 Soov V6 actual glove contact and floor support repair
+name: EP03 Soov V7 physical prop edge contact and camera repair
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -21,7 +21,7 @@ jobs:
           - part: 2
             frames: '1637,1759'
           - part: 3
-            frames: '2160,2218'
+            frames: '2160'
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -55,7 +55,7 @@ jobs:
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-soov-v6-${{ matrix.part }}
+          name: ep03-soov-v7-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7
