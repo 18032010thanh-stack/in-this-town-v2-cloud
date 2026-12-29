@@ -466,9 +466,45 @@ def stage(f):
     SR.location,SR.rotation_euler,SR.scale=best[1:4]
     for b in SR.pose.bones:b.matrix_basis=best[4][b.name]
     bpy.context.view_layer.update();mn,mx=actor_bounds(SR)
-    pull_view=(best[7],target,best[8]);CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,'R',goal),3)))
+    from mathutils.bvhtree import BVHTree
+    # Actual visible evaluated triangle geometry. A direct external ray toward the sock and glove must be unoccluded;
+    # same target object excluded because seeing any of its surface is success.
+    _,_,glove_name=hand_surface_detail(SR,'R',goal);glove=bpy.data.objects[glove_name]
+    dg=bpy.context.evaluated_depsgraph_get();trees=[]
+    for ob in S.objects:
+     if ob.type!='MESH' or ob.hide_render:continue
+     ev=ob.evaluated_get(dg)
+     if len(ev.data.vertices)==0:continue
+     tree=BVHTree.FromObject(ob,dg)
+     if tree:trees.append((ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()))
+    assert any(ob==sock for ob,_,_,_ in trees) and any(ob==glove for ob,_,_,_ in trees)
+    def center_mesh(ob):
+     ev=ob.evaluated_get(dg);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
+    def blocked(eye,target,excepts):
+     total=(target-eye).length
+     for ob,tree,m,inv in trees:
+      if ob in excepts:continue
+      a=inv@eye;b=inv@target;delta=b-a
+      if delta.length<1e-6:continue
+      hit,normal,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
+      if hit is not None and (m@hit-eye).length<total-.045:return True
+     return False
+    sc,gc=center_mesh(sock),center_mesh(glove);shoeSet=set(shoe_parts);selected=None
+    chosen=V(best[7]);extra=[(V((x,y,z)),lens) for x in (-2.6,-1.75,-.80,.30,1.30,2.2) for y in (-3.4,-2.65,-2.0) for z,lens in ((.68,16),(.92,17),(1.17,18))]
+    for eye,lens in [(chosen,best[8]),*extra]:
+     # Compute the outward camera-facing surface and distinct distal samples on the real sock.
+     orient=(eye-sc).normalized();sockpts=[mesh_point(sock,sc+orient*2),mesh_point(sock,sc+V((-.50,0,.14))),mesh_point(sock,sc+V((.50,0,.14))),mesh_point(sock,sc+V((0,-.50,.12)))]
+     glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.50,0)))]
+     shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
+     sv=sum(not blocked(eye,q,{sock}) for q in sockpts);gv=sum(not blocked(eye,q,{glove}) for q in glovepts);pv=sum(not blocked(eye,q,shoeSet) for q in shoepts)
+     direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;crop=0
+     for q in (sc,gc,*shoepts):
+      d=q-eye;t=d.dot(direction);crop+=max(0,abs(d.dot(right)/max(.03,t*tan*.5625))-.86)*100+max(0,abs(d.dot(up)/max(.03,t*tan))-.90)*80
+     score=(4-sv)*90+(2-gv)*70+(3-pv)*60+crop+abs(eye.z-.85)*.35
+     if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv)
+    pull_view=(selected[1],target,selected[2]);CONTACT.append(('actual sock visible samples /4',selected[3]));CONTACT.append(('actual glove visible samples /2',selected[4]));CONTACT.append(('actual slipper visible samples /3',selected[5]));CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,'R',goal),3)))
     CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)))
-    print('PULL_SELECTED',list(pull_view[0]),list(target),best[8],round(mn,3),round(best[0],3),flush=True)
+    print('PULL_SELECTED',list(pull_view[0]),list(target),best[8],round(mn,3),round(best[0],3),'meshVisibility',selected[3:],flush=True)
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4

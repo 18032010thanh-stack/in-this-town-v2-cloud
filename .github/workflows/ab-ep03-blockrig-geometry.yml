@@ -1,4 +1,4 @@
-name: EP03 native BlockRig V7 final two visibility gates using native actor/world rays
+name: EP03 native BlockRig V8 one remaining standing rug pull static
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -18,8 +18,6 @@ jobs:
         include:
           - part: 2
             frames: '4092'
-          - part: 3
-            frames: '6147'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -51,7 +49,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-v7-${{ matrix.part }}
+          name: ep03-blockrig-v8-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7
