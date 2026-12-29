@@ -1,4 +1,4 @@
-name: EP03 Soov native HQ floor-extension proof
+name: EP03 Soov native HQ floor-extension missing frames
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -17,7 +17,15 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - part: floor-hq-proof
+          - part: floor-hq-missing-1
+            first: 111
+            last: 124
+            profile: final
+            scale: 75
+            spp: 28
+          - part: floor-hq-missing-2
+            first: 125
+            last: 137
             profile: final
             scale: 75
             spp: 28
@@ -49,7 +57,7 @@ jobs:
           fi
           echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  .render-cache/blender.tar.xz' | sha256sum -c -
           tar xf .render-cache/blender.tar.xz -C "$RUNNER_TEMP"
-      - name: Native Soov exact author HQ floor-coverage proof
+      - name: Native Soov exact author HQ floor repair missing plates
         env: {OMP_NUM_THREADS: '4'}
         run: |
           set -eu
@@ -58,13 +66,13 @@ jobs:
           export EP03_CLOCK="$p/public-clock.json"
           mkdir ep03-motion-b
           sha256sum "$p/film.py" "$p/public-clock.json" "$SOOV_KIT/set.blend" > ep03-motion-b/render-source-sha256.txt
-          printf "native profile 75 percent 28 SPP step1, threads=4 HQ floor proof\n" > ep03-motion-b/render-profile.txt
-          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 4 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 75 28 list 109,110,138
+          printf "native profile 75 percent 28 SPP step1, threads=4 HQ floor repair\n" > ep03-motion-b/render-profile.txt
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 4 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 75 28 ${{ matrix.first }} ${{ matrix.last }} 1
           cd ep03-motion-b
           sha256sum *.jpg stills-receipts.json render-source-sha256.txt render-profile.txt > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-b-floor-hq-proof
+          name: ep03-b-${{ matrix.part }}
           path: ep03-motion-b/
           if-no-files-found: error
           retention-days: 3
