@@ -17,7 +17,7 @@ jobs:
       max-parallel: 2
       matrix:
         include:
-          - part: curtain-seven-phase-proof
+          - part: curtain-missing-39-odd
             profile: draft
             scale: 33
             spp: 10
@@ -58,13 +58,13 @@ jobs:
           export EP03_CLOCK="$p/public-clock.json"
           mkdir ep03-motion-b
           trap 'cd "$GITHUB_WORKSPACE/ep03-motion-b" && (sha256sum *.jpg > sha256.txt || true)' EXIT
-          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 33 10 list 1715,1733,1759,1781,1791,1803,1804
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t 2 -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 33 10 list 1717,1719,1721,1723,1725,1727,1729,1731,1735,1737,1739,1741,1743,1745,1747,1749,1751,1753,1755,1757,1761,1763,1765,1767,1769,1771,1773,1775,1777,1779,1783,1785,1787,1789,1793,1795,1797,1799,1801
           cd ep03-motion-b
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ep03-b-curtain-phase-proof
+          name: ep03-b-curtain-missing-39
           path: ep03-motion-b/
           if-no-files-found: error
           retention-days: 7
