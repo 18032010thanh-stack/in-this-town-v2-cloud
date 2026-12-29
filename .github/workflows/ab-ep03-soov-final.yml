@@ -1,0 +1,191 @@
+name: EP03 Soov native full final 2814 exact picture plates
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-soov-final.yml'
+      - 'projects/ab-ep03-soov-final/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-soov-final-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  final-native-picture:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - part: 0
+            first: 1
+            last: 72
+          - part: 1
+            first: 73
+            last: 144
+          - part: 2
+            first: 145
+            last: 216
+          - part: 3
+            first: 217
+            last: 288
+          - part: 4
+            first: 289
+            last: 360
+          - part: 5
+            first: 361
+            last: 432
+          - part: 6
+            first: 433
+            last: 504
+          - part: 7
+            first: 505
+            last: 576
+          - part: 8
+            first: 577
+            last: 648
+          - part: 9
+            first: 649
+            last: 720
+          - part: 10
+            first: 721
+            last: 792
+          - part: 11
+            first: 793
+            last: 864
+          - part: 12
+            first: 865
+            last: 936
+          - part: 13
+            first: 937
+            last: 1008
+          - part: 14
+            first: 1009
+            last: 1080
+          - part: 15
+            first: 1081
+            last: 1152
+          - part: 16
+            first: 1153
+            last: 1224
+          - part: 17
+            first: 1225
+            last: 1296
+          - part: 18
+            first: 1297
+            last: 1368
+          - part: 19
+            first: 1369
+            last: 1440
+          - part: 20
+            first: 1441
+            last: 1512
+          - part: 21
+            first: 1513
+            last: 1584
+          - part: 22
+            first: 1585
+            last: 1656
+          - part: 23
+            first: 1657
+            last: 1728
+          - part: 24
+            first: 1729
+            last: 1800
+          - part: 25
+            first: 1801
+            last: 1872
+          - part: 26
+            first: 1873
+            last: 1944
+          - part: 27
+            first: 1945
+            last: 2016
+          - part: 28
+            first: 2017
+            last: 2088
+          - part: 29
+            first: 2089
+            last: 2160
+          - part: 30
+            first: 2161
+            last: 2232
+          - part: 31
+            first: 2233
+            last: 2304
+          - part: 32
+            first: 2305
+            last: 2376
+          - part: 33
+            first: 2377
+            last: 2448
+          - part: 34
+            first: 2449
+            last: 2520
+          - part: 35
+            first: 2521
+            last: 2592
+          - part: 36
+            first: 2593
+            last: 2664
+          - part: 37
+            first: 2665
+            last: 2736
+          - part: 38
+            first: 2737
+            last: 2808
+          - part: 39
+            first: 2809
+            last: 2814
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: author-soov
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        id: blender-cache
+        with:
+          path: .render-cache/blender.tar.xz
+          key: ep03-blender-5.3.1-linux-32949925325bb85e
+      - name: Install original verified CPU Blender OpenGL
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1-mesa-dri libegl1 libegl-mesa0 libglx-mesa0 libxkbcommon0
+          echo 'ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2  author-soov/kit/set.blend' | sha256sum -c -
+          mkdir -p .render-cache
+          if [ ! -f .render-cache/blender.tar.xz ]; then
+            curl -fL --retry 3 --retry-all-errors --connect-timeout 30 https://download.blender.org/release/Blender5.3/blender-5.3.1-linux-x64.tar.xz -o .render-cache/blender.tar.xz
+          fi
+          echo '32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe  .render-cache/blender.tar.xz' | sha256sum -c -
+          tar xf .render-cache/blender.tar.xz -C "$RUNNER_TEMP"
+      - name: Native Soov exact author final 75 percent 28 samples
+        run: |
+          set -eu
+          export SOOV_KIT="$GITHUB_WORKSPACE/author-soov/kit"
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-soov-final"
+          export EP03_CLOCK="$p/public-clock.json"
+          mkdir ep03-motion-b
+          threads=$(nproc); if [ "$threads" -gt 4 ]; then threads=4; fi
+          export OMP_NUM_THREADS="$threads"
+          printf "verified native CPU threads=%s\n" "$threads"
+          sha256sum "$p/film.py" "$p/public-clock.json" "$SOOV_KIT/set.blend" > ep03-motion-b/render-source-sha256.txt
+          printf "native profile 75 percent 28 SPP step1, threads=%s\n" "$threads" > ep03-motion-b/render-profile.txt
+          trap 'cd "$GITHUB_WORKSPACE/ep03-motion-b" && (sha256sum *.jpg stills-receipts.json render-source-sha256.txt render-profile.txt > sha256.txt || true)' EXIT
+          "$RUNNER_TEMP/blender-5.3.1-linux-x64/blender" --gpu-backend opengl -t "$threads" -b "$SOOV_KIT/set.blend" --python-exit-code 1 -P "$p/film.py" -- ep03-motion-b 75 28 ${{ matrix.first }} ${{ matrix.last }} 1
+          cd ep03-motion-b
+          sha256sum *.jpg stills-receipts.json render-source-sha256.txt render-profile.txt > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep03-b-final-${{ matrix.part }}
+          path: ep03-motion-b/
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
