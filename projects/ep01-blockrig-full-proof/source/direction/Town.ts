@@ -159,6 +159,12 @@ export function buildTown(lib:AssetLibrary){
  for(const [id,g] of Object.entries(by)){g.position.copy(origin(id));g.visible=false;root.add(g);}
  function update(id:string,p:number,t:number,cast:Cast){for(const [key,g] of Object.entries(by))g.visible=key===id;motion[id]?.(p,t,cast);}
  function audit(id:string,camera:THREE.Camera,cast:Cast){
+  if(id==='s07'){
+   root.updateWorldMatrix(true,true);camera.updateMatrixWorld(true);
+   const box=solidTorchBox(),q:THREE.Vector3[]=[];
+   for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])q.push(V(x,y,z).project(camera));
+   console.log('[town-torch-screen]',JSON.stringify({x:[Math.min(...q.map(v=>v.x)),Math.max(...q.map(v=>v.x))],y:[Math.min(...q.map(v=>v.y)),Math.max(...q.map(v=>v.y))]}));return;
+  }
   if(id!=='s05c'&&id!=='s08')return;
   root.updateWorldMatrix(true,true);camera.updateMatrixWorld(true);
   const obj=id==='s05c'?coach2:wheel2,box=new THREE.Box3().setFromObject(obj),proj:THREE.Vector3[]=[];
@@ -278,7 +284,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's06b':set(V(4.7,5.1+2.3*S(p),16.5),V(-.65,3.6+1.8*S(p),2.6-2.1*S(p)),47);break;
  case 's06c':set(V(1.7,8.2,21.4),V(0,3,-1.1),49);break;
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
- case 's07':set(V(-1.2,5.9,17.0),V(-.6,3.0,.2),46);break;
+ case 's07':set(V(-1.8,6.9,20.4),V(-.85,2.9,.7),50);break;
  case 's07c':set(V(2.0+6*S((local-4.75)/1.0),6.2+6.6*S((local-4.75)/1.0),14+2*S((local-4.75)/1.0)),V(0,3.7,-1.7),46);break;
  case 's08':set(V(6.6,6.5,15),V(-2.35,3.0,.35),45);break;
  }

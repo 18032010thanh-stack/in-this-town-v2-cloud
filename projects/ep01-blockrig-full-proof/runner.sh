@@ -22,7 +22,7 @@ chmod +x "$wrapper";printf '%s\n' "$wrapper" >.browser-path
 npm run docs
 ./node_modules/.bin/tsc --noEmit
 # Public dummy timing uses identical measured lengths; no raw script/captions/face files/audio.
-PICKS=$(node -e 'const p=require(process.argv[1]),n=Number(process.argv[2]); const fix=new Set(["s07","s08b"]);console.log(p.filter(x=>fix.has(x.split("@")[0])).map(x=>x.startsWith("s07@")?"s07@0.44262295":x).join(" "))' "$P/picks.json" "$1")
+PICKS=$(node -e 'const p=require(process.argv[1]),n=Number(process.argv[2]); const fix=new Set(["s07"]);console.log(p.filter(x=>fix.has(x.split("@")[0])).map(x=>x.startsWith("s07@")?"s07@0.44262295":x).join(" "))' "$P/picks.json" "$1")
 mkdir -p "$GITHUB_WORKSPACE/output"
 ROBLOX=0 SCALE=.5 LOGS=1 PROPS='{"quality":"cinematic","pictureOnly":true,"cinematic":{"film":true,"review":true}}' npm run stills -- $PICKS | tee "$GITHUB_WORKSPACE/output/render.log"
 cp out/stills/*.jpg "$GITHUB_WORKSPACE/output/"
