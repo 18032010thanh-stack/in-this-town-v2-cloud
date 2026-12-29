@@ -139,7 +139,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const surface=rays.intersectObjects(bedroomGroup.children.filter(o=>o.visible),true).find(h=>h.point.y>4&&h.point.y<5.5);if(!surface)throw Error('native mattress surface unresolved');
   const restY=surface.point.y,slide=ease(Math.max(0,Math.min(1,(u-.68)/.18))),fall=ease(Math.max(0,Math.min(1,(u-.86)/.14)));lay(ong,.70,[-6.6*slide,-1.25,0],{Neck:v(-.12,0,.10)},[-PI/2,PI/2,0],restY-.20-(restY-.36)*fall,'sleepy');
   contacts.push({what:'actual duvet top and off-edge fall',surfaceY:+restY.toFixed(3),supportY:+(restY-.20-(restY-.36)*fall).toFixed(3),slide,fall});
-  pose(ro,.70,[-3.8-4.55*slide,-1.18-1.55*fall,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
+  pose(ro,.70,[-3.8-4.0*slide,-1.18+2.0*fall,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
  }
  if(a==='tall'||a==='knees'){pose(visitor,[.8,1.48,.88],[0,1.8,0],{UpperTorso:v(a==='knees'?-.70*Math.sin(u*PI):b,0,0),LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined')}
@@ -161,7 +161,10 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   pose(father,.95,[1.20,.2,0],{LeftUpperArm:v(1.2-1.08*release,0,-.12),RightUpperArm:v(1.2-1.08*release,0,.12)},[0,-PI/2,0],'happy');
   pose(mother,.9,[3.65,2,0],{Neck:v(0,.18,0)},[0,PI,0],'happy');
   travel.visible=true;const dx=.42*(1-enter)-.42*release;travel.position.copy(W([dx,-.85,2.02]));travel.rotation.y=.10;
-  const heroGoal=travel.position.clone().add(V(-.66-.40*(1-enter),.22-.18*(1-enter),0)),fatherGoal=travel.position.clone().add(V(.66+.40*release,.22-.20*release,0));
+  travel.updateMatrixWorld(true);const centerP=new THREE.Box3().setFromObject(travel).getCenter(V(0,0,0));
+  const actualPillow=(q:THREE.Vector3)=>{const dir=centerP.clone().sub(q).normalize(),shotRay=new THREE.Raycaster(q.clone().addScaledVector(dir,-2),dir);const hit=shotRay.intersectObject(travel,true)[0];if(!hit)throw Error('actual pillow grip surface unresolved');return hit.point;};
+  const hNom=travel.position.clone().add(V(-.66-.40*(1-enter),.22-.18*(1-enter),0)),fNom=travel.position.clone().add(V(.66+.40*release,.22-.20*release,0));
+  const heroGoal=enter>.97?actualPillow(hNom):hNom,fatherGoal=release<.03?actualPillow(fNom):fNom;
   const restingHero=getGrip(ro,'Right'),restingFather=getGrip(father,'Left');
   if(enter>.97)touch(ro,'Right',heroGoal,'hero pillow',.65);else if(enter>0)reachHand(ro.rig,'Right',restingHero.clone().lerp(heroGoal,enter),{followForearm:true});
   if(release<.03)touch(father,'Left',fatherGoal,'father pillow',.65);else if(release<1)reachHand(father.rig,'Left',fatherGoal.clone().lerp(restingFather,release),{followForearm:true});
@@ -214,7 +217,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[-6.1,-3.7,4.6],[0,1.15,2.65],17.5],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
   sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.7,-9.2,4.2],[.85,.2,2.65],23],clock:u<.45?[[4.25,-5.8,6.4],[6.28,4.57,7.12],35]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[5.8,-10.5,4.5],[.1,-2.6,1.20],20],curtain:[[.45,3.65,2.35],[3.1,1.20,1.65],17],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
- if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}if(a==='bed-danger'){const sl=ease(Math.max(0,Math.min(1,(u-.68)/.18))),fl=ease(Math.max(0,Math.min(1,(u-.86)/.14)));cp.x-=3.4*sl;target.x-=4.15*sl;cp.y-=1.5*fl;target.y-=2.1*fl;}
+ if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}if(a==='bed-danger'){const sl=ease(Math.max(0,Math.min(1,(u-.68)/.18))),fl=ease(Math.max(0,Math.min(1,(u-.86)/.14)));cp.x-=3.4*sl;target.x-=4.85*sl;cp.y-=1.5*fl;target.y-=2.1*fl;}
 
  if(a==='drag'){
   g.updateMatrixWorld(true);
@@ -226,8 +229,20 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const ray=new THREE.Raycaster(),blocked=(eye:THREE.Vector3,q:THREE.Vector3,obs:THREE.Object3D[],margin=.14)=>{const d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=Math.max(0,d.length()-margin);return ray.intersectObjects(obs,false).length>0;};
   const actualHandVisible=(eye:THREE.Vector3,h:THREE.Object3D)=>{const q=new THREE.Box3().setFromObject(h).getCenter(V(0,0,0)),d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=d.length()+.5;const face=ray.intersectObject(h,true)[0];if(!face)return false;ray.far=Math.max(0,face.distance-.025);return !ray.intersectObjects(allMesh.filter(o=>!belongs(o,h)),false).length;};
   const center=gripL.clone().lerp(gripR,.5),mid=center.clone().lerp(elder,.40).add(V(0,.42,0));let best:any=null;
-  const phase=1-ease(Math.min(1,u/.5));const eye=center.clone().add(V(3.3005295349424473+2.45*phase,3.7941191429227445+.65*phase,-4.8+1.65*phase));cp=eye;target=center.clone().add(V(-.13578818602302106,.39735881699510933,-.6688988642237619));lens=13.003084502959002;
-  const visibleHands=handMeshes.filter(h=>actualHandVisible(eye,h)).length,nElder=Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18));contacts.push({what:'frozen canonical rug camera actual visibility',visibleHands,blockedElder:nElder,eye:eye.toArray(),lens});
+  if(frame===3900){
+   // Select the failed start frame only using native actual scene rays. Freeze before any moving preview.
+   for(const x of [-6.8,-5.2,-3.3,3.3,5.2,6.8])for(const dz of [-5.5,-3.5,-1.5,.5,2.5,4.5])for(const y of [2.65,3.65,4.6,5.6]){
+    const eye=V(x,y,center.z+dz),handVisible=handMeshes.filter(h=>actualHandVisible(eye,h)).length,nElder=Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18)),dist=eye.distanceTo(mid);
+    if(dist<3.8)continue;const score=nElder*100+(2-handVisible)*35+Math.abs(dist-6.5)*2+Math.abs(y-3.65)*.25;
+    if(!best||score<best.score)best={eye,score,handVisible,nElder,dist};
+   }
+   if(!best)throw Error('No actual rug start camera');cp=best.eye;target=mid;const width=6.6,vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));
+   contacts.push({what:'select actual rug start camera once',visibleHands:best.handVisible,blockedElder:best.nElder,eye:cp.toArray(),cameraRelativeToGrip:cp.clone().sub(center).toArray(),targetRelativeToGrip:mid.clone().sub(center).toArray(),lens});
+  }else{
+   const phase=1-ease(Math.min(1,u/.5));const eye=center.clone().add(V(3.3005295349424473+2.45*phase,3.7941191429227445+.65*phase,-4.8+1.65*phase));cp=eye;target=center.clone().add(V(-.13578818602302106,.39735881699510933,-.6688988642237619));lens=13.003084502959002;
+   contacts.push({what:'frozen canonical rug camera actual visibility',visibleHands:handMeshes.filter(h=>actualHandVisible(eye,h)).length,blockedElder:Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18)),eye:eye.toArray(),lens});
+  }
+
 
  }
  if(a==='wake'||a==='punchline'){

@@ -17,11 +17,9 @@ jobs:
       matrix:
         include:
           - part: 1
-            frames: '923,1003,1084'
-          - part: 2
-            frames: '2095,2160,2173'
+            frames: '1003,1052,1084'
           - part: 4
-            frames: '2410'
+            frames: '2361,2410'
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -59,7 +57,7 @@ jobs:
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-soov-temporal-2-${{ matrix.part }}
+          name: ep03-soov-temporal-3-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7

@@ -17,13 +17,11 @@ jobs:
       matrix:
         include:
           - part: 1
-            frames: '285,344,2305,2507,2709'
+            frames: '344,2305,2507,2709'
           - part: 2
-            frames: '3900,4092'
-          - part: 3
-            frames: '5235,5399,5445'
+            frames: '3900'
           - part: 4
-            frames: '5900,6024,6096'
+            frames: '6024'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -55,7 +53,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-temporal-2-${{ matrix.part }}
+          name: ep03-blockrig-temporal-3-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7

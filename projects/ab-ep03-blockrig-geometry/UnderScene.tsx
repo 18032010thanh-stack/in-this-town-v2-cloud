@@ -66,14 +66,48 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
  const {ro,ong,guest,shoe,fingers,roGrip,roLeft,guestGrip,grounded,roHome,ongHome,guestHome,drape}=all.userData.actors;const contacts:any[]=[];let pullDelta=V(0,0,0);drape.position.y=0;drape.rotation.x=0;for(const f of fingers)f.visible=false;ro.rig.object.position.copy(roHome);ro.rig.object.visible=false;const k=u*u*(3-2*u); ong.rig.object.position.copy(ongHome);guest.rig.object.position.copy(guestHome);guest.rig.setPose({LeftUpperLeg:[0,0,-.05],RightUpperLeg:[.012,0,.06],LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0]});guest.rig.object.updateMatrixWorld(true);shoe.position.set(.15,0,Z-.40);shoe.children[4].visible=true;
  if(action==='reach'){guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[1.2*k,0,.15],RightLowerArm:[.25*k,0,0],UpperTorso:[-1.38*k,0,0]});groundRig(guest.rig,0,FEET);const e=reachHand(guest.rig,'Right',V(.26,.62,Z-.43),{followForearm:true});const grip=guestGrip.getWorldPosition(V(0,0,0));for(let i=0;i<3;i++){const m=fingers[i],start=grip.clone().add(V((i-1)*.24,0,0)),tip=start.clone().lerp(V(.26+(i-1)*.32,.67+.045*Math.abs(i-1),Z-.43+.10*(i-1)),.12+.88*Math.min(1,u/.45)**2*(3-2*Math.min(1,u/.45))),diff=tip.clone().sub(start);m.visible=true;m.position.copy(start.clone().lerp(tip,.5));m.scale.z=diff.length();m.quaternion.setFromUnitVectors(V(0,0,1),diff.normalize());}fingers[1].updateMatrixWorld(true);contacts.push({what:u>=.45?'native finger tip target':'intentional reach before tip arrives',error:u>=.45?fingers[1].localToWorld(V(0,0,.5)).distanceTo(V(.26,.67,Z-.43)):null,phase:Math.min(1,u/.45)});drape.position.y=.16*k;}
  if(action==='pull'||action==='exit'||action==='hold'){ong.rig.object.position.z+=1.9*(action==='pull'?k:1);shoe.children[4].visible=k<.4&&action==='pull';}
+ let actualHold:any=null;
  if(action==='hold'){
-  const rig=ro.rig;rig.object.visible=true;rig.object.scale.setScalar(.72);rig.object.position.fromArray(HOLD_PLAN.position);rig.object.rotation.set(HOLD_PLAN.rotation[0],HOLD_PLAN.rotation[1],0,'YXZ');rig.setPose(HOLD_PLAN.pose as any);rig.object.updateMatrixWorld(true);
-  const foot=ong.rig.parts.RightFoot,fb=new THREE.Box3().setFromObject(foot),fc=fb.getCenter(V(0,0,0)),surf=(q:number[])=>{const goal=V(q[0],q[1],q[2]),from=fc.clone().addScaledVector(goal.clone().sub(fc).normalize(),4),ray=new THREE.Raycaster(from,fc.clone().sub(from).normalize());return ray.intersectObject(foot,true)[0];};
-  const left=surf(HOLD_PLAN.left),right=surf(HOLD_PLAN.right);if(!left||!right)throw Error('actual two-hand surfaces unresolved');
-  reachHand(rig,'Left',left.point,{followForearm:true});reachHand(rig,'Right',right.point,{followForearm:true});rig.object.updateMatrixWorld(true);
-  const bounds=new THREE.Box3();for(const part of Object.values(rig.parts as Record<string,THREE.Mesh>))bounds.union(new THREE.Box3().setFromObject(part));rig.object.userData.contact={ground:.055,x:rig.object.position.x,z:rig.object.position.z,seated:true};
-  contacts.push({what:'canonical two-hand actual sock grip',left:roLeft.getWorldPosition(V(0,0,0)).distanceTo(left.point),right:roGrip.getWorldPosition(V(0,0,0)).distanceTo(right.point),floorGap:Math.abs(bounds.min.y-.055),height:bounds.max.y,gripSeparation:left.point.distanceTo(right.point)});
+  if(frame!==6024)throw Error('Select two-hand CTF pose only at canonical frame 6024; freeze actual proof before endpoints');
+  const rig=ro.rig;rig.object.visible=true;all.updateMatrixWorld(true);ong.rig.object.updateMatrixWorld(true);
+  const foot=ong.rig.parts.RightFoot,fb=new THREE.Box3().setFromObject(foot),fc=fb.getCenter(V(0,0,0)),joint=ong.rig.jointPosition('RightFoot',V(0,0,0)),em=ong.rig.jointPosition('LowerTorso',V(0,0,0)).lerp(ong.rig.jointPosition('Neck',V(0,0,0)),.5);
+  const surface=(d:THREE.Vector3)=>{const q=fc.clone().addScaledVector(d.normalize(),4);return new THREE.Raycaster(q,fc.clone().sub(q).normalize()).intersectObject(foot,true)[0]?.point;};
+  const pairs=[[V(1,1,.2),V(-1,1,.2)],[V(.2,1,1),V(.2,1,-1)],[V(1,.15,1),V(-1,.15,1)],[V(0,1,1),V(0,1,-1)],[V(1,.1,0),V(-1,.1,0)]].map(p=>p.map(surface)).filter(p=>p[0]&&p[1]&&p[0].distanceTo(p[1])>.25);
+  if(!pairs.length)throw Error('No distinct actual CTF ankle exterior targets');
+  const box=()=>{const b=new THREE.Box3();for(const part of Object.values(rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));return b;};
+  const base=[{pitch:.43,legs:{UpperTorso:[-.7,0,0],LeftUpperLeg:[1.3,0,0],RightUpperLeg:[1.3,0,0],LeftLowerLeg:[-1.7,0,0],RightLowerLeg:[-1.7,0,0]}},{pitch:1.45,legs:{}},{pitch:1.75,legs:{}}];
+  const candidates:any[]=[];
+  for(const state of base)for(let i=0;i<12;i++)for(const dist of [1.6,2,2.4,2.8])for(const off of [-.6,0,.6])for(const pair of pairs)for(const reverse of [false,true]){
+   const [l,r]=reverse?[pair[1],pair[0]]:[pair[0],pair[1]],yaw=i*Math.PI/6,pose={...state.legs,Neck:[-.12,0,0],LeftUpperArm:[1.4,0,-.15],RightUpperArm:[1.4,0,.15],LeftLowerArm:[.45,0,0],RightLowerArm:[.45,0,0]};
+   rig.object.scale.setScalar(.72);rig.object.rotation.set(state.pitch,yaw,0,'YXZ');rig.object.position.copy(fc).add(V(-Math.sin(yaw)*dist+Math.cos(yaw)*off,0,-Math.cos(yaw)*dist-Math.sin(yaw)*off));rig.setPose(pose as any);rig.object.updateMatrixWorld(true);rig.object.position.y+=.055-box().min.y;rig.object.updateMatrixWorld(true);
+   reachHand(rig,'Left',l,{followForearm:true});reachHand(rig,'Right',r,{followForearm:true});rig.object.updateMatrixWorld(true);
+   const b=box(),hm=rig.jointPosition('LowerTorso',V(0,0,0)).lerp(rig.jointPosition('Neck',V(0,0,0)),.5),apart=Math.hypot(hm.x-em.x,hm.z-em.z),lg=roLeft.getWorldPosition(V(0,0,0)).distanceTo(l),rg=roGrip.getWorldPosition(V(0,0,0)).distanceTo(r),gap=Math.abs(b.min.y-.055),e=Math.max(lg,rg);
+   if(e>.20||gap>.13||apart<1.50||b.max.y>2.82)continue;
+   const inter=new THREE.Box3().setFromObject(rig.parts.LeftHand).intersect(new THREE.Box3().setFromObject(rig.parts.RightHand)),sz=inter.isEmpty()?V(0,0,0):inter.getSize(V(0,0,0)),overlap=sz.x*sz.y*sz.z;
+   const score=e*5+gap*3+Math.max(0,2-apart)+overlap*10+(state.pitch<1?0:.15);
+   candidates.push({score,position:rig.object.position.toArray(),rotation:[state.pitch,yaw,0],pose,left:l.toArray(),right:r.toArray(),lg,rg,gap,apart,height:b.max.y,hip:hm.toArray(),overlap});
+  }
+  if(!candidates.length)throw Error('No grounded actual CTF dual grip candidate');
+  candidates.sort((a,b)=>a.score-b.score);
+  const applyPlan=(p:any)=>{rig.object.position.fromArray(p.position);rig.object.rotation.set(p.rotation[0],p.rotation[1],0,'YXZ');rig.setPose(p.pose);rig.object.updateMatrixWorld(true);reachHand(rig,'Left',V(...p.left as [number,number,number]),{followForearm:true});reachHand(rig,'Right',V(...p.right as [number,number,number]),{followForearm:true});all.updateMatrixWorld(true);};
+  const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;},belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};
+  let best:any=null;
+  for(const p of candidates.slice(0,8)){
+   applyPlan(p);const meshes:THREE.Object3D[]=[];all.traverse((o:any)=>{if(o.isMesh&&shown(o))meshes.push(o);});
+   const ray=new THREE.Raycaster(),seen=(eye:THREE.Vector3,h:THREE.Object3D)=>{const b=new THREE.Box3().setFromObject(h),q=b.getCenter(V(0,0,0)),s=b.getSize(V(0,0,0));let n=0;for(const pt of [q,q.clone().add(V(s.x*.24,0,0)),q.clone().add(V(-s.x*.24,0,0)),q.clone().add(V(0,s.y*.24,0)),q.clone().add(V(0,0,s.z*.24))]){const d=pt.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=d.length()+.5;const hit=ray.intersectObject(h,true)[0];if(!hit)continue;ray.far=Math.max(0,hit.distance-.025);if(!ray.intersectObjects(meshes.filter(o=>!belongs(o,h)),false).length)n++;}return n;};
+   const target=V(...p.left as [number,number,number]).lerp(V(...p.right as [number,number,number]),.5).lerp(V(...p.hip as [number,number,number]),.23);
+   for(const x of [-2.7,-1.8,-.8,.5,1.8,2.6])for(const dz of [-1.1,-.5,.4,1.3,2.2])for(const y of [.95,1.35,1.80,2.20]){
+    const eye=V(x,y,fc.z+dz),dist=eye.distanceTo(target);if(dist<1.65||dist>4.6)continue;
+    const ls=seen(eye,rig.parts.LeftHand),rs=seen(eye,rig.parts.RightHand),ss=seen(eye,foot);
+    const score=p.score+(5-ls)*1.5+(5-rs)*1.5+(5-ss)*.65+Math.abs(dist-2.8)*.15+Math.abs(y-1.4)*.12;
+    if(!best||score<best.score)best={...p,score,eye:eye.toArray(),target:target.toArray(),rays:[ls,rs,ss],footCenter:fc.toArray(),joint:joint.toArray(),candidateCount:candidates.length};
+   }
+  }
+  if(!best)throw Error('No actual CTF dual grip camera candidate');applyPlan(best);actualHold=best;
+  const l=V(...best.left as [number,number,number]),r=V(...best.right as [number,number,number]);rig.object.userData.contact={ground:.055,x:rig.object.position.x,z:rig.object.position.z,seated:true};
+  contacts.push({what:'actual CTF canonical dual grip select once',left:roLeft.getWorldPosition(V(0,0,0)).distanceTo(l),right:roGrip.getWorldPosition(V(0,0,0)).distanceTo(r),floorGap:Math.abs(box().min.y-.055),height:box().max.y,gripSeparation:l.distanceTo(r),plan:best});
  }
+
  if(action==='pull'){
   if(k<.82){
    ro.rig.object.visible=true;const rig=ro.rig;rig.object.scale.set(...PULL_PLAN.scale as [number,number,number]);
@@ -88,8 +122,8 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
   if(action==='pull'&&k>.57&&k<.80){const q=Math.min(1,(k-.57)/.10)*Math.min(1,(.80-k)/.08);guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[.75*q,0,.15],RightLowerArm:[.24*q,0,0],UpperTorso:[-.9*q,0,0]});groundRig(guest.rig,0,FEET);reachHand(guest.rig,'Right',V(.26,.62,Z-.43),{followForearm:true});const palm=guestGrip.getWorldPosition(V(0,0,0));for(let i=0;i<3;i++){const start=palm.clone().add(V((i-1)*.17,0,0)),dest=V(.26+(i-1)*.19,.67,Z-.43+.09*(i-1)),tip=start.clone().lerp(dest,.35+.65*q),d=tip.clone().sub(start),f=fingers[i];f.visible=true;f.position.copy(start.clone().lerp(tip,.5));f.scale.z=d.length();f.quaternion.setFromUnitVectors(V(0,0,1),d.normalize());}contacts.push({what:'intentional finger closure phase',progress:q});}
  } if(action==='exit'){guest.rig.object.position.z-=3.7*k;const stride=.095*Math.sin((u-.5)*Math.PI*4);guest.rig.setPose({LeftUpperLeg:[stride,0,0],RightUpperLeg:[-stride,0,0],LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[.28,0,.35],RightLowerArm:[.76,0,.12]});groundRig(guest.rig,0,FEET);const grip=guestGrip.getWorldPosition(V(0,0,0));shoe.position.copy(grip).sub(V(.04,.485,.45));shoe.children[4].visible=false;contacts.push({what:'slipper cuff side to native visitor grip',error:shoe.position.clone().add(V(.04,.485,.45)).distanceTo(grip)});}
  const held=guestGrip.getWorldPosition(V(0,0,0));const earlyPull=(action==='pull'&&k<.82)||action==='hold';
- let pos=action==='exit'?held.clone().add(V(4.3,1.15,0)):action==='reach'?V(-.66,.74,Z+2.65):action==='hold'?V(...HOLD_PLAN.eye as [number,number,number]):earlyPull?V(-.65,.83,Z+2.85).addScaledVector(pullDelta,1.0):V(-.52,.73,Z+2.45);
- let target=action==='exit'?held.clone().add(V(-.02,-.0275,-.225)):action==='reach'?V(.05,.99,Z-.71):action==='hold'?V(...HOLD_PLAN.target as [number,number,number]):earlyPull?V(.45,.69,Z-.43).addScaledVector(pullDelta,1.0):V(.04,.80,Z-.7);
+ let pos=action==='exit'?held.clone().add(V(4.3,1.15,0)):action==='reach'?V(-.66,.74,Z+2.65):action==='hold'?V(...actualHold.eye as [number,number,number]):earlyPull?V(-.65,.83,Z+2.85).addScaledVector(pullDelta,1.0):V(-.52,.73,Z+2.45);
+ let target=action==='exit'?held.clone().add(V(-.02,-.0275,-.225)):action==='reach'?V(.05,.99,Z-.71):action==='hold'?V(...actualHold.target as [number,number,number]):earlyPull?V(.45,.69,Z-.43).addScaledVector(pullDelta,1.0):V(.04,.80,Z-.7);
  if(action==='exit'||earlyPull){
   all.updateMatrixWorld(true);
   const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;},belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};

@@ -413,69 +413,16 @@ def pull_visibility(eye,blocked,sides=('L',)):
  vv=sum(not blocked(eye,q,set(shoe_parts)) for q in shoepts)
  return ss,gg,vv
 
+HOLD_PLAN={'rank': 0.5481894744823619, 'left': [0.8052787780761719, -1.6872636079788208, 0.9839103817939758], 'right': [0.7897325754165649, -0.9068650603294373, 0.9321523904800415], 'errorL': 0.03071824357479934, 'errorR': 0.0456824467694614, 'floorGap': 2.2649765014925993e-08, 'height': 2.807966947555542, 'apart': 1.8507486156132267, 'hip': [1.3382625579833984, -1.3199394941329956, 1.3336607217788696], 'position': [1.7378790378570557, -1.3199394941329956, -0.214254230260849], 'rotation': [0.0, 0.0, 4.71238899230957], 'scale': [0.6000000238418579, 0.6000000238418579, 0.6000000238418579], 'bones': {'Hips': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 2.0380003452301025], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Chest': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.45399054884910583, -0.891006588935852, 0.0], [0.0, 0.891006588935852, 0.45399054884910583, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Neck': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9387338757514954, 0.3446429371833801, 0.0], [0.0, -0.3446429371833801, 0.9387338757514954, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Head': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9945219159126282, -0.10452838242053986, 0.0], [0.0, 0.10452838242053986, 0.9945219159126282, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Hair': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Hood': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape0': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape1': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape2': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape3': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape4': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Shoulder': [[0.8318598866462708, -0.5299692749977112, 0.16474764049053192, 0.0], [-0.1796099841594696, 0.023795129731297493, 0.9834502935409546, 0.0], [-0.5251184701919556, -0.8476831912994385, -0.07539355754852295, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Elbow': [[0.9789164066314697, -0.1045658215880394, 0.17546655237674713, 0.0], [0.07368815690279007, 0.9819697737693787, 0.17408403754234314, 0.0], [-0.19050611555576324, -0.15748392045497894, 0.9689716696739197, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Wrist': [[0.9961947202682495, -0.08650609105825424, -0.010621616616845131, 0.0], [0.08715573698282242, 0.9887692332267761, 0.12140563130378723, 0.0], [6.440381561390041e-10, -0.12186937779188156, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Shoulder': [[0.8456817865371704, 0.5137920379638672, -0.14436087012290955, 0.0], [0.18361108005046844, -0.02611968107521534, 0.9826520085334778, 0.0], [0.5011080503463745, -0.8575171828269958, -0.11642685532569885, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Elbow': [[0.9913724064826965, 0.00933761801570654, -0.1307424008846283, 0.0], [-0.00662864139303565, 0.9997545480728149, 0.02113984525203705, 0.0], [0.13090769946575165, -0.02009081467986107, 0.9911909699440002, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Wrist': [[0.9961947202682495, 0.08650609105825424, 0.010621616616845131, 0.0], [-0.08715573698282242, 0.9887692332267761, 0.12140563130378723, 0.0], [-6.440381561390041e-10, -0.12186937779188156, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Hip': [[1.0, -7.986468375520417e-08, -5.1864731176465284e-08, 0.0], [7.986468375520417e-08, 0.4067366123199463, 0.9135454893112183, 0.0], [-5.186473828189264e-08, -0.9135454893112183, 0.4067366123199463, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Knee': [[1.0, 7.104345696527358e-15, -7.229435522177873e-15, 0.0], [-7.104345696527358e-15, -0.017452603206038475, -0.9998477697372437, 0.0], [-7.229435522177873e-15, 0.9998477697372437, -0.017452603206038475, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Ankle': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9925461411476135, 0.1218692883849144, 0.0], [0.0, -0.1218692883849144, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Hip': [[1.0, -7.986468375520417e-08, -5.1864731176465284e-08, 0.0], [7.986468375520417e-08, 0.4067366123199463, 0.9135454893112183, 0.0], [-5.186473828189264e-08, -0.9135454893112183, 0.4067366123199463, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Knee': [[1.0, 7.104345696527358e-15, -7.229435522177873e-15, 0.0], [-7.104345696527358e-15, -0.017452603206038475, -0.9998477697372437, 0.0], [-7.229435522177873e-15, 0.9998477697372437, -0.017452603206038475, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Ankle': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9925461411476135, 0.1218692883849144, 0.0], [0.0, -0.1218692883849144, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]]}, 'meshL': 'L • X', 'meshR': 'R • X', 'camera': [-2.5, -0.7199394702911377, 2.200000047683716], 'target': [0.9056570529937744, -1.3016393184661865, 1.033157229423523], 'lens': 17, 'visibleSock': 2, 'visibleGlove': {'L': 2, 'R': 2}, 'visibleShoe': 3, 'frame': 2410} # exact native canonical still F2410 source 251cc7d31f68a6b399c20b3799b341bb780979b7, archive18105314900; no per-frame selection
+
 def choose_hold_candidate(f):
- # Canonical single-frame selection only; no per-frame search/motion. Later frames require frozen receipt.
- if f!=2410:raise RuntimeError('Two-hand selection only at canonical still F2410')
- sc=native_center(sock);eldermid=bone(DR,'Hips',(0,0,0)).lerp(bone(DR,'Neck',(0,0,0)),.5)
- pairs=[]
- for a,b in [((0,-.5,.5),(0,.5,.5)),((-.5,0,.5),(.5,0,.5)),((-.5,-.5,.35),(.5,.5,.35))]:
-  a,b=mesh_point(sock,sc+V(a)),mesh_point(sock,sc+V(b))
-  if (a-b).length>.26:pairs.extend([(a,b),(b,a)])
- angles=[]
- for lean,hip in [(43,-80),(63,-66),(28,-92)]:
-  pp=biped(lean=lean,pitch=6,l=(-73,10,0),r=(-73,10,0),le=-40,re=-40,spread=7)
-  for lab in ('L','R'):pp[lab+'_Hip']=(hip,0,0);pp[lab+'_Knee']=(91,0,0);pp[lab+'_Ankle']=(-7,0,0)
-  angles.append(pp)
- # Broad first pass actual wrist solve, then evaluated glove-surface minimize on best candidates.
- coarse=[]
- for ai,pp in enumerate(angles):
-  for yi in range(8):
-   yaw=yi*pi/4;front=V((sin(yaw),-cos(yaw),0))
-   for d in (.95,1.35,1.75):
-    loc=sc-front*d;loc.z=1.0
-    place(SR,.60,pp,loc,(0,0,yaw),support=None)
-    mn,mx=actor_bounds(SR);SR.location.z+=.055-mn;bpy.context.view_layer.update()
-    mn,mx=actor_bounds(SR);hm=bone(SR,'Hips',(0,0,0)).lerp(bone(SR,'Neck',(0,0,0)),.5)
-    apart=V((hm.x-eldermid.x,hm.y-eldermid.y,0)).length
-    if mx>2.84 or apart<1.5:continue
-    # Rank reachability geometrically using actual native joint lengths and both wrist distances.
-    for li,(a,b) in enumerate(pairs):
-     ls=bone(SR,'L_Shoulder',(0,0,0));le=bone(SR,'L_Elbow',(0,0,0));lw=bone(SR,'L_Wrist',(0,0,0));rs=bone(SR,'R_Shoulder',(0,0,0));re=bone(SR,'R_Elbow',(0,0,0));rw=bone(SR,'R_Wrist',(0,0,0))
-     ld=(ls-le).length+(le-lw).length;rd=(rs-re).length+(re-rw).length
-     targetL=a+V((0,0,.10));targetR=b+V((0,0,.10))
-     score=max(0,(targetL-ls).length-ld)+max(0,(targetR-rs).length-rd)+.06*(abs((targetL-ls).length-ld*.82)+abs((targetR-rs).length-rd*.82))
-     coarse.append((score,ai,yaw,tuple(loc),li))
- if not coarse:raise RuntimeError('No grounded native two-hand candidate')
- best=None
- for score,ai,yaw,loc,li in sorted(coarse)[:22]:
-  a,b=pairs[li];place(SR,.60,angles[ai],loc,(0,0,yaw),support=None)
-  mn,mx=actor_bounds(SR);SR.location.z+=.055-mn;bpy.context.view_layer.update()
-  precise(SR,'L',a,0,.10);precise(SR,'R',b,0,.10)
-  mn,mx=actor_bounds(SR);hm=bone(SR,'Hips',(0,0,0)).lerp(bone(SR,'Neck',(0,0,0)),.5)
-  eL,ptL,glL=hand_surface_detail(SR,'L',a);eR,ptR,glR=hand_surface_detail(SR,'R',b)
-  gap=abs(mn-.055);apart=V((hm.x-eldermid.x,hm.y-eldermid.y,0)).length
-  rank=max(eL,eR)*12+gap*5+max(0,mx-2.84)*12+max(0,1.5-apart)*6
-  if best is None or rank<best['rank']:
-   best={'rank':rank,'left':list(a),'right':list(b),'errorL':eL,'errorR':eR,'floorGap':gap,'height':mx,'apart':apart,'hip':list(hm),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{pb.name:[list(row) for row in pb.matrix_basis] for pb in SR.pose.bones},'meshL':glL,'meshR':glR}
-  if max(eL,eR)<.04 and gap<.08 and mx<2.84 and apart>1.5:break
- show(SR,True);SR.location=best['position'];SR.rotation_euler=best['rotation'];SR.scale=best['scale']
- for pb in SR.pose.bones:pb.matrix_basis=Matrix(best['bones'][pb.name])
- bpy.context.view_layer.update();blocked=scene_ray_test();target=V(best['left']).lerp(V(best['right']),.5).lerp(V(best['hip']),.20)
- cams=[]
- for x in (-2.5,-1.8,-.8,.5,1.8,2.6):
-  for y in (sc.y-1.7,sc.y-.6,sc.y+.6,sc.y+1.7):
-   for z in (.95,1.35,1.85,2.2):
-    eye=V((x,y,z));distance=(eye-target).length
-    if not 1.65<distance<4.4:continue
-    ss,gg,vv=pull_visibility(eye,blocked,('L','R'))
-    # Early hold is explicitly ankle, both native gloves. Empty slipper belongs to other shot.
-    rank=(4-ss)*1.3+(2-gg['L'])*3+(2-gg['R'])*3+abs(distance-2.8)*.3+abs(z-1.35)*.12
-    cams.append((rank,list(eye),ss,gg,vv))
- if not cams:raise RuntimeError('No native two-hand camera candidates')
- _,eye,ss,gg,vv=min(cams,key=lambda c:c[0]);best.update({'camera':eye,'target':list(target),'lens':17,'visibleSock':ss,'visibleGlove':gg,'visibleShoe':vv,'frame':f})
- Path(OUT).mkdir(parents=True,exist_ok=True);Path(OUT,'candidate-hold-plan.json').write_text(json.dumps(best,indent=2))
- print('TWO HAND CANDIDATE',json.dumps({k:v for k,v in best.items() if k!='bones'}),flush=True)
- return best
+ q=HOLD_PLAN;show(SR,True);SR.rotation_mode='XYZ';SR.location=q['position'];SR.rotation_euler=q['rotation'];SR.scale=q['scale']
+ for pb in SR.pose.bones:pb.matrix_basis=Matrix(q['bones'][pb.name])
+ bpy.context.view_layer.update()
+ a,b=mesh_point(sock,V(q['left'])),mesh_point(sock,V(q['right']))
+ mn,mx=actor_bounds(SR);hm=bone(SR,'Hips',(0,0,0)).lerp(bone(SR,'Neck',(0,0,0)),.5);em=bone(DR,'Hips',(0,0,0)).lerp(bone(DR,'Neck',(0,0,0)),.5)
+ eL,_,glL=hand_surface_detail(SR,'L',a);eR,_,glR=hand_surface_detail(SR,'R',b)
+ return {**q,'errorL':eL,'errorR':eR,'floorGap':abs(mn-.055),'height':mx,'apart':V((hm.x-em.x,hm.y-em.y,0)).length,'meshL':glL,'meshR':glR,'surfaceDrift':max((a-V(q['left'])).length,(b-V(q['right'])).length)}
 def grip(r,side,goal,shift=.5,wristup=.35):
  goal=V(goal);wtarget=goal+V((0,0,wristup))
  for j in range(3):
@@ -536,7 +483,7 @@ def stage(f):
     if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
    if action=='hold':
     hold=choose_hold_candidate(f);pull_view=(V(hold['camera']),V(hold['target']),hold['lens'])
-    CONTACT.extend([('two actual native glove surface L',round(hold['errorL'],3)),('two actual native glove surface R',round(hold['errorR'],3)),('hero support floor gap',round(hold['floorGap'],3)),('native rig max height',round(hold['height'],3)),('hero elder torso separation',round(hold['apart'],3))])
+    CONTACT.extend([('two actual native glove surface L',round(hold['errorL'],3)),('two actual native glove surface R',round(hold['errorR'],3)),('hero support floor gap',round(hold['floorGap'],3)),('native rig max height',round(hold['height'],3)),('hero elder torso separation',round(hold['apart'],3)),('frozen both sock exterior drift',round(hold['surfaceDrift'],6))])
    elif actual_k<.82:
     delta=V((0,-1.9*(actual_k-PULL_PLAN['k']),0));goal=V(PULL_PLAN['goal'])+delta
     # Same canonical actual bone matrices, full camera translation maintains the true actor/sock relation.
@@ -653,6 +600,14 @@ def stage(f):
   if .95<span<2.10:
    pillow.location=(pa+pb)/2;pillow.rotation_euler=diff.to_track_quat('X','Z').to_euler();pillow.scale.x=max(.85,min(1.15,span/1.7))
   direction=diff.normalized() if diff.length>.1 else V((1,0,0));pillow.location=pillow.location.lerp(pb-direction*(.85*pillow.scale.x),1-enter).lerp(pa+direction*(.85*pillow.scale.x),release)
+  if release>0:
+   # Child turns the native pillow toward own chest after transfer, so father visibly releases.
+   held_dir=direction.lerp(V((.12,-.99,0)).normalized(),release).normalized()
+   pillow.rotation_euler=held_dir.to_track_quat('X','Z').to_euler()
+   pillow.location=pillow.location.lerp(pa+held_dir*(.85*pillow.scale.x),release)
+   bpy.context.view_layer.update()
+   contact=mesh_point(pillow,pa);shift=pa-contact
+   if shift.length<.45:pillow.location+=shift*release
   bpy.context.view_layer.update()
   # Use actual evaluated pillow surface, measuring departing free glove rather than a phase flag.
   ta=mesh_point(pillow,pa);tb=mesh_point(pillow,pb)
