@@ -1,0 +1,33 @@
+name: EP01 · Soov native draft retry only missing shard
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-soov-native-draft-retry.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-soov-native-draft-targeted-retry
+  cancel-in-progress: false
+jobs:
+  draft:
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [4]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-full-proof
+            projects/ep01-native-draft
+          persist-credentials: false
+      - run: bash projects/ep01-native-draft/soov.sh ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-soov-native-draft-${{ matrix.shard }}
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
