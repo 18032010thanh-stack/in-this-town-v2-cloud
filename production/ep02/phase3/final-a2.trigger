@@ -1,0 +1,1 @@
+Owner-authorized EP02 native cinematic HQ final remainder 2; actual native paired 300+300, corrected hook15+15, original dense critical source actual pass660 rows and exact RGB. Reuse 1260 critical frames; picture-only output, no private captions or narration.

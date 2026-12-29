@@ -1,0 +1,63 @@
+name: EP02 BlockRig native HQ final remainder part 1
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/final-a1.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-final-part1,cancel-in-progress: false}
+jobs:
+  final:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {id: '01a-00', first: 0, last: 119}
+          - {id: '01a-01', first: 120, last: 209}
+          - {id: '01b-00', first: 210, last: 329}
+          - {id: '01b-01', first: 330, last: 359}
+          - {id: '02a-00', first: 900, last: 1019}
+          - {id: '02a-01', first: 1020, last: 1139}
+          - {id: '02a-02', first: 1140, last: 1259}
+          - {id: '02b-00', first: 1260, last: 1379}
+          - {id: '02b-01', first: 1380, last: 1499}
+          - {id: '02b-02', first: 1500, last: 1619}
+          - {id: '02b-03', first: 1620, last: 1739}
+          - {id: '03a-00', first: 1740, last: 1859}
+          - {id: '03a-01', first: 1860, last: 1979}
+          - {id: '03a-02', first: 1980, last: 2039}
+          - {id: '03b-00', first: 2040, last: 2159}
+          - {id: '03b-01', first: 2160, last: 2279}
+          - {id: '03b-02', first: 2280, last: 2399}
+          - {id: '03b-03', first: 2400, last: 2519}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase3/blockrig-produce.sh final ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-a-native-final-${{ matrix.id }}
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 14
