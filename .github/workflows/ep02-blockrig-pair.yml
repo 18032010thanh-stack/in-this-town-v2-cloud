@@ -1,0 +1,53 @@
+name: EP02 BlockRig native paired cinematic preview
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/pair-a.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-blockrig-paired-preview,cancel-in-progress: false}
+jobs:
+  pair:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {id: 's01', first: 0, last: 888}
+          - {id: 's02', first: 912, last: 1728}
+          - {id: 's03', first: 1752, last: 2496}
+          - {id: 's04', first: 2520, last: 3288}
+          - {id: 's05', first: 3312, last: 4248}
+          - {id: 's06', first: 4272, last: 5088}
+          - {id: 's07', first: 5112, last: 6456}
+          - {id: 's08', first: 6480, last: 7176}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: upstream/blockrig
+          persist-credentials: false
+          sparse-checkout: |
+            src
+            scripts
+            examples/ctf
+            examples/template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.16.0"
+          cache: npm
+          cache-dependency-path: |
+            upstream/blockrig/package-lock.json
+            upstream/blockrig/examples/ctf/package-lock.json
+      - run: bash production/ep02/phase3/blockrig-produce.sh pair ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-a-native-pair-${{ matrix.id }}
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 14
