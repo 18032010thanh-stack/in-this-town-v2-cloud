@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 P="$PWD/production/ep02/phase2"; O="$PWD/receipt"; mkdir -p "$O"
-cd upstream/blockrig; npm ci --no-audit --no-fund
+cd upstream/blockrig; npm ci --no-audit --no-fund --onnxruntime-node-install=skip
 cp -a examples/ctf examples/ep02
 cd examples/ep02
 patch -s -p1 < "$P/a-public.patch"
@@ -15,7 +15,8 @@ Path('docs/story.md').write_text(out);Path('docs/audio.md').write_text('# Silent
 p=Path('assets/audio');p.mkdir(exist_ok=True);(p/'timings.json').write_text('{"placeholder":true,"clips":{},"music":[],"total":0}')
 p=Path('../../src/cli/stills.mjs');s=p.read_text();old='const chromiumOptions = { gl: "angle" };';assert s.count(old)==1;p.write_text(s.replace(old,'const chromiumOptions = { gl: "swangle" };').replace('l.text.slice(0, 400)', 'l.text.slice(0, 12000)'))
 PY
-npm ci --no-audit --no-fund
+npm ci --no-audit --no-fund --onnxruntime-node-install=skip
+node --input-type=module -e 'import fs from "node:fs"; import * as ort from "onnxruntime-node"; const p=JSON.parse(fs.readFileSync("node_modules/onnxruntime-node/package.json","utf8")); if(p.version!=="1.30.0")throw Error("ORT pin drift"); const sess=await ort.InferenceSession.create(Uint8Array.from(Buffer.from("CAg6QQoQCgF4EgF5IghJZGVudGl0eRILRVAwMl9DUFVfUUFaDwoBeBIKCggIARIECgIIAWIPCgF5EgoKCAgBEgQKAggBQgIQDQ==","base64")),{executionProviders:["cpu"]});const r=await sess.run({x:new ort.Tensor("float32",new Float32Array([7]),[1])});if(r.y.data[0]!==7)throw Error("CPU runtime failed");console.log("PINNED_ORT_CPU_OK",p.version,r.y.data[0])'
 npm run assets
 npm run docs
 # Native targeted corrected contact proof. Diagnostic only first; actual stills only if strict native pass.
