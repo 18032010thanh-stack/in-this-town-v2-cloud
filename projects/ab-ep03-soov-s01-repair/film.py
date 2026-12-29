@@ -558,11 +558,29 @@ def stage(f):
   # Exact native actual world mesh bounds of the broad quilt and hard mattress.
   # A little extra translation is needed: original trail clearance remained -.264 and cut through mattress/child.
   sl=envelope(.68,.86,u);travel=5.80;mark=-travel*sl
-  place(DR,.70,regular(pitch=9),(mark,-.35,4.4),(-pi/2,0,-pi/2),support=3.85);face_at(DR,23)
+  place(DR,.70,biped(lean=0,pitch=9),(mark,-.35,4.4),(-pi/2,0,-pi/2),support=3.85);face_at(DR,23)
   quilt,qb,qv,qn=world_geometry([bpy.data.objects['Blue folded quilt']])
   mattress,mb,mv,mn=world_geometry([bpy.data.objects['Ivory mattress']])
-  _,eb,_,_=world_geometry(native_mesh[DR])
-  trail=eb[1][0]-mark;bedEdge=min(qb[0][0],mb[0][0]);releaseSlide=max(0.,min(1.,(trail-bedEdge+.10)/travel))
+  _,eb,poseVerts,_=world_geometry(native_mesh[DR])
+  trail=eb[1][0]-mark;bedEdge=min(qb[0][0],mb[0][0])
+  # Solve last actual load-bearing quilt contact by replaying the same fixed native horizontal pose
+  # through its slide path, testing evaluated low vertices against real quilt triangles. Hair bbox is not support.
+  loaded=[v.copy() for v in poseVerts if v.z<=eb[0][2]+.28 and qb[0][1]-.001<=v.y<=qb[1][1]+.001]
+  def has_support(test):
+   supportZ=qb[1][2]-.05-.05*envelope(.30,.92,test);dz=supportZ-eb[0][2]
+   for v in loaded:
+    w=V((v.x-mark-travel*test,v.y,v.z+dz))
+    if not(qb[0][0]-.001<=w.x<=qb[1][0]+.001):continue
+    loc,nrm,idx,d=quilt.ray_cast(w+V((0,0,1.3)),V((0,0,-1)),1.8)
+    if loc is not None and -.24<=w.z-loc.z<=.12:return True
+   return False
+  lo=.0;hi=1.
+  if not has_support(lo):raise RuntimeError('Initial exact native quilt support missing')
+  for _ in range(18):
+   q=(lo+hi)/2
+   if has_support(q):lo=q
+   else:hi=q
+  releaseSlide=(lo+hi)/2
   lo=0.;hi=1.
   for _ in range(24):
    q=(lo+hi)/2
@@ -579,7 +597,8 @@ def stage(f):
   bpy.context.view_layer.update();_,b,_,_=world_geometry(native_mesh[DR]);DR.location.z+=support-b[0][2]
   # Child visibly steps back from the path, with native hips/legs doing the sidestep, not a teleport.
   back=envelope(.03,.68,sl);step=15*sin(tau*sl*1.4)*sin(pi*sl)
-  place(SR,.70,cape(regular(r=(-70+10*back,12,0),re=-42,turn=15,step=step),T,.18),(-3.25-2.4*sl,-1.18-1.90*back,2.4),support=0);face_at(SR,14)
+  place(SR,.70,cape(regular(r=(-70+10*back,12,0),re=-42,turn=15,step=step),T,.18),(-3.25-4.50*sl,-1.18-2.32*back,2.4),rot=(0,0,.25*back),support=0);face_at(SR,14)
+  _,hb,_,_=world_geometry(native_mesh[SR]);childFloor=min((mesh_point(o,V((-3.25-4.50*sl,-1.18-2.32*back,.1))) for o in floorObjects),key=lambda q:(q-V((-3.25-4.50*sl,-1.18-2.32*back,.1))).length);SR.location.z+=childFloor.z+.025-hb[0][2]
   place(PR,(.8,.88,1.48),regular(lk=-5,rk=-5),(.3,3.55,3),support=0)
   bpy.context.view_layer.update()
   elder,eb,ev,en=world_geometry(native_mesh[DR]);hero,hb,hv,hn=world_geometry(native_mesh[SR])
@@ -589,7 +608,7 @@ def stage(f):
    if v.z>eb[0][2]+.28 or not(qb[0][0]-.001<=v.x<=qb[1][0]+.001 and qb[0][1]-.001<=v.y<=qb[1][1]+.001):continue
    loc,normal,index,dist=quilt.ray_cast(v+V((0,0,1.3)),V((0,0,-1)),1.8)
    if loc is not None and -.24<=v.z-loc.z<=.12:actualSupport.append(float(v.z-loc.z))
-  CONTACT.extend([('off-bed slide phase',round(sl,6)),('deliberate fall phase',round(fl,6)),('native exact release U',round(releaseU,6)),('actual trailing mattress clearance',round(bedEdge-eb[1][0],6)),('actual elder minimum z',round(eb[0][2],6)),('actual floor z',round(floor.z,6)),('actual quilt support vertices',len(actualSupport)),('hard mattress triangle intersections',len(hard)),('elder child triangle intersections',len(hits)),('soft quilt contact triangle intersections',len(soft)),('actual child retreat',round(back,6))])
+  CONTACT.extend([('off-bed slide phase',round(sl,6)),('deliberate fall phase',round(fl,6)),('native exact release U',round(releaseU,6)),('native exact load-bearing release slide',round(releaseSlide,6)),('actual trailing mattress clearance',round(bedEdge-eb[1][0],6)),('actual elder minimum z',round(eb[0][2],6)),('actual floor z',round(floor.z,6)),('actual quilt support vertices',len(actualSupport)),('hard mattress triangle intersections',len(hard)),('elder child triangle intersections',len(hits)),('soft quilt contact triangle intersections',len(soft)),('actual child retreat',round(back,6)),('actual child floor gap',round(hb[0][2]-childFloor.z,6))])
   if actualSupport:CONTACT.append(('actual supported native elder vertex gap',round(min(actualSupport,key=lambda q:abs(q+.05)),6)))
   if fl>.99:CONTACT.append(('actual elder minimum floor gap',round(eb[0][2]-floor.z,6)))
  if action in ('tall','knees'):
@@ -725,7 +744,7 @@ def stage(f):
   heroend=seated(0);heroend['Head']=(-5,0,-5);heroend['Chest']=(0,0,0);place(SR,.48,cape(heroend,T,.10),(-.90,-1.35,.93),rot=(0,0,-.08),support=.10);face_at(SR,14)
  # Motion/camera direction sampled from measured clock. Native 24mm-height vertical lens.
  cp=V(shot['camera']);tg=V(shot['target']);lens=shot['lens']
- if action=='bed-danger':cp=V((-5.1-2.35*envelope(.68,.86,u),-11.5,6.35-1.25*envelope(.86,1,u)));tg=V((-.65-3.6*envelope(.68,.86,u),.15,4.60-1.8*envelope(.86,1,u)));lens=21
+ if action=='bed-danger':cp=V((-5.1-3.0*envelope(.68,.86,u),-11.8,6.35-1.25*envelope(.86,1,u)));tg=V((-.65-4.9*envelope(.68,.86,u),-.10,4.60-1.8*envelope(.86,1,u)));lens=21-3.5*envelope(.68,.86,u)
  if action in ('sofa','shake','clock'):cp=V((-3.5,-11.2,4.10));tg=V((.6,.8,2.65));lens=25
  if action=='dog':cp=V((-4.1,-8.3,6.7));tg=V((0,0,3.5));lens=29
  if action=='heels':cp=V((-.4,-8.8,1.42));tg=V((.65,-3.25,1.1));lens=22
