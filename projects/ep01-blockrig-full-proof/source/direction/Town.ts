@@ -66,21 +66,29 @@ export function buildTown(lib:AssetLibrary){
    const who=c.crowd[j],rig=who.rig,root=rig.object;const rear=j===0,axis=rear?V(0,0,1):V(-1,0,0),tangent=rear?V(1,0,0):V(0,0,1);
    const yaw=rear?Math.PI:Math.PI/2,seed=rear?V(mid.x,2.75,bounds.max.z+1):V(bounds.min.x-1,2.75,mid.z);
    const saved=Object.values(rig.bones).filter((o:any)=>o?.quaternion).map((o:any)=>[o,o.quaternion.clone()] as const),ray=new THREE.Raycaster();
-   type Option={targets:THREE.Intersection[],mark:THREE.Vector3,gaps:number[],score:number};
+   type Option={targets:THREE.Intersection[],mark:THREE.Vector3,gaps:number[],clearance:number,score:number};
    let best:Option|undefined;
    const reset=(mark:THREE.Vector3)=>{for(const [bone,q] of saved)bone.quaternion.copy(q);root.position.x=mark.x;root.position.z=mark.z;root.rotation.y=yaw;root.updateWorldMatrix(true,true);};
-   const solve=(targets:THREE.Intersection[],mark:THREE.Vector3)=>{reset(mark);const sides=['Right','Left'] as const;return sides.map((side,k)=>reachHand(rig,side,targets[k].point,{contact:V(0,.15,0),followForearm:true}));};
+   const solve=(targets:THREE.Intersection[],mark:THREE.Vector3)=>{
+    reset(mark);const sides=['Right','Left'] as const;const gaps=sides.map((side,k)=>reachHand(rig,side,targets[k].point,{contact:V(0,.15,0),followForearm:true}));
+    root.updateWorldMatrix(true,true);const body=new THREE.Box3();
+    for(const part of ['Head','UpperTorso','LowerTorso','LeftUpperLeg','LeftLowerLeg','LeftFoot','RightUpperLeg','RightLowerLeg','RightFoot'] as const){const o=rig.parts[part];if(o)body.union(new THREE.Box3().setFromObject(o));}
+    // A pusher's non-arm volume must stay entirely outside the vehicle's outer
+    // extent along its approach axis, including tires and bumper; hands alone touch.
+    const clearance=body.isEmpty()?-999:rear?body.min.z-bounds.max.z:bounds.min.x-body.max.x;
+    return {gaps,clearance};
+   };
    for(const y of [2.45,2.75,3.05])for(const spacing of [.45,.62,.76]){
     const hits:THREE.Intersection[]=[];for(const side of [1,-1]){const from=seed.clone().addScaledVector(tangent,spacing*side);from.y=y;ray.set(from,axis.clone().negate());const hit=ray.intersectObjects(meshes,false)[0];if(hit)hits.push(hit);}
     if(hits.length!==2)continue;const center=hits[0].point.clone().add(hits[1].point).multiplyScalar(.5);
     // At yaw PI the right hand lies on +X; at +PI/2 the right lies +Z.
-    for(const distance of [1.00,1.12,1.27,1.42,1.58])for(const shift of [-.18,0,.18]){
-     const mark=center.clone().addScaledVector(axis,distance).addScaledVector(tangent,shift),gaps=solve(hits,mark),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1]);
-     if(!best||score<best.score)best={targets:hits,mark,gaps,score};
-     if(score<.008)break;
+    for(const distance of [1.65,1.85,2.05,2.25,2.45,2.65])for(const shift of [-.18,0,.18]){
+     const mark=center.clone().addScaledVector(axis,distance).addScaledVector(tangent,shift),{gaps,clearance}=solve(hits,mark),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1])+15*Math.max(0,.08-clearance);
+     if(!best||score<best.score)best={targets:hits,mark,gaps,clearance,score};
+     if(Math.max(...gaps)<.02&&clearance>=.08)break;
     }
    }
-   if(best){const g=solve(best.targets,best.mark);for(let k=0;k<2;k++)console.log('[town-coach-grip]',who.name,k===0?'Right':'Left',g[k],best.targets[k].object.name,'target',best.targets[k].point.toArray(),'mark',best.mark.toArray());}
+   if(best){const {gaps,clearance}=solve(best.targets,best.mark);for(let k=0;k<2;k++)console.log('[town-coach-grip]',who.name,k===0?'Right':'Left',gaps[k],best.targets[k].object.name,'clearance',clearance,'target',JSON.stringify(best.targets[k].point.toArray()),'mark',JSON.stringify(best.mark.toArray()));}
    else console.log('[town-coach-grip]',who.name,'NO_SURFACE');
   }
  };
@@ -100,7 +108,20 @@ export function buildTown(lib:AssetLibrary){
  const thanks=group('s08d');add(thanks,sign('TIN NGÀY MAI',['CẬU BÉ','GÂY NGẬP'],'flood',2.75,3.7),-2.6,3,1.0);b(thanks,2.95,.18,.45,'#835d44',-2.6,1.1,.9);b(thanks,.27,1.0,.28,'#835d44',-2.6,.5,.9);b(thanks,1.12,.14,.74,'#835d44',-2.6,.07,.9);
  for(const [id,g] of Object.entries(by)){g.position.copy(origin(id));g.visible=false;root.add(g);}
  function update(id:string,p:number,t:number,cast:Cast){for(const [key,g] of Object.entries(by))g.visible=key===id;motion[id]?.(p,t,cast);}
- return {root,update,dispose:()=>root.traverse((o:any)=>{if(o.isMesh)o.geometry.dispose()})}
+ function audit(id:string,camera:THREE.Camera,cast:Cast){
+  if(id!=='s05c'&&id!=='s08')return;
+  root.updateWorldMatrix(true,true);camera.updateMatrixWorld(true);
+  const obj=id==='s05c'?coach2:wheel2,box=new THREE.Box3().setFromObject(obj),proj:THREE.Vector3[]=[];
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])proj.push(V(x,y,z).project(camera));
+  const screen={x:[Math.min(...proj.map(p=>p.x)),Math.max(...proj.map(p=>p.x))],y:[Math.min(...proj.map(p=>p.y)),Math.max(...proj.map(p=>p.y))]};
+  let rimVisible=0,rimInFrame=0;if(id==='s08'){
+   const meshes:THREE.Object3D[]=[];cast.hero.rig.object.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});
+   const from=camera.getWorldPosition(V(0,0,0)),ray=new THREE.Raycaster();
+   for(let i=0;i<32;i++){const a=i*Math.PI/16,point=wheel2.localToWorld(V(1.15*Math.cos(a),1.15*Math.sin(a),.12)),q=point.clone().project(camera),d=point.clone().sub(from);ray.set(from,d.clone().normalize());ray.far=d.length()-.025;if(Math.abs(q.x)<1&&Math.abs(q.y)<1){rimInFrame++;if(!ray.intersectObjects(meshes,false).length)rimVisible++;}}
+  }
+  console.log('[town-prop-framing] '+JSON.stringify({id,screen,rimVisible,rimInFrame}));
+ }
+ return {root,update,audit,dispose:()=>root.traverse((o:any)=>{if(o.isMesh)o.geometry.dispose()})}
 }
 export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:boolean){
  const base=origin(shot.id),id=shot.id,focus=base.clone().add(V(0,3,0)),hero=cast.hero,baker=cast.baker,mayor=cast.pros[0],c=cast.crowd;
@@ -139,15 +160,37 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
  case 's07b':for(let i=0;i<4;i++)put(c[i],-4.0+i*2.6,1.2+(i%2),.4-.2*i,'scared',C.panic,.95);break;
  case 's07c':put(hero,1.2,.5,-.5,'surprised',C.lookUp,.55);break;
  case 's08':{
-   const spin=-2.6*S((local-1.2)/1.1),a=((spin+Math.PI/2)%Math.PI+Math.PI)%Math.PI-Math.PI/2,center=base.clone().add(V(-1.4,3.12,.1));
-   const targets=[center.clone().add(V(1.15*Math.cos(a),1.15*Math.sin(a),.09)),center.clone().add(V(-1.15*Math.cos(a),-1.15*Math.sin(a),.09))];
+   const q=2.6*S((local-1.2)/1.1),center=base.clone().add(V(-1.4,3.12,.1));
    const sides=['Right','Left'] as const,contact=V(0,.15,0);
-   type Mark={x:number,z:number,yaw:number,gaps:number[],score:number};
-   let best:Mark|undefined;const solve=(x:number,z:number,yaw:number)=>{put(hero,x,z,yaw,'determined',C.aim,.75);return sides.map((side,k)=>reachHand(hero.rig,side,targets[k],{contact,followForearm:true}));};
-   outer:for(const z of [1.15,1.30,1.45,1.60,1.80])for(const x of [-1.4,-1.6,-1.2,-1.85,-.95])for(const yaw of [Math.PI,Math.PI-.16,Math.PI+.16,Math.PI-.35,Math.PI+.35]){
-    const gaps=solve(x,z,yaw),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1]);if(!best||score<best.score)best={x,z,yaw,gaps,score};if(score<.008)break outer;
+   // Side-on operating position; each grip follows a material point during
+   // contact, with staggered regrips returning the hand to the left sector.
+   const targets=sides.map(side=>{
+    const windows=side==='Left'?[[.50,.78,.78],[1.22,1.50,.72],[1.94,2.22,.72]]:[[.86,1.12,.95],[1.64,1.90,.80]];
+    let phase=-q,acc=0,lift=0,attached=true;
+    for(const [start,end,offset] of windows){
+     if(q>=end){acc+=offset;continue}
+     if(q>start){const u=S((q-start)/(end-start));phase=-start+acc+((-q+acc+offset)-(-start+acc))*u;attached=false;lift=.25*Math.sin(Math.PI*u)}
+     else phase=-q+acc;break;
+    }
+    if(attached)phase=-q+acc;
+    const theta=Math.PI+(side==='Left'?-.38:.86)+phase;
+    return {target:center.clone().add(V(1.15*Math.cos(theta),1.15*Math.sin(theta),.09+lift)),attached,theta};
+   });
+   type Mark={x:number,z:number,yaw:number,gaps:number[],visible:number,score:number};
+   let best:Mark|undefined;
+   const cam=base.clone().add(V(6.6,6.5,15)),ray=new THREE.Raycaster();
+   const solve=(x:number,z:number,yaw:number)=>{
+    put(hero,x,z,yaw,'determined',C.aim,.75);
+    const gaps=sides.map((side,k)=>reachHand(hero.rig,side,targets[k].target,{contact,followForearm:true}));
+    hero.rig.object.updateWorldMatrix(true,true);const meshes:THREE.Object3D[]=[];hero.rig.object.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});
+    let visible=0;for(let i=0;i<32;i++){const a=i*Math.PI/16,point=center.clone().add(V(1.15*Math.cos(a),1.15*Math.sin(a),.12)),d=point.sub(cam);ray.set(cam,d.clone().normalize());ray.far=d.length()-.025;if(!ray.intersectObjects(meshes,false).length)visible++;}
+    return {gaps,visible};
+   };
+   outer:for(const x of [-3.55,-3.75,-3.30,-3.95])for(const z of [1.3,1.55,1.8])for(const yaw of [2.10,2.35,1.9,2.55]){
+    const {gaps,visible}=solve(x,z,yaw),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1])+.035*Math.max(0,24-visible)+.01*Math.abs(x+3.55);
+    if(!best||score<best.score)best={x,z,yaw,gaps,visible,score};if(Math.max(...gaps)<.025&&visible>=24)break outer;
    }
-   if(best){const g=solve(best.x,best.z,best.yaw);for(let k=0;k<2;k++){grips.push({who:hero.name,side:sides[k],target:targets[k],contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],g[k],'mark',best.x,best.z,best.yaw,'target',targets[k].toArray());}}
+   if(best){const {gaps,visible}=solve(best.x,best.z,best.yaw);for(let k=0;k<2;k++){if(targets[k].attached)grips.push({who:hero.name,side:sides[k],target:targets[k].target,contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],gaps[k],'mark',best.x,best.z,best.yaw,'rim-visible',visible,'attached',targets[k].attached,'theta',targets[k].theta,'spin',q,'target',JSON.stringify(targets[k].target.toArray()));}}
  }break;
  case 's08b':for(let i=0;i<3;i++)put(c[i],-3+i*3,1.9+(i%2),.12,p>.65?'surprised':'scared',C.gasp,.65,.10);break;
  case 's08c':for(let i=0;i<4;i++)put(c[i],-3.6+i*2.4,-.4+(i%2),.1,'happy',C.lookUp,.75,.10);break;
@@ -165,7 +208,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's02d':set(V(2.85,5.15,13.5),V(.2,2.7,.25),48);break;
  case 's02b':set(V(-.6,5.25,19.2),V(0,3.5,-.5),45);break;
  case 's02c':case 's05b':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
- case 's05c':set(V(-19.8,9.4,8.0),V(-1.05,3.05,-.9),46);break;
+ case 's05c':set(V(-23,15.2,18.5),V(-.4,2.9,-.7),50);break;
  case 's04c':set(V(1.2,5.0,14.9),V(0,3.2,0),46);break;
  case 's03c':set(V(.5,5,17.7),V(0,3.2,0),46);break;
  case 's04':set(V(.8,5.6,18.9),V(0,3.7,0),46);break;
@@ -177,7 +220,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's07b':case 's08b':case 's08c':set(V(1.7,8.6,22.4),V(0,3,-.3),48);break;
  case 's07':set(V(-1.2,5.9,17.0),V(-.6,3.0,.2),46);break;
  case 's07c':set(V(2.0+6*S((local-4.75)/1.0),6.2+6.6*S((local-4.75)/1.0),14+2*S((local-4.75)/1.0)),V(0,3.7,-1.7),46);break;
- case 's08':set(V(12.0,7.8,5.7),V(-1.4,3.24,.55),46);break;
+ case 's08':set(V(6.6,6.5,15),V(-2.35,3.0,.35),45);break;
  }
  from.x+=.5*S(p);from.z-=.45*S(p);return {pos:from.add(O),target:target.add(O),fov,shake:0};
 }
