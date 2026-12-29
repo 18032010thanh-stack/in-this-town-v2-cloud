@@ -1,0 +1,60 @@
+name: EP02 SoovWrld native HQ final part 1
+on:
+  push:
+    branches: [ab-ep02-balls-20261229]
+    paths: [production/ep02/phase3/final-b1.trigger]
+permissions: {contents: read}
+concurrency: {group: ep02-soov-final-part1,cancel-in-progress: false}
+jobs:
+  final:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {id: '01a-00', first: 1, last: 84}
+          - {id: '01b-00', first: 85, last: 144}
+          - {id: '01c-00', first: 145, last: 240}
+          - {id: '01c-01', first: 241, last: 336}
+          - {id: '01c-02', first: 337, last: 360}
+          - {id: '02a-00', first: 361, last: 456}
+          - {id: '02a-01', first: 457, last: 504}
+          - {id: '02b-00', first: 505, last: 600}
+          - {id: '02b-01', first: 601, last: 696}
+          - {id: '03a-00', first: 697, last: 792}
+          - {id: '03a-01', first: 793, last: 816}
+          - {id: '03b-00', first: 817, last: 912}
+          - {id: '03b-01', first: 913, last: 1008}
+          - {id: '04a-00', first: 1009, last: 1104}
+          - {id: '04b-00', first: 1105, last: 1200}
+          - {id: '04b-01', first: 1201, last: 1296}
+          - {id: '04b-02', first: 1297, last: 1320}
+          - {id: '05a-00', first: 1321, last: 1416}
+          - {id: '05a-01', first: 1417, last: 1428}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: Soovier/soovwrld-ultimate-animation-kit
+          ref: 6421b59570ba16600e6f3c11634ad59cf73e80cb
+          path: upstream/soov
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/blender.tar.xz
+          key: ep02-official-blender-5.3.1-32949925325bb85ee4273ea4c05841aa7abad81c5549c1543409f6824bc182fe
+      - run: |
+          python -m venv "$RUNNER_TEMP/picture-tools"
+          source "$RUNNER_TEMP/picture-tools/bin/activate"
+          pip -q install pillow numpy
+          bash production/ep02/phase3/soov-hook-produce.sh final ${{ matrix.first }} ${{ matrix.last }} ${{ matrix.id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep02-b-native-final-${{ matrix.id }}
+          path: receipt/
+          if-no-files-found: warn
+          retention-days: 14
