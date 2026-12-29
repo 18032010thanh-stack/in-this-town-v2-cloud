@@ -92,9 +92,9 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const key=new THREE.DirectionalLight('#ffd8a0',2.0);key.position.set(-4.2,8,2.9);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.2,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.03;g.add(key);
   p.point(2.5,5.4,-3.4,'#83caff',85,16);p.point(-3.6,4.5,1.8,'#ffd8ae',48,13);const placementFill=new THREE.PointLight('#ffdeb8',24,5.2,2);placementFill.position.set(2.1,1.35,4.15);placementFill.visible=false;g.add(placementFill);
   room.root.traverse((o:any)=>{if(o.isDirectionalLight)o.intensity=.8;if(o.isHemisphereLight)o.intensity=.85;});
-  return {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows,placementFill};
+  return {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,table,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows,placementFill};
  },[lib,faces]);
- const {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows,placementFill}=set;
+ const {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,table,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows,placementFill}=set;
  const u=Math.max(0,Math.min(1,(frame-shot.start60)/Math.max(1,shot.end60-shot.start60-1))),k=ease(u),T=frame/60,b=.025*Math.sin(T*2.64),a=shot.action;
  for(const o of [bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag,foldEdge])o.visible=false;hem.geometry.attributes.position.array.set(hemBase);hem.geometry.attributes.position.needsUpdate=true;hem.geometry.computeVertexNormals();
  for(const p of actors){p.rig.object.visible=false;p.rig.object.rotation.set(0,0,0,'XYZ');p.rig.object.scale.setScalar(1);p.rig.resetPose();}
@@ -151,7 +151,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftUpperLeg:v(0,0,-.14),RightUpperLeg:v(0,0,.14),LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
  if(a==='pillow'){
   const lower=ease(Math.max(0,Math.min(1,u/.80))),release=ease(Math.max(0,Math.min(1,(u-.80)/.20)));
-  pose(mother,.70,[1.70,-(2.65+5.12-.25*lower-3.55),0],{UpperTorso:v(-.54-.48*lower+.25*release,0,0),LeftUpperLeg:v(1.7+.24*lower,0,0),RightUpperLeg:v(1.7+.24*lower,0,0),LeftLowerLeg:v(-1.52-.16*lower,0,0),RightLowerLeg:v(-1.52-.16*lower,0,0),LeftUpperArm:v(1.45-1.18*release,0,-.12)},[0,-PI,0],'happy',null);
+  pose(mother,.70,[1.70,-(2.65+5.12-.25*lower-3.55+.50*release),0],{UpperTorso:v(-.54-.48*lower+.10*release,0,0),LeftUpperLeg:v(1.7+.24*lower,0,0),RightUpperLeg:v(1.7+.24*lower,0,0),LeftLowerLeg:v(-1.52-.16*lower,0,0),RightLowerLeg:v(-1.52-.16*lower,0,0),LeftUpperArm:v(1.45-1.18*release,0,-.12)},[0,-PI,0],'happy',null);
   travel.visible=true;travel.position.copy(W([.80,-(2.65+3.68-.13*lower-3.55),0]));travel.rotation.set(0,-PI/2,0);travel.updateMatrixWorld(true);world.updateMatrixWorld(true);const fmesh:THREE.Object3D[]=[];world.traverse((o:any)=>{if(!o.isMesh||o===travel)return;for(let q:any=o;q;q=q.parent){if(!q.visible||q===travel)return;}fmesh.push(o);});
   const ray=new THREE.Raycaster(V(travel.position.x,1.5,travel.position.z),V(0,-1,0));const floor=ray.intersectObjects(fmesh,false).find(h=>h.point.y<.20&&h.point.y>-.45);if(!floor)throw Error('actual dining floor for cushion unresolved');
   const actorBox=()=>{const b=new THREE.Box3();for(const part of Object.values(mother.rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));return b;};
@@ -164,6 +164,14 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
    reachHand(mother.rig,'Left',aim,{followForearm:true,contact:localContact});mother.rig.object.updateMatrixWorld(true);}
   const grip=palm(),actualFaceNormal=grip.clone().sub(hand.localToWorld(hc.clone())).normalize(),alignment=actualFaceNormal.dot(center.clone().sub(grip).normalize()),dir=center.clone().sub(grip).normalize(),hRay=new THREE.Raycaster(grip.clone().addScaledVector(dir,-2),dir),closest=hRay.intersectObject(travel,true)[0];
   contacts.push({what:'actual native LeftHand palm mesh placing/release',rootOffset:rootOffset.toArray(),goal:goal.toArray(),actualPalm:grip.toArray(),meshPoint:meshContact.toArray(),nativeLocalContact:localContact.toArray(),palmTowardPillow:alignment,lower,release,pillowMin:vbox.min.y,actualFloor:floor.point.y,floorGap:vbox.min.y-floor.point.y,gloveSurfaceGap:closest?closest.point.distanceTo(grip):null,goalError:grip.distanceTo(goal),motherBodyMin:actorBox().min.y,motherFloorGap:actorBox().min.y-floor.point.y,surfaceMissing:!closest});
+
+  if([1545,1629,1680,1697,1714].includes(frame)){
+   g.updateMatrixWorld(true);const hc=new THREE.Box3().setFromObject(mother.rig.parts.Head).getCenter(V(0,0,0)),seen=new Set<string>(),samples:THREE.Vector3[]=[],boxT=new THREE.Box3().setFromObject(table);
+   mother.rig.object.traverse((o:any)=>{if(!o.isMesh||!o.visible||!o.geometry?.attributes?.position)return;const pp=o.geometry.attributes.position;for(let i=0;i<pp.count;i+=Math.max(1,Math.floor(pp.count/500))){const q=o.localToWorld(V(pp.getX(i),pp.getY(i),pp.getZ(i)));if(q.distanceTo(hc)>1.45||q.y<2.25||q.y>3.25||q.x<boxT.min.x-.02||q.x>boxT.max.x+.02||q.z<boxT.min.z-.02||q.z>boxT.max.z+.02)continue;const key=q.toArray().map(n=>n.toFixed(3)).join(',');if(seen.has(key))continue;seen.add(key);samples.push(q);}});
+   const down=new THREE.Raycaster(),up=new THREE.Raycaster();let count=0,maxDepth=0;
+   for(const q of samples){down.set(V(q.x,4.5,q.z),V(0,-1,0));up.set(V(q.x,2.15,q.z),V(0,1,0));const top=down.intersectObject(table,true).find(h=>h.point.y>2.55),bottom=up.intersectObject(table,true).find(h=>h.point.y>2.15&&h.point.y<2.92);if(top&&bottom&&bottom.point.y<top.point.y-.02&&q.y>bottom.point.y+.015&&q.y<top.point.y-.015){count++;maxDepth=Math.max(maxDepth,Math.min(q.y-bottom.point.y,top.point.y-q.y));}}
+   contacts.push({what:'actual native head accessory vertices in actual table top slab',tested:samples.length,insideVertices:count,maxDepth});
+  }
 
  }
 
