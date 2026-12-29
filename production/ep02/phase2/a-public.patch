@@ -490,7 +490,7 @@
 + poseAt(rig,[{clip:C.idle},...(layer?[{clip:layer,weight:.92}]:[])],p);actingBeat(rig,p,{seed:seedOf(q.name),clock:p,breath:.68,stance:.18});showExpression(q,expr);groundRig(rig,ground,FEET);rig.updateFace(0);
 +}
 +function walk(q:Person,x:number,z:number,ry:number,ground:number,d:number,expr:string,t:number){
-+ place(q,x,z,ry,ground,expr,t);poseAt(q.rig,[C.steps.layer(q.rig,d)],t);C.steps.plant(q.rig,d,{ground,sway:.055});q.rig.updateFace(0);
++ place(q,x,z,ry,ground,expr,t);poseAt(q.rig,[C.steps.layer(q.rig,d)],t);C.steps.plant(q.rig,d,{ground,sway:.055,audit:true});q.rig.updateFace(0);
 +}
 +export function stage(s:Scene,actors:Cast,t:number):{beat:Beat;view:Cam;focus:THREE.Vector3;subjects:Person[]}{
 + const q=beatAt(t);let p=cl((t-q.start)/q.duration),d=t-q.start;const {hero,baker,kids,crowd}=actors;const owner=crowd[3];for(const a of actors.all){a.rig.object.visible=false;a.tag.visible=false;if(a.laptop)a.laptop.visible=false;}actors.winner.visible=false;owner.rig.object.scale.setScalar(.72);
