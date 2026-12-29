@@ -135,14 +135,15 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(shot.stage==='dining'||shot.stage==='dining-open'||shot.stage==='ending'){dining.visible=true;drape.visible=shot.stage!=='dining-open';chairs.visible=shot.stage==='dining-open';}
  if(shot.stage==='hall'||shot.stage==='stairs')hall.visible=true;
  if(a==='bed-danger'){
-  bedroomGroup.updateMatrixWorld(true);const rays=new THREE.Raycaster(V(0,8,1.25),V(0,-1,0));
-  const surface=rays.intersectObjects(bedroomGroup.children.filter(o=>o.visible),true).find(h=>h.point.y>4&&h.point.y<5.5);if(!surface)throw Error('native mattress surface unresolved');
+  bedroomGroup.updateMatrixWorld(true);const duvet=bedroomGroup.children.find(o=>o.name==='mattress/quilt'&&o.visible);if(!duvet)throw Error('actual broad native mattress/quilt object missing');
+  const rays=new THREE.Raycaster(V(0,8,1.25),V(0,-1,0));
+  const surface=rays.intersectObject(duvet,true).find(h=>h.point.y>4&&h.point.y<5.5);if(!surface)throw Error('actual broad native mattress/quilt surface unresolved');
   const restY=surface.point.y,slide=ease(Math.max(0,Math.min(1,(u-.68)/.18)));
   world.updateMatrixWorld(true);const floors:THREE.Object3D[]=[];world.traverse((o:any)=>{if(!o.isMesh)return;for(let q:any=o;q;q=q.parent)if(!q.visible)return;floors.push(o);});const floorray=new THREE.Raycaster(V(-6.60,1.0,1.25),V(0,-1,0));const floor=floorray.intersectObjects(floors,false).find(h=>h.point.y<.20&&h.point.y>-.45);if(!floor)throw Error('actual author bedroom landing floor surface unresolved');
   // Place exact native rig flat on actual mattress, then derive its physical trailing edge and fall release from geometry.
   const bodyBounds=()=>{const b=new THREE.Box3();for(const p of Object.values(ong.rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(p));return b;};
   const mark=-6.6*slide;lay(ong,.70,[mark,-1.25,0],{Neck:v(-.12,0,.10)},[-PI/2,PI/2,0],restY-.20,'sleepy');const flat=bodyBounds();
-  const bedBounds=new THREE.Box3().setFromObject(surface.object),trailOffset=flat.max.x-mark;
+  const bedBounds=new THREE.Box3().setFromObject(duvet),trailOffset=flat.max.x-mark;
   const releaseSlide=Math.max(.0,Math.min(1,(trailOffset-bedBounds.min.x)/6.6));
   let l=0,h=1;for(let j=0;j<20;j++){const m=(l+h)/2;if(ease(m)<releaseSlide)l=m;else h=m;}
   const releaseU=.68+.18*(l+h)/2,fall=ease(Math.max(0,Math.min(1,(u-releaseU)/Math.max(.001,1-releaseU))));
@@ -160,16 +161,16 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
     sample.set(pos.getX(j),pos.getY(j),pos.getZ(j)).applyMatrix4(obj.matrixWorld);
     if(sample.y>landed.min.y+.24||sample.x<bedBounds.min.x-.001||sample.x>bedBounds.max.x+.001||sample.z<bedBounds.min.z-.001||sample.z>bedBounds.max.z+.001)continue;
     supportRay.set(sample.clone().add(V(0,1.1,0)),V(0,-1,0));supportRay.far=1.65;
-    const hit=supportRay.intersectObject(surface.object,true).find(h=>Math.abs(h.point.y-restY)<.35);if(!hit)continue;
+    const hit=supportRay.intersectObject(duvet,true).find(h=>Math.abs(h.point.y-restY)<.35);if(!hit)continue;
     const gap=sample.y-hit.point.y;if(gap<-.35||gap>.10)continue;const d=Math.abs(gap+.20)+.001*sample.distanceTo(targetHip);
     if(d<score){score=d;hitSupport={name,point:sample.clone(),actualSurface:hit.point.clone(),gap};}
    }
   }
-  elderAirborne=fall>0&&fall<.999&&!hitSupport;
+  elderAirborne=fall>0&&fall<.999&&!hitSupport&&bedBounds.min.x-landed.max.x>=-.03;
   const contactPoint=hitSupport?.point??V(landed.getCenter(V(0,0,0)).x,landed.min.y,landed.getCenter(V(0,0,0)).z);
   // Rapier's native ground probe uses recorded contact x/z; actual tested trailing leg contact is the real support, not the suspended hips.
   ong.rig.object.userData.contact={ground:contactPoint.y,x:contactPoint.x,z:contactPoint.z,seated:true};
-  contacts.push({what:'actual duvet and landing floor mesh',surfaceY:restY,floorY:floor.point.y,floorMesh:floor.object.name,supportY,actualBodyMin:landed.min.y,landingGap:fall>.999?landed.min.y-floor.point.y:null,slide,fall,releaseU,releaseSlide,bedMinX:bedBounds.min.x,trailOffset,trailClearance:bedBounds.min.x-landed.max.x,tilt,actualNativeSupport:hitSupport?{part:hitSupport.name,point:hitSupport.point.toArray(),actualSurface:hitSupport.actualSurface.toArray(),gap:hitSupport.gap}:null,airborne:elderAirborne});
+  contacts.push({what:'actual duvet and landing floor mesh',surfaceY:restY,floorY:floor.point.y,floorMesh:floor.object.name,supportY,actualBodyMin:landed.min.y,landingGap:fall>.999?landed.min.y-floor.point.y:null,slide,fall,releaseU,releaseSlide,bedMinX:bedBounds.min.x,bedMaxX:bedBounds.max.x,bedObject:duvet.name,trailOffset,trailClearance:bedBounds.min.x-landed.max.x,tilt,actualNativeSupport:hitSupport?{part:hitSupport.name,point:hitSupport.point.toArray(),actualSurface:hitSupport.actualSurface.toArray(),gap:hitSupport.gap}:null,airborne:elderAirborne});
 
   pose(ro,.70,[-3.8-4.0*slide,-1.18+2.60*slide,0],{RightUpperArm:v(1.25,0,.15),RightLowerArm:v(.4,0,0)},[0,-.35,0],'scared');
   pose(visitor,[.80,1.48,.88],[.6,3.55,0],{LeftLowerLeg:v(0,0,0),RightLowerLeg:v(0,0,0)},[0,PI,0],'determined');
