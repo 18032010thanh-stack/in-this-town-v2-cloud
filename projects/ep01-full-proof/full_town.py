@@ -33,8 +33,8 @@ def pose(n,t,T,role):
   if n in ['s03','s03c','s04','s04c','s06','s05c']:fc=5;a=action('sad')
   if n in ['s03c','s04','s04c','s06']:x=-1.65;y=-3.0
   if n=='s05b':x=2.65;fc=5;a=action('fear')
-  if n=='s05c':x=4.1;y=-3.6
-  if n=='s06b':x=-.9;y=-2.18;z=.515+.70*min(4,int(4.99*F.e(p)));a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
+  if n=='s05c':x=-4.25;y=-4.0
+  if n=='s06b':x=-.9;y=-2.18;z=.574+.70*min(4,int(4.99*F.e(p)));a=F.biped(yaw=180,lean=0,pitch=5,l=(-65,9,0),r=(-65,9,0),le=-35,re=-35,lk=8,rk=8,step=0)
   if n=='s07c':x=1.1;fc=5;a=action('fear')
   if n=='s08':x=.25;y=-3.35;fc=0;a=F.biped(yaw=180,lean=-7,pitch=3,l=(-80,16,0),r=(-80,16,0),le=-32,re=-32,lk=14,rk=14)
   if n=='s08d':x=.65;y=-2.1;fc=25;a=F.biped(lean=2,pitch=8,turn=16,l=(-21,12,0),r=(-38,13,3),le=-18,re=-44)
@@ -76,7 +76,7 @@ def cam(n,t,T,d):
  if n in ['s02c','s05b','s05c']:pos=V((8.1,-16.9+.6*p,5.8));tar=V((0,-.8,2.6));lens=31
  if n=='s05':pos=V((-.1,-15.8,4.8));tar=V((-.7,-2.75,3.1));lens=34
  if n=='s05b':pos=V((7.5,-18.0,6.0));tar=V((-.35,-1.25,3.30));lens=32
- if n=='s05c':pos=V((10.5,-15.2,6.0));tar=V((.6,-.4,2.9));lens=31
+ if n=='s05c':pos=V((15.0,-13.2,6.8));tar=V((-.35,-.6,3.05));lens=29
  if n=='s08d':pos=V((.9,-19.2,4.8));tar=V((.5,-2.7,3.15));lens=31
  if n=='s06':pos=V((.3,-15.5,5.25));tar=V((0,-2.65,3.45));lens=35
  if n=='s06b':pos=V((1.0,-13.8,4.8+2.1*p));tar=V((-.7,-2.5,3.7+1.6*p))
@@ -175,6 +175,10 @@ desk('s04c');page('s04c','archive',(0,-2.0,5.6),2.6,2.5)
 for j in range(5):cube('s04c','Saved editions',(0,-3.7,2.02+j*.06),(2.9,1.0,.05),cream)
 desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25);hand_ticket=page('s05','ticket',(0,0,0),.68,.82)
 coach=bus('s05b',.5);page('s05b','exit',(-3.5,-1.7,5.45),2.55,2.9);coachpush=bus('s05c',.6)
+# Front roof grab rail attached to the actual coach body at the measured native wrist height.
+for xx in [-1.48,1.48]:
+ railpost=cube('s05c','Coach front rail mount',(xx,-2.351,3.96),(.20,.19,.56),steel,.035);coachpush.append((railpost,railpost.location.copy()))
+rail=cube('s05c','Coach front push rail',(0,-2.351,4.282),(3.55,.14,.32),trim,.05);coachpush.append((rail,rail.location.copy()))
 cube('s06','Fest gate rail',(0,-1.1,2.9),(7.4,.23,.24),orange);page('s06','festival',(0,-1.5,5.7),2.3,2.5)
 wall('s06b',y=-1.6,h=3.8,w=10)
 for j in range(5):cube('s06b','Climb foothold',(-.9,-2.30,.39+j*.7),(2.38,1.03,.25),stone)
@@ -240,10 +244,10 @@ def update(n,t,T):
  if n=='s05':
   hand_ticket.location=F.bone(SR,'R_Wrist',(0,-.25,0))+V((0,-.08,.33))
  if n=='s05c':
-  front=-2.53+1.65*F.e(p)
+  front=-2.421+1.65*F.e(p)
   for hand in ['L_Wrist','R_Wrist']:
-   H=F.bone(DR,hand,(0,-.25,0))
-   print('QA_COACH_GRIP',hand,'gap',round(abs(H.y-front),3),'position',[round(i,3) for i in H],flush=True)
+   H=F.bone(DR,hand,(0,-.25,0));dx=max(0,abs(H.x)-1.775);dz=max(0,abs(H.z-4.282)-.16);dy=abs(H.y-front)
+   print('QA_COACH_GRIP',hand,'finite_surface_gap',round(math.sqrt(dx*dx+dy*dy+dz*dz),4),'position',[round(i,3) for i in H],'front_plane',round(front,3),flush=True)
  if n=='s06b':
   # Audit real evaluated native foot meshes against the chosen foothold top.
   rung=.515+.70*min(4,int(4.99*F.e(p)))
