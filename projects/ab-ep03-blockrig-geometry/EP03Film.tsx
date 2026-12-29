@@ -151,13 +151,13 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftUpperLeg:v(0,0,-.14),RightUpperLeg:v(0,0,.14),LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
  if(a==='pillow'){
   const lower=ease(Math.max(0,Math.min(1,u/.80))),release=ease(Math.max(0,Math.min(1,(u-.80)/.20)));
-  pose(mother,.70,[5.12-.25*lower,-1.55,0],{UpperTorso:v(-.54-.48*lower+.25*release,0,0),LeftUpperLeg:v(1.7+.24*lower,0,0),RightUpperLeg:v(1.7+.24*lower,0,0),LeftLowerLeg:v(-1.52-.16*lower,0,0),RightLowerLeg:v(-1.52-.16*lower,0,0),LeftUpperArm:v(1.45-1.18*release,0,-.12)},[0,-PI/2,0],'happy',null);
-  travel.visible=true;travel.position.copy(W([3.68-.13*lower,-1.55,0]));travel.updateMatrixWorld(true);world.updateMatrixWorld(true);const fmesh:THREE.Object3D[]=[];world.traverse((o:any)=>{if(!o.isMesh||o===travel)return;for(let q:any=o;q;q=q.parent){if(!q.visible||q===travel)return;}fmesh.push(o);});
+  pose(mother,.70,[.80,-(2.65+5.12-.25*lower-3.55),0],{UpperTorso:v(-.54-.48*lower+.25*release,0,0),LeftUpperLeg:v(1.7+.24*lower,0,0),RightUpperLeg:v(1.7+.24*lower,0,0),LeftLowerLeg:v(-1.52-.16*lower,0,0),RightLowerLeg:v(-1.52-.16*lower,0,0),LeftUpperArm:v(1.45-1.18*release,0,-.12)},[0,-PI,0],'happy',null);
+  travel.visible=true;travel.position.copy(W([.80,-(2.65+3.68-.13*lower-3.55),0]));travel.rotation.set(0,-PI/2,0);travel.updateMatrixWorld(true);world.updateMatrixWorld(true);const fmesh:THREE.Object3D[]=[];world.traverse((o:any)=>{if(!o.isMesh||o===travel)return;for(let q:any=o;q;q=q.parent){if(!q.visible||q===travel)return;}fmesh.push(o);});
   const ray=new THREE.Raycaster(V(travel.position.x,1.5,travel.position.z),V(0,-1,0));const floor=ray.intersectObjects(fmesh,false).find(h=>h.point.y<.20&&h.point.y>-.45);if(!floor)throw Error('actual dining floor for cushion unresolved');
   const actorBox=()=>{const b=new THREE.Box3();for(const part of Object.values(mother.rig.parts as Record<string,THREE.Mesh>))b.union(new THREE.Box3().setFromObject(part));return b;};
   mother.rig.object.position.y+=floor.point.y+.025-actorBox().min.y;mother.rig.object.updateMatrixWorld(true);mother.rig.object.userData.contact={ground:floor.point.y+.025,x:mother.rig.object.position.x,z:mother.rig.object.position.z,seated:true};
   const bbox=new THREE.Box3().setFromObject(travel);travel.position.y+=floor.point.y+.025+.47*(1-lower)-bbox.min.y;travel.updateMatrixWorld(true);
-  const vbox=new THREE.Box3().setFromObject(travel),center=vbox.getCenter(V(0,0,0)),from=center.clone().add(V(2,.45,.02)),pRay=new THREE.Raycaster(from,center.clone().sub(from).normalize()),hit=pRay.intersectObject(travel,true)[0];if(!hit)throw Error('actual native pillow surface unresolved');
+  const vbox=new THREE.Box3().setFromObject(travel),center=vbox.getCenter(V(0,0,0)),from=center.clone().add(V(-.02,.45,2)),pRay=new THREE.Raycaster(from,center.clone().sub(from).normalize()),hit=pRay.intersectObject(travel,true)[0];if(!hit)throw Error('actual native pillow surface unresolved');
   const hand=mother.rig.parts.LeftHand as THREE.Mesh;hand.geometry.computeBoundingBox();const hb=hand.geometry.boundingBox!,hc=hb.getCenter(V(0,0,0)),meshContact=V(hc.x,hc.y,hb.min.z),part=mother.rig.partCFrame('LeftHand').pos,localContact=meshContact.clone().sub(V(part[0],part[1],part[2]));
   const palm=()=>hand.localToWorld(meshContact.clone());const goal=hit.point.clone(),rest=palm(),rootOffset=V(0,0,0),aim=goal.clone().lerp(rest,release);
   if(release<1){for(let i=0;i<4;i++){reachHand(mother.rig,'Left',aim,{followForearm:true,contact:localContact});mother.rig.object.updateMatrixWorld(true);const delta=aim.clone().sub(palm());delta.y=0;delta.multiplyScalar(.90*(1-release));if(delta.length()>.22)delta.setLength(.22);mother.rig.object.position.add(delta);rootOffset.add(delta);mother.rig.object.updateMatrixWorld(true);const ct=mother.rig.object.userData.contact;if(ct){ct.x+=delta.x;ct.z+=delta.z;}}
@@ -242,10 +242,10 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const ray=new THREE.Raycaster(),seen=(eye:THREE.Vector3,h:THREE.Object3D)=>{const b=new THREE.Box3().setFromObject(h),q=b.getCenter(V(0,0,0)),sz=b.getSize(V(0,0,0));let n=0;
    for(const p of [q,q.clone().add(V(sz.x*.22,0,0)),q.clone().add(V(-sz.x*.22,0,0)),q.clone().add(V(0,sz.y*.22,0)),q.clone().add(V(0,0,sz.z*.22))]){const d=p.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=d.length()+.5;const hit=ray.intersectObject(h,true)[0];if(!hit)continue;ray.far=Math.max(0,hit.distance-.025);if(!ray.intersectObjects(meshes.filter(o=>!belongs(o,h)),false).length)n++;}return n;};
   const c=new THREE.Box3().setFromObject(travel).getCenter(V(0,0,0)),head=new THREE.Box3().setFromObject(mother.rig.parts.Head).getCenter(V(0,0,0)),mid=c.clone().lerp(head,.33).add(V(0,.05,0));let best:any=null;
-  for(const x of [.2,1.0,1.8,2.6,3.4,4.2,5.0,5.8,6.6])for(const dz of [-3.2,-2,-.6,1.4,2.8,4.2,5.4])for(const y of [.75,1.10,1.55,2.15,2.8,3.4]){
+  for(const x of [-4.0,-2.6,-1.4,-.2,.8,1.8,3.0,4.2,5.6])for(const dz of [-2.8,-1.4,.4,1.8,2.8,4.0,5.2])for(const y of [.75,1.10,1.55,2.15,2.8,3.4]){
    const eye=V(x,y,c.z+dz),dist=eye.distanceTo(mid);if(dist<2.5||dist>7||worldBoxes.some(b=>b.containsPoint(eye)))continue;
    const hand=seen(eye,mother.rig.parts.LeftHand),pill=seen(eye,travel),hd=seen(eye,mother.rig.parts.Head);
-   const score=(5-hand)*20+(5-pill)*12+(5-hd)*3+Math.abs(dist-4.1)*1.5+Math.abs(y-1.55)*.35;
+   const score=(5-hand)*20+(5-pill)*20+(5-hd)*3+Math.abs(dist-4.1)*1.5+Math.abs(y-1.55)*.35;
    if(!best||score<best.score)best={eye,dist,score,hand,pill,hd};
   }
   if(!best)throw Error('No actual pillow candidate camera');cp=best.eye;target=mid;const width=3.3,vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));
