@@ -236,25 +236,19 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}if(a==='bed-danger'){const sl=ease(Math.max(0,Math.min(1,(u-.68)/.18))),fl=ease(Math.max(0,Math.min(1,(u-.86)/.14)));cp.x-=3.4*sl;target.x-=4.85*sl;cp.y-=1.5*fl;target.y-=2.1*fl;}
 
  if(a==='pillow'){
-  if(frame!==1680)throw Error('select one actual pillow camera only at placement canonical frame; freeze after proof');
+  // Frozen actual native CTF canonical placement camera; track along the real pillow only, no per-frame search.
   g.updateMatrixWorld(true);const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;},belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};
-  const meshes:THREE.Object3D[]=[];g.traverse((o:any)=>{if(o.isMesh&&shown(o))meshes.push(o);});const worldBoxes=meshes.filter(o=>belongs(o,world)&&!belongs(o,travel)).map(o=>new THREE.Box3().setFromObject(o));
+  const meshes:THREE.Object3D[]=[];g.traverse((o:any)=>{if(o.isMesh&&shown(o))meshes.push(o);});
   const ray=new THREE.Raycaster(),seen=(eye:THREE.Vector3,h:THREE.Object3D)=>{const b=new THREE.Box3().setFromObject(h),q=b.getCenter(V(0,0,0)),sz=b.getSize(V(0,0,0));let n=0;
    for(const p of [q,q.clone().add(V(sz.x*.22,0,0)),q.clone().add(V(-sz.x*.22,0,0)),q.clone().add(V(0,sz.y*.22,0)),q.clone().add(V(0,0,sz.z*.22))]){const d=p.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=d.length()+.5;const hit=ray.intersectObject(h,true)[0];if(!hit)continue;ray.far=Math.max(0,hit.distance-.025);if(!ray.intersectObjects(meshes.filter(o=>!belongs(o,h)),false).length)n++;}return n;};
-  const c=new THREE.Box3().setFromObject(travel).getCenter(V(0,0,0)),head=new THREE.Box3().setFromObject(mother.rig.parts.Head).getCenter(V(0,0,0)),joint=V(...contacts.find(q=>q.what==='actual native LeftHand palm mesh placing/release').actualPalm as [number,number,number]),mid=c.clone().lerp(head,.19).add(V(0,.15,0));let best:any=null;
-  for(const x of [-4.0,-2.6,-1.8,-1.4,-.2,.8,1.8,3.0,4.2,5.6])for(const dz of [-2.8,-1.4,.4,1.05,1.8,2.8,4.0,5.2])for(const y of [.75,1.10,1.25,1.55,2.15,2.8,3.4]){
-   const eye=V(x,y,c.z+dz),dist=eye.distanceTo(mid);if(dist<2.5||dist>7)continue;
-   const finalEye=eye.clone().add(mid.clone().sub(eye).normalize().multiplyScalar(.25*k));finalEye.x+=.035*Math.sin(T*1.7);if(worldBoxes.some(b=>b.containsPoint(finalEye)))continue;
-   const jvec=joint.clone().sub(finalEye);ray.set(finalEye,jvec.clone().normalize());ray.far=Math.max(0,jvec.length()-.025);const hits=ray.intersectObjects(meshes.filter(o=>!belongs(o,travel)&&!belongs(o,mother.rig.parts.LeftHand)),false);const junctionBlocked=hits.length>0;
-   const vf=2*Math.atan(3.3/(2*dist*.5625)),cam=new THREE.PerspectiveCamera(vf*180/PI,.5625,.10,100);cam.position.copy(finalEye);cam.lookAt(mid);cam.updateMatrixWorld(true);const ndc=joint.clone().project(cam),inFrame=Math.abs(ndc.x)<.82&&ndc.y>-.80&&ndc.y<.78&&ndc.z<1;
-   const hand=seen(finalEye,mother.rig.parts.LeftHand),pill=seen(finalEye,travel),hd=seen(finalEye,mother.rig.parts.Head);
-   const score=(junctionBlocked?10000:0)+(inFrame?0:10000)+(pill<3?10000:0)+(hand<2?10000:0)+(5-hand)*20+(5-pill)*20+(5-hd)*3+Math.abs(dist-4.1)*1.5+Math.abs(y-1.55)*.35+Math.abs(ndc.x)*1.3;
-   if(!best||score<best.score)best={eye,finalEye,dist,score,hand,pill,hd,junctionBlocked,contactPixel:[(ndc.x+1)*270,(1-ndc.y)*480],blocker:hits[0]?.object?.name??null};
-  }
-  if(!best)throw Error('No actual pillow candidate camera');cp=best.eye;target=mid;const width=3.3,vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));
-  contacts.push({what:'actual rendered pillow camera junction select once',eye:cp.toArray(),actualEye:best.finalEye.toArray(),target:mid.toArray(),lens,handRays:best.hand,pillowRays:best.pill,headRays:best.hd,junctionBlocked:best.junctionBlocked,contactPixel:best.contactPixel,blockingMesh:best.blocker,relative:cp.clone().sub(c).toArray()});
-
+  const c=new THREE.Box3().setFromObject(travel).getCenter(V(0,0,0)),head=new THREE.Box3().setFromObject(mother.rig.parts.Head).getCenter(V(0,0,0)),receipt=contacts.find(q=>q.what==='actual native LeftHand palm mesh placing/release'),joint=V(...receipt.actualPalm as [number,number,number]),mid=c.clone().lerp(head,.19).add(V(0,.15,0));
+  const eye=c.clone().add(V(-2.2,.9849969145614604,4)),dist=eye.distanceTo(mid),width=3.3,vf=2*Math.atan(width/(2*dist*.5625));cp=eye;target=mid;lens=24/(2*Math.tan(vf/2));
+  const finalEye=eye.clone().add(mid.clone().sub(eye).normalize().multiplyScalar(.25*k));finalEye.x+=.035*Math.sin(T*1.7);
+  const jvec=joint.clone().sub(finalEye);ray.set(finalEye,jvec.clone().normalize());ray.far=Math.max(0,jvec.length()-.025);const hits=ray.intersectObjects(meshes.filter(o=>!belongs(o,travel)&&!belongs(o,mother.rig.parts.LeftHand)),false);
+  const cam=new THREE.PerspectiveCamera(vf*180/PI,.5625,.10,100);cam.position.copy(finalEye);cam.lookAt(mid);cam.updateMatrixWorld(true);const ndc=joint.clone().project(cam);
+  contacts.push({what:'frozen actual rendered pillow camera all phases',eye:eye.toArray(),actualEye:finalEye.toArray(),target:mid.toArray(),lens,handRays:seen(finalEye,mother.rig.parts.LeftHand),pillowRays:seen(finalEye,travel),headRays:seen(finalEye,mother.rig.parts.Head),junctionBlocked:receipt.release<.03?hits.length>0:null,contactPixel:[(ndc.x+1)*270,(1-ndc.y)*480],blockingMesh:receipt.release<.03?(hits[0]?.object?.name??null):null,release:receipt.release});
  }
+
  if(a==='drag'){
   g.updateMatrixWorld(true);
   const gripL=getGrip(ro,'Left'),gripR=getGrip(ro,'Right'),elder=ong.rig.jointPosition('UpperTorso',V(0,0,0)),elderHead=ong.rig.jointPosition('Neck',V(0,0,0)),hero=ro.rig.jointPosition('UpperTorso',V(0,0,0));
