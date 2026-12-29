@@ -421,32 +421,54 @@ def stage(f):
    CONTACT.append(('center finger tip gap',round(((fingers[1].matrix_world@V((0,0,.5)))-V(goal)).length,3)))
   if action=='pull':
    DR.location.y-=1.9*k
-   bpy.context.view_layer.update();ankle=bone(DR,'R_Ankle',(0,0,0));goal=mesh_point(sock,ankle+V((-.15,-.22,.10)))
+   bpy.context.view_layer.update();ankle=bone(DR,'R_Ankle',(0,0,0));goal=mesh_point(sock,ankle+V((-.15,-.22,-.08)))
    if k<.82:
     from bpy_extras.object_utils import world_to_camera_view
     # Choose physically supported native horizontal rig before selecting the camera.
-    camera_p=V((-.54,-3.1,.88));tg=V((.45,.35,.69));CAM.location=camera_p;CAM.rotation_quaternion=(tg-camera_p).to_track_quat('-Z','Y');CAM.data.lens=16;CAM.data.dof.focus_distance=(tg-camera_p).length
-    bpy.context.view_layer.update();best=None
+    target=V((.15,.40,.43)).lerp(goal,.48);target.z=.65
+    # Different eye sides, not just repeated identical camera. Evaluate perspective and line-of-sight against actual native joint centers.
+    views=[(V((x,y,z)),lens) for x in (-1.35,-.45,.65,1.6) for y,z,lens in ((-3.2,.80,17),(-3.5,1.10,18),(-2.65,.65,16))]
+    best=None
+    def view_score(eye,lens,body):
+     direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;score=0
+     def ndc(q):
+      d=q-eye;t=d.dot(direction)
+      return (d.dot(right)/max(.03,t*tan*.5625),d.dot(up)/max(.03,t*tan),t)
+     for clue in (goal,V((.15,.40,.43)),V((-.25,.40,.43))):
+      x,y,z=ndc(clue)
+      if z<.82:return 10000
+      score+=max(0,abs(x)-.80)*100+max(0,abs(y)-.85)*100
+      v=clue-eye;dist=v.length;v.normalize()
+      for q,r in body:
+       along=(q-eye).dot(v);gap=((q-eye)-v*along).length
+       if .12<along<dist-.12:score+=max(0,r+.09-gap)*90
+     for q,r in body:
+      x,y,z=ndc(q)
+      if z>0 and abs(x)<.9 and abs(y)<.9:score+=3+max(0,.60-abs(x))*5
+      score+=max(0,.7-(q-eye).length)*12
+     return score
     for tilt0 in (-pi/2,pi/2):
-     for dt in (-.22,0,.22):
-      for yaw_i in range(12):
-       yaw=yaw_i*pi/6
-       for arm in (-38,-95,-150):
-        angles=cape(biped(l=(-24,10,0),r=(arm,5,0),le=-20,re=-26,lk=6,rk=6),T,.10)
-        place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,0,yaw),anchor='R_Wrist',support=None)
-        e,pt,name=hand_surface_detail(SR,'R',goal);SR.location+=goal-pt;bpy.context.view_layer.update()
-        mn,mx=actor_bounds(SR);score=abs(mn-.055)*85+max(0,mx-2.4)*9
-        for bn in ('Hips','Chest','Head','L_Hip','R_Hip'):
-         if bn not in SR.pose.bones:continue
-         q=bone(SR,bn,(0,0,0));uv=world_to_camera_view(S,CAM,q)
-         if uv.z>0 and .04<uv.x<.96 and .03<uv.y<.97:score+=10
-         score+=max(0,.8-(q-camera_p).length)*12
-        if best is None or score<best[0]:best=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx)
+     for dt in (-.30,0,.30):
+      for yaw_i in range(10):
+       yaw=yaw_i*pi/5
+       for arm in (-32,-84,-145):
+        for roll in (-.20,.20):
+         angles=cape(biped(l=(-24,10,0),r=(arm,5,0),le=-20,re=-26,lk=6,rk=6),T,.10)
+         place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor='R_Wrist',support=None)
+         e,pt,name=hand_surface_detail(SR,'R',goal);SR.location+=goal-pt;bpy.context.view_layer.update()
+         mn,mx=actor_bounds(SR);base_score=abs(mn-.055)*155+max(0,abs(mn-.055)-.065)*180+max(0,mx-2.4)*9
+         body=[]
+         for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
+          if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
+         for eye,lens in views:
+          score=base_score+view_score(eye,lens,body)
+          if best is None or score<best[0]:best=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,eye.copy(),lens)
     SR.location,SR.rotation_euler,SR.scale=best[1:4]
     for b in SR.pose.bones:b.matrix_basis=best[4][b.name]
     bpy.context.view_layer.update();mn,mx=actor_bounds(SR)
-    CONTACT.append(('hero hand to elder ankle',round(hand_surface(SR,'R',goal),3)))
+    pull_view=(best[7],target,best[8]);CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,'R',goal),3)))
     CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)))
+    print('PULL_SELECTED',list(pull_view[0]),list(target),best[8],round(mn,3),round(best[0],3),flush=True)
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4
@@ -464,7 +486,7 @@ def stage(f):
   if action=='under':CAM.location=under_cam[0]
   if action=='pull':
    if k<.82:
-    CAM.location=V((-.54,-3.1,.88));tg=V((.45,.35,.69));CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.lens=16;CAM.data.dof.focus_distance=(tg-CAM.location).length
+    CAM.location,tg,CAM.data.lens=pull_view;CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.dof.focus_distance=(tg-CAM.location).length
    else:
     CAM.location=under_cam[0];CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3]
   if action=='exit':
@@ -537,6 +559,8 @@ def stage(f):
   else:place(DR,.80,seated(br),(0,.70,1.99));face_at(DR,23)
   place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.75,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
   if action=='shake':
+   # Facing left makes the right glove the near-camera limb, not the previous obscured far glove.
+   place(SR,.70,cape(regular(r=(-90-12*sin(tau*T),10,0),re=-30,turn=12),T,.12),(1.88,-.45,2.3),rot=(0,0,-pi/2),support=0);face_at(SR,14)
    ls=bone(DR,'L_Shoulder',(0,0,0));rs=bone(DR,'R_Shoulder',(0,0,0));base=bone(SR,'Hips',(0,0,0))
    shoulder,which=min(((ls,'LeftUpperArm'),(rs,'RightUpperArm')),key=lambda q:(q[0]-base).length)
    upper=[o for o in native_mesh[DR] if o.type=='MESH' and ('UpperArm' in o.name or which in o.name)]
@@ -547,8 +571,8 @@ def stage(f):
     ev=o.evaluated_get(d);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
    ob=min(upper,key=lambda o:(center(o)-shoulder).length)
    tgt=mesh_point(ob,shoulder+V((.12,-.50,.08)))
-   side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-tgt).length)
-   precise(SR,side,tgt,.28,.05);CONTACT.append(('hero glove to actual elder shoulder mesh',round(hand_surface(SR,side,tgt),3)))
+   side='R'
+   precise(SR,side,tgt,.32,.05);CONTACT.append(('hero glove to actual elder shoulder mesh',round(hand_surface(SR,side,tgt),3)))
 
  if action=='stairs':
   place(SR,.74,cape(regular(pitch=-20,turn=8),T,.2),(-1.95,-1.15,2.2),rot=(0,0,.3),support=0);face_at(SR,14)
@@ -593,7 +617,7 @@ def stage(f):
  if action=='catch':cp=V((-.8,-11.2,4.4));tg=V((-.9,0,2.58));lens=24
  if action=='handoff':cp=V((-.8,-12,4.25));tg=V((.45,-.2,2.40));lens=23
  if action=='sofa':cp=V((-4.8,-11.5,4.4));tg=V((-1.2,.65,2.65));lens=20
- if action=='shake':cp=V((3.0,-9.1,4.2));tg=V((.85,.2,2.65));lens=23
+ if action=='shake':cp=V((-.9,-9.0,4.05));tg=V((.75,.18,2.65));lens=23
  if action=='clock':
   cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.32,.72,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.32,.72,u));lens=25
  if action=='drag':cp=V((-3.8,-11.8,4.5));tg=V((-1.1,-1.7,1.15));lens=24
