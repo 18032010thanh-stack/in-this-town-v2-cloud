@@ -143,6 +143,11 @@ def contacts_on_stage(f):
     finally:ev.to_mesh_clear()
   out['Dad_Rig:cup']={'meshes':labels,'closest_vertex_gap':round(min(gaps),5) if gaps else None,'triangle_overlap_pairs':overlap,'max_vertex_interior_depth':round(max(depths),5) if depths else None}
  return out
+def reveal_geometry(frame,key):
+ if key not in ('08a','08b'):return {}
+ def proj(p):
+  q=world_to_camera_view(S,CAM,V(p));return {'x':round(q.x,4),'y':round(q.y,4),'depth':round(q.z,4),'in_frame':bool(q.z>0 and 0<=q.x<=1 and 0<=q.y<=1)}
+ return {'slippers_visible':not slippers.hide_render,'slippers':[proj(o.matrix_world.translation) for o in slippers.children if not o.hide_render],'owner_head':proj(F.bone(G,'Head',(0,0,0))),'hero_head':proj(F.bone(R,'Head',(0,0,0))) if key=='08b' else None,'reaction_after_praise':bool((frame-1)/24>116.)}
 frames=sorted(set(F.FR));want=selected_samples(frames);expected={}
 # Direct stage numeric reference for exactly these shutter samples. Store visibility and pose after actual view-layer update.
 for f in want:
@@ -162,7 +167,7 @@ for f in want:
  for o in pile.children:see(o,o.name in prop_names)
  bpy.context.view_layer.update();_,_,got=snapshot(rig_names,prop_names);errors={k:float(np.max(np.abs(got[k]-v))) for k,v in ex.items() if k in got}
  e=max(errors.values(),default=0);worst=max(worst,e);contacts=contacts_on_stage(f);q=float_contact(rig_names,prop_names,f)
- rows.append({'frame':f,'shot':key,'matrix_max_error':round(e,8),'matrix_worst':max(errors,key=errors.get) if errors else None,'same_pose':e<.002,'contact':q,'prop_contact_direct':contact,'prop_contact_baked':contacts,'ball_center':[round(x,4) for x in ball.matrix_world.translation],'gate_angle':round(gate.rotation_euler.z,4),'bus_center':[round(x,4) for x in bus.matrix_world.translation],'at_proof':f in frames})
+ rows.append({'frame':f,'shot':key,'matrix_max_error':round(e,8),'matrix_worst':max(errors,key=errors.get) if errors else None,'same_pose':e<.002,'contact':q,'prop_contact_direct':contact,'prop_contact_baked':contacts,'ball_center':[round(x,4) for x in ball.matrix_world.translation],'gate_angle':round(gate.rotation_euler.z,4),'bus_center':[round(x,4) for x in bus.matrix_world.translation],'reveal':reveal_geometry(f,key),'at_proof':f in frames})
 # The renderer remains gated. Native motion blur samples all verified transforms; no image emitted here.
 out={'native_author':'6421b59570ba16600e6f3c11634ad59cf73e80cb','gate':'closed; numeric bake only; never called bpy.ops.render','selected_frames':frames,'sample_count':len(want),'bake':baked,'max_matrix_error':round(worst,8),'bad_pose':sum(not r['same_pose'] for r in rows),'near_contact_flags':sum(len(r['contact']['flags']) for r in rows),'rows':rows}
 Path(F.OUT).mkdir(parents=True,exist_ok=True);(Path(F.OUT)/'bakeqa.json').write_text(json.dumps(out,indent=2));print('BAKE_QA_SAMPLES',len(want),'BAD_POSE',out['bad_pose'],'CONTACT_FLAGS',out['near_contact_flags'],'MAX_MATRIX_ERROR',out['max_matrix_error'])

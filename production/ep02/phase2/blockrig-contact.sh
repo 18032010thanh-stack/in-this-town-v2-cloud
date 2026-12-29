@@ -25,6 +25,7 @@ case "$1" in
  03a) FR="1809 1848 1896"; IDS="03a-1809 03a-1848 03a-1896" ;;
  03b) FR="2270"; IDS="03b-2270" ;;
  06b) FR="4745 4913"; IDS="06b-4745 06b-4913" ;;
+ reveal) FR="6714 6726 6900 6966"; IDS="08a-6714 08b-6726 08b-6900 08b-6966" ;;
  *) exit 3 ;;
 esac
 PROPS='{"quality":"cinematic","cinematic":{"review":true,"film":true},"collide":true}'

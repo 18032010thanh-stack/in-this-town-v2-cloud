@@ -10,7 +10,7 @@ from rig import insert_bone_keyframe
 assert hashlib.sha256(Path('set.blend').read_bytes()).hexdigest()=='ad5002ddf620d8012795002369ba5d0a5f1fa29c0ceae105045b9f6fcfe9ccf2'
 CUTS=json.loads(Path('stage.json').read_text());assert len(CUTS)==20
 mode=os.getenv('EP02_MODE','stills')
-if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{728,1899,1961})
+if mode=='stills':assert F.SCALE==25 and F.SPP==8 and set(F.FR)<=(set(q['proof24'] for q in CUTS)|{728,1899,1961,2687,2691,2761,2787})
 elif mode=='near':assert F.SCALE==10 and F.SPP==1 and all(1<=f<=2880 for f in F.FR)
 elif mode=='bakeqa':assert F.SCALE==10 and F.SPP==1 and 0<len(F.FR)<=24 and all(1<=f<=2880 for f in F.FR)
 else:raise RuntimeError("Motion gate closed until complete still/near QA")
