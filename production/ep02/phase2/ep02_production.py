@@ -183,6 +183,66 @@ def pose(r,pos,yaw,T,face,body=None,scale=1):
    for o in F.GL[k]:o.scale=(1.,)*3 if on else (.0001,)*3
 def walk(r,pos,yaw,d,T,face,scale=1):
  w=sin(tau*d*.55);a=F.biped(yaw=yaw,lean=9,step=23*w,l=(-12-16*w,13,0),r=(-12+16*w,13,0),le=-18,re=-18,lk=10+14*max(w,0),rk=10+14*max(-w,0));pose(r,pos,yaw,T,face,a,scale)
+# Native evaluated limb surfaces for contact-critical story beats. Preserve rig and original poses.
+from mathutils.bvhtree import BVHTree
+def limb_surface(rig,part):
+ dg=bpy.context.evaluated_depsgraph_get();norm=lambda s:s.replace(' ','').lower()
+ meshes=[o for o in rig.children_recursive if o.type=='MESH' and not o.hide_render]
+ selected=[o for o in meshes if norm(part) in norm(o.name)]
+ if not selected and part.endswith('Hand'):
+  side='R' if part.startswith('Right') else 'L';w=F.bone(rig,side+'_Wrist',(0,0,0));nearby=[]
+  for o in meshes:
+   ev=o.evaluated_get(dg);box=[ev.matrix_world@V(c) for c in ev.bound_box]
+   lo=V([min(x[i] for x in box) for i in range(3)]);hi=V([max(x[i] for x in box) for i in range(3)])
+   dims=hi-lo;c=(hi+lo)*.5;point=V([min(hi[i],max(lo[i],w[i])) for i in range(3)])
+   if max(dims)>.12 and max(dims)<2.8 and (point-w).length<.55 and (c-w).length<1.35 and not any(x in o.name.lower() for x in ('cape','head','hair','eye','face')):
+    nearby.append(((c-w).length,o))
+  selected=[x[1] for x in sorted(nearby,key=lambda q:q[0])[:3]]
+ if not selected:return [],None,[]
+ trees=[];points=[];labels=[]
+ for o in selected:
+  ev=o.evaluated_get(dg);me=ev.to_mesh()
+  try:
+   co=[ev.matrix_world@v.co for v in me.vertices]
+   poly=[tuple(q.vertices) for q in me.polygons]
+   if co and poly:
+    trees.append(BVHTree.FromPolygons(co,poly,all_triangles=False));points.extend(co);labels.append(o.name)
+  finally:ev.to_mesh_clear()
+ if not points:return [],None,[]
+ c=V([(min(v[i] for v in points)+max(v[i] for v in points))*.5 for i in range(3)])
+ return trees,c,labels
+def surface_gap(trees,center,radius):
+ distances=[tree.find_nearest(V(center))[3] for tree in trees]
+ distances=[d for d in distances if d is not None]
+ return None if not distances else float(min(distances)-radius)
+def contact_sphere(rig,part,desired,radius=.72,floor_z=None):
+ bpy.context.view_layer.update();trees,c,labels=limb_surface(rig,part)
+ if not trees:raise RuntimeError(f'No evaluated native contact surface: {rig.name}/{part}')
+ wanted=V(desired);origin=c.copy()
+ if floor_z is not None:origin.z=floor_z;wanted.z=floor_z
+ vec=wanted-origin
+ if vec.length<1e-6:vec=V((1,0,0))
+ vec.normalize()
+ # The sphere center starts at the actual limb bound center; move outward until true mesh surface is tangent.
+ # Exact same deterministic contact anchor is used at all launch frames; no collision simulation claims.
+ lo=0.;hi=4.
+ if surface_gap(trees,origin,radius) is None or surface_gap(trees,origin,radius)>.02:
+  # Floor-plane origin can be vertically offset. Anchor on closest point to desired, constrain foot ball floor.
+  hit=min((t.find_nearest(wanted) for t in trees),key=lambda v:v[3]);origin=hit[0].copy()
+  if floor_z is not None:origin.z=floor_z
+  vec=wanted-origin
+  if vec.length<1e-6:vec=V((1,0,0))
+  vec.normalize()
+ if surface_gap(trees,origin,radius)>.03:raise RuntimeError(f'No physical tangent at {rig.name}/{part} floor plane')
+ for _ in range(24):
+  mid=(lo+hi)*.5;at=origin+vec*mid;gap=surface_gap(trees,at,radius)
+  if gap is None:raise RuntimeError('BVH lost actual contact surface')
+  if gap<.008:lo=mid
+  else:hi=mid
+ q=origin+vec*hi
+ assert abs(surface_gap(trees,q,radius))<.015
+ return q
+
 def stage(f):
  global EP02_FRAMEKEY
  EP02_FRAMEKEY=float(f);T=(f-1)/24;mark=(max(1,min(2880,int(math.floor(float(f)+.5))))-1)/24;q=next((a for a in CUTS if a['start']<=mark<a['end']),CUTS[-1]);T=max(q['start'],min(q['end']-1e-7,T));p=(T-q['start'])/q['duration'];d=T-q['start'];key=q['id'];active.clear()
@@ -217,15 +277,18 @@ def stage(f):
  elif key=='02b':
   see(count,True);pileAt();hero((.3,-1.65,.14),14,14,F.biped(yaw=14,lean=8,pitch=19,l=(-12,14,0),r=(-9,12,0)));ball.hide_render=True;v=shot((2.0,-17.8,4.0),(-1.0,.0,2.95),36,4.2)
  elif key in ('03a','06b'):
-  k=E(p,.25,.70);s=sin(pi*k)
-  A=F.biped(yaw=18,lean=-8-6*s,twist=12*s,pitch=-12,turn=-13,l=(-18+24*s,15,0),r=(-16-18*s,17,0),le=-16,re=-16,lk=10,rk=12,step=18+22*s,spread=8)
-  hero((-.55-.42*s,-1.6+.22*E(p,.10,.40),.14),18,14 if key=='03a' else 2,A)
-  rr=E(p,.26,.88);ball.location=V((.96,-2.88,.83)).lerp(V((2.92,5.95,.87)),rr)+V((0,0,8.1*4*rr*(1-rr)));ball.rotation_euler.y=rr*6.5
+  def kicker(pp):
+   k=E(pp,.25,.70);s=sin(pi*k)
+   A=F.biped(yaw=18,lean=-8-6*s,twist=12*s,pitch=-12,turn=-13,l=(-18+24*s,15,0),r=(-16-18*s,17,0),le=-16,re=-16,lk=10,rk=12,step=18+22*s,spread=8)
+   hero((-.55-.42*s,-1.6+.22*E(pp,.10,.40),.14),18,14 if key=='03a' else 2,A)
+  # Physical boot tangent at exact release pose p=.26. Stage actual requested pose last.
+  kicker(.26);launch=contact_sphere(R,'RightFoot',(.96,-2.88,.86),.72,.86);active.remove(R);kicker(p)
+  rr=E(p,.26,.88);ball.location=launch.lerp(V((2.92,5.95,.87)),rr)+V((0,0,8.1*4*rr*(1-rr)));ball.rotation_euler.y=rr*6.5
   v=shot((4.5,-19.3,5.5),(.22,.45,4.35),34,4.2)
  elif key=='03b':
   hero((-1.7,-1.3,.14),-15,14,F.biped(yaw=-15,lean=6,pitch=22))
   pose(P,(2.1,-1.05,.14),-28,T,1,F.biped(yaw=-28,l=(-49,17,0),r=(-49,17,0),le=-55,re=-46))
-  bpy.context.view_layer.update();ball.location=F.bone(P,'L_Wrist',(0,-.35,-.35))+V((.2,-.11,-.65));v=shot((4.4,-18.1,4.0),(.1,-1.3,2.7),35,3.8)
+  bpy.context.view_layer.update();ball.location=contact_sphere(P,'LeftHand',F.bone(P,'L_Wrist',(0,-.35,-.35))+V((.2,-.11,-.65)));v=shot((4.4,-18.1,4.0),(.1,-1.3,2.7),35,3.8)
  elif key=='04a':
   busAt(24);ball.hide_render=True;v=shot((-12.6,-18.5,36.5),(17.5,-5.1,2.8),26,8.0,-.5)
  elif key=='04b':

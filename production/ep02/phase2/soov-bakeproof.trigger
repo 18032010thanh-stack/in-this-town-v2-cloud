@@ -1,1 +1,1 @@
-Fix diagnostic variable shadowing of actual native prop list; no visual source change. 2026-12-29.
+Targeted native BVH prop-contact correction proof: actual boot tangent 03a/06b, held ball 03b, isolated native wrist-surface checks; no render.
