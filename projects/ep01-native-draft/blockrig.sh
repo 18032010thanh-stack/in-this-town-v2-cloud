@@ -1,5 +1,7 @@
 #!/bin/bash
 set -eu -o pipefail
+command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { sudo apt-get -qq update && sudo apt-get -qy install ffmpeg; }
+command -v ffmpeg; command -v ffprobe
 P="$GITHUB_WORKSPACE/projects/ep01-blockrig-full-proof"
 UP=fc34e95149f1aa0188ba1cab161a682e400047ba
 mkdir "$RUNNER_TEMP/blockrig"; cd "$RUNNER_TEMP/blockrig"; git init -q; git remote add origin https://github.com/dimasma0305/blockrig
