@@ -156,13 +156,6 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
     position: cast.hero.rig.object.position, camera,
     strength: cinema && !direction.shots[shot.id].locked && shot.aura != null ? smooth((local-shot.aura)/.14) : 1,
   });
-  // Follow the subject of each angle, excluding off-camera bystanders and screen inserts.
-  reviewShot(frame,camera,()=>{
-    if (shot.id==="s11" || (surfing && phoneCut(local))) return [];
-
-    if (shot.id==="s14" && p>=insert) return [rigSubject(cast.hero.rig,"hero")];
-    return subjects();
-  },captionBoxes);
   const heads = subjects().map(s => s.head);
   const focalPoints = shot.id === "s02" ? [...heads, world.receipt.getWorldPosition(new THREE.Vector3())] : heads;
   // Keep the text insert and the establishing shots sharp from edge to edge.
@@ -244,6 +237,17 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
     lights.rim.intensity *= 1 + 6.2*rimHit(local);
     lights.key.intensity *= 1 + .21*rimHit(local);
   }
+  // Evaluate author-native face projections after the final town push/prop
+  // and newspaper hand solves. This is the exact rendered pose used by the
+  // private caption overlap audit, not the pre-IK staging placeholder.
+  if(cinema?.review)for(const c of cast.all)if(c.rig.object.visible)c.rig.object.updateWorldMatrix(true,true);
+  // Follow the subject of each angle, excluding off-camera bystanders and screen inserts.
+  reviewShot(frame,camera,()=>{
+    if (shot.id==="s11" || (surfing && phoneCut(local))) return [];
+
+    if (shot.id==="s14" && p>=insert) return [rigSubject(cast.hero.rig,"hero")];
+    return subjects();
+  },captionBoxes);
   const probe = useMemo(() => rapier ? createProbe(rapier, water?.root ?? eclipse?.root ?? layoutRoot) : null, [rapier, layoutRoot, water, eclipse, frame]);
   useEffect(() => () => probe?.free(), [probe]);
   if (probe) {

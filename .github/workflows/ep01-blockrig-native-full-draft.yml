@@ -35,3 +35,5 @@ jobs:
           path: output/
           retention-days: 3
           if-no-files-found: error
+
+# Receipt: exact native face projection is measured after all adapted prop and hand poses.
