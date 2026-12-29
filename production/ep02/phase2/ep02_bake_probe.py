@@ -132,22 +132,22 @@ def contacts_on_stage(f):
 frames=sorted(set(F.FR));want=selected_samples(frames);expected={}
 # Direct stage numeric reference for exactly these shutter samples. Store visibility and pose after actual view-layer update.
 for f in want:
- q=update(f,near_only=True);rigs,props,values=snapshot()
- expected[f]=(rigs,props,values,contacts_on_stage(f),q['id'])
+ q=update(f,near_only=True);rig_names,prop_names,values=snapshot()
+ expected[f]=(rig_names,prop_names,values,contacts_on_stage(f),q['id'])
 # Clear keyframes from the direct reference to compare an independent actual bake.
 for o in (CAM,CAM.data,R,D,P,P2,G,ball,gate,bus,cup,slippers,*pile.children):o.animation_data_clear()
 baked=ep02_bake_motion(frames);rows=[];worst=0
 # IMPORTANT: stage once for visibility state of each shot, then re-evaluate actual keys at float frame.
 # Do not call stage during sampled comparison: direct stage would overwrite evaluated transforms.
 for f in want:
- rigs,props,ex,contact,key=expected[f];frame_set_float(f)
+ rig_names,prop_names,ex,contact,key=expected[f];frame_set_float(f)
  # set hidden flags from reference only (doesn't alter pose or keyframes).
- for r in (R,D,P,P2,G):see(r,r.name in rigs)
- for o in (ball,gate,bus,cup,slippers):see(o,o.name in props)
- see(pile,any(o.name in props for o in pile.children))
- for o in pile.children:see(o,o.name in props)
- bpy.context.view_layer.update();_,_,got=snapshot(rigs,props);errors={k:float(np.max(np.abs(got[k]-v))) for k,v in ex.items() if k in got}
- e=max(errors.values(),default=0);worst=max(worst,e);contacts=contacts_on_stage(f);q=float_contact(rigs,props,f)
+ for r in (R,D,P,P2,G):see(r,r.name in rig_names)
+ for o in (ball,gate,bus,cup,slippers):see(o,o.name in prop_names)
+ see(pile,any(o.name in prop_names for o in pile.children))
+ for o in pile.children:see(o,o.name in prop_names)
+ bpy.context.view_layer.update();_,_,got=snapshot(rig_names,prop_names);errors={k:float(np.max(np.abs(got[k]-v))) for k,v in ex.items() if k in got}
+ e=max(errors.values(),default=0);worst=max(worst,e);contacts=contacts_on_stage(f);q=float_contact(rig_names,prop_names,f)
  rows.append({'frame':f,'shot':key,'matrix_max_error':round(e,8),'matrix_worst':max(errors,key=errors.get) if errors else None,'same_pose':e<.002,'contact':q,'prop_contact_direct':contact,'prop_contact_baked':contacts,'at_proof':f in frames})
 # The renderer remains gated. Native motion blur samples all verified transforms; no image emitted here.
 out={'native_author':'6421b59570ba16600e6f3c11634ad59cf73e80cb','gate':'closed; numeric bake only; never called bpy.ops.render','selected_frames':frames,'sample_count':len(want),'bake':baked,'max_matrix_error':round(worst,8),'bad_pose':sum(not r['same_pose'] for r in rows),'near_contact_flags':sum(len(r['contact']['flags']) for r in rows),'rows':rows}
