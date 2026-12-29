@@ -423,12 +423,13 @@ def stage(f):
    DR.location.y-=1.9*k
    bpy.context.view_layer.update();ankle=bone(DR,'R_Ankle',(0,0,0));goal=mesh_point(sock,ankle+V((-.15,-.22,-.08)))
    if k<.82:
-    from bpy_extras.object_utils import world_to_camera_view
-    # Choose physically supported native horizontal rig before selecting the camera.
+    from mathutils.bvhtree import BVHTree
+    # Match visibility to the actual rendered shoe state before any ray evaluation.
+    for o in shoe_parts:
+     if o.name.startswith('Sock behind'):o.hide_render=k>.4
     target=V((.15,.40,.43)).lerp(goal,.48);target.z=.65
-    # Different eye sides, not just repeated identical camera. Evaluate perspective and line-of-sight against actual native joint centers.
-    views=[(V((x,y,z)),lens) for x in (-1.35,-.45,.65,1.6) for y,z,lens in ((-3.2,.80,17),(-3.5,1.10,18),(-2.65,.65,16))]
-    best=None
+    views=[(V((x,y,z)),lens) for x in (-2.3,-1.25,.30,1.65,2.45) for y,z,lens in ((-3.2,.80,17),(-2.15,1.02,17),(1.55,.85,16),(2.70,1.05,17))]
+    candidates={}
     def view_score(eye,lens,body):
      direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;score=0
      def ndc(q):
@@ -445,66 +446,77 @@ def stage(f):
      for q,r in body:
       x,y,z=ndc(q)
       if z>0 and abs(x)<.9 and abs(y)<.9:score+=3+max(0,.60-abs(x))*5
-      score+=max(0,.7-(q-eye).length)*12
      return score
-    for tilt0 in (-pi/2,pi/2):
-     for dt in (-.30,0,.30):
-      for yaw_i in range(10):
-       yaw=yaw_i*pi/5
-       for arm in (-32,-84,-145):
-        for roll in (-.20,.20):
-         angles=cape(biped(l=(-24,10,0),r=(arm,5,0),le=-20,re=-26,lk=6,rk=6),T,.10)
-         place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor='R_Wrist',support=None)
-         e,pt,name=hand_surface_detail(SR,'R',goal);SR.location+=goal-pt;bpy.context.view_layer.update()
-         mn,mx=actor_bounds(SR);base_score=abs(mn-.055)*155+max(0,abs(mn-.055)-.065)*180+max(0,mx-2.4)*9
-         body=[]
-         for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
-          if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
-         for eye,lens in views:
-          score=base_score+view_score(eye,lens,body)
-          if best is None or score<best[0]:best=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,eye.copy(),lens)
-    SR.location,SR.rotation_euler,SR.scale=best[1:4]
-    for b in SR.pose.bones:b.matrix_basis=best[4][b.name]
-    bpy.context.view_layer.update();mn,mx=actor_bounds(SR)
-    from mathutils.bvhtree import BVHTree
-    # Actual visible evaluated triangle geometry. A direct external ray toward the sock and glove must be unoccluded;
-    # same target object excluded because seeing any of its surface is success.
-    _,_,glove_name=hand_surface_detail(SR,'R',goal);glove=bpy.data.objects[glove_name]
-    dg=bpy.context.evaluated_depsgraph_get();trees=[]
-    for ob in S.objects:
-     if ob.type!='MESH' or ob.hide_render:continue
+    for side in ('L','R'):
+     for tilt0 in (-pi/2,pi/2):
+      for dt in (-.24,.12):
+       for yaw_i in range(10):
+        yaw=yaw_i*pi/5
+        for arm in (-38,-92,-145):
+         for roll in (-.20,.20):
+          angles=cape(biped(l=(arm if side=='L' else -24,7,0),r=(arm if side=='R' else -24,7,0),le=-26 if side=='L' else -20,re=-26 if side=='R' else -20,lk=6,rk=6),T,.10)
+          place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor=side+'_Wrist',support=None)
+          e,pt,name=hand_surface_detail(SR,side,goal);SR.location+=goal-pt;bpy.context.view_layer.update()
+          mn,mx=actor_bounds(SR);floor=abs(mn-.055);base_score=floor*200+max(0,floor-.065)*300+max(0,mx-2.4)*9
+          body=[]
+          for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
+           if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
+          cam=min(views,key=lambda v:view_score(v[0],v[1],body))
+          score=base_score+view_score(cam[0],cam[1],body)
+          key=(side,tilt0>0,yaw_i//2)
+          if key not in candidates or score<candidates[key][0]:
+           candidates[key]=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,cam[0].copy(),cam[1],side)
+    shortlist=[]
+    for side in ('L','R'):
+     group=sorted((c for c in candidates.values() if c[9]==side),key=lambda c:c[0]);plausible=[c for c in group if abs(c[5]-.055)<.10]
+     shortlist.extend((plausible or group)[:6])
+    assert shortlist
+    # Static evaluated world meshes can be reused across actual hero placements; native rendered actor geometry is rebuilt per candidate.
+    hero_set=set(native_mesh[SR]);dg=bpy.context.evaluated_depsgraph_get()
+    def tree_entry(ob):
      ev=ob.evaluated_get(dg)
-     if len(ev.data.vertices)==0:continue
+     if len(ev.data.vertices)==0:return None
      tree=BVHTree.FromObject(ob,dg)
-     if tree:trees.append((ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()))
-    assert any(ob==sock for ob,_,_,_ in trees) and any(ob==glove for ob,_,_,_ in trees)
+     return (ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()) if tree else None
+    world_trees=[v for o in S.objects if o.type=='MESH' and not o.hide_render and o not in hero_set for v in [tree_entry(o)] if v]
+    assert any(ob==sock for ob,_,_,_ in world_trees)
     def center_mesh(ob):
      ev=ob.evaluated_get(dg);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
-    def blocked(eye,target,excepts):
-     total=(target-eye).length
+    def blocked(eye,q,excepts,trees):
+     total=(q-eye).length
      for ob,tree,m,inv in trees:
       if ob in excepts:continue
-      a=inv@eye;b=inv@target;delta=b-a
+      a=inv@eye;b=inv@q;delta=b-a
       if delta.length<1e-6:continue
       hit,normal,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
       if hit is not None and (m@hit-eye).length<total-.045:return True
      return False
-    sc,gc=center_mesh(sock),center_mesh(glove);shoeSet=set(shoe_parts);selected=None
-    chosen=V(best[7]);extra=[(V((x,y,z)),lens) for x in (-2.6,-1.75,-.80,.30,1.30,2.2) for y in (-3.4,-2.65,-2.0) for z,lens in ((.68,16),(.92,17),(1.17,18))]
-    for eye,lens in [(chosen,best[8]),*extra]:
-     # Compute the outward camera-facing surface and distinct distal samples on the real sock.
-     orient=(eye-sc).normalized();sockpts=[mesh_point(sock,sc+orient*2),mesh_point(sock,sc+V((-.50,0,.14))),mesh_point(sock,sc+V((.50,0,.14))),mesh_point(sock,sc+V((0,-.50,.12)))]
-     glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.50,0)))]
-     shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
-     sv=sum(not blocked(eye,q,{sock}) for q in sockpts);gv=sum(not blocked(eye,q,{glove}) for q in glovepts);pv=sum(not blocked(eye,q,shoeSet) for q in shoepts)
-     direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;crop=0
-     for q in (sc,gc,*shoepts):
-      d=q-eye;t=d.dot(direction);crop+=max(0,abs(d.dot(right)/max(.03,t*tan*.5625))-.86)*100+max(0,abs(d.dot(up)/max(.03,t*tan))-.90)*80
-     score=(4-sv)*90+(2-gv)*70+(3-pv)*60+crop+abs(eye.z-.85)*.35
-     if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv)
-    pull_view=(selected[1],target,selected[2]);CONTACT.append(('actual sock visible samples /4',selected[3]));CONTACT.append(('actual glove visible samples /2',selected[4]));CONTACT.append(('actual slipper visible samples /3',selected[5]));CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,'R',goal),3)))
-    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)))
-    print('PULL_SELECTED',list(pull_view[0]),list(target),best[8],round(mn,3),round(best[0],3),'meshVisibility',selected[3:],flush=True)
+    sc=center_mesh(sock);shoeSet=set(shoe_parts);selected=None
+    extra=[(V((x,y,z)),lens) for x in (-2.5,-1.6,-.60,.50,1.60,2.5) for y in (-3.3,-2.20,1.55,2.60) for z,lens in ((.78,16),(1.10,18))]
+    for cand in shortlist:
+     SR.location,SR.rotation_euler,SR.scale=cand[1:4]
+     for b in SR.pose.bones:b.matrix_basis=cand[4][b.name]
+     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
+     side=cand[9];_,_,glove_name=hand_surface_detail(SR,side,goal);glove=bpy.data.objects[glove_name];gc=center_mesh(glove)
+     trees=world_trees+[v for o in native_mesh[SR] if o.type=='MESH' and not o.hide_render for v in [tree_entry(o)] if v]
+     assert any(ob==glove for ob,_,_,_ in trees)
+     for eye,lens in [(cand[7],cand[8]),*extra]:
+      orient=(eye-sc).normalized();sockpts=[mesh_point(sock,sc+orient*2),mesh_point(sock,sc+V((-.50,0,.14))),mesh_point(sock,sc+V((.50,0,.14))),mesh_point(sock,sc+V((0,-.50,.12)))]
+      glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.50,0)))]
+      shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
+      sv=sum(not blocked(eye,q,{sock},trees) for q in sockpts);gv=sum(not blocked(eye,q,{glove},trees) for q in glovepts);pv=sum(not blocked(eye,q,shoeSet,trees) for q in shoepts)
+      direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;crop=0
+      for q in (sc,gc,*shoepts):
+       d=q-eye;t=d.dot(direction);crop+=max(0,.82-t)*500+max(0,abs(d.dot(right)/max(.03,t*tan*.5625))-.86)*100+max(0,abs(d.dot(up)/max(.03,t*tan))-.90)*80
+      score=(4-sv)*90+(2-gv)*80+(3-pv)*75+crop+abs(cand[5]-.055)*250+max(0,abs(cand[5]-.055)-.065)*600+abs(eye.z-.85)*.35
+      if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv,cand,glove_name)
+    chosen=selected[6];SR.location,SR.rotation_euler,SR.scale=chosen[1:4]
+    for b in SR.pose.bones:b.matrix_basis=chosen[4][b.name]
+    bpy.context.view_layer.update();mn,mx=actor_bounds(SR);side=chosen[9]
+    pull_view=(selected[1],target,selected[2]);CONTACT.append(('actual sock visible samples /4',selected[3]));CONTACT.append(('actual glove visible samples /2',selected[4]));CONTACT.append(('actual slipper visible samples /3',selected[5]));CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,side,goal),3)))
+    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)));CONTACT.append(('native selected hand',side))
+    CONTACT.append(('canonical native pose record',{'side':side,'glove':selected[7],'goal':list(goal),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{b.name:[list(row) for row in b.matrix_basis] for b in SR.pose.bones},'camera':list(pull_view[0]),'target':list(target),'lens':pull_view[2],'k':k}))
+    print('PULL_SELECTED',side,selected[7],list(pull_view[0]),list(target),selected[2],round(mn,3),'meshVisibility',selected[3:6],flush=True)
    # Leave shoe on the floor; remove the little sock visible inside after slip.
    for o in shoe_parts:
     if o.name.startswith('Sock behind'):o.hide_render=k>.4

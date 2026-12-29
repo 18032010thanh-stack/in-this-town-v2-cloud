@@ -170,15 +170,15 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   drag.visible=true;drag.position.copy(W([0,-.25-2*k,.03]));
   lay(ong,.85,[0,-.25-2*k,0],{Neck:v(.12,0,-.1)},[-PI/2,PI/2,0],.12,'sleepy');
   drag.updateMatrixWorld(true);const rb=new THREE.Box3().setFromObject(drag),zc=rb.max.z,top=rb.max.y;
-  pose(ro,.68,[0,-zc-1.05,0],{UpperTorso:v(.10,0,0),Neck:v(.20,0,0),LeftUpperLeg:v(.22,0,-.07),RightUpperLeg:v(.18,0,.07),LeftLowerLeg:v(-.30,0,0),RightLowerLeg:v(-.25,0,0),LeftUpperArm:v(1.05,0,-.20),RightUpperArm:v(1.05,0,.20),LeftLowerArm:v(.48,0,0),RightLowerArm:v(.48,0,0)},[0,PI,0],'determined');
-  const targetL=V(.65,top+.85,zc+.12),targetR=V(-.65,top+.85,zc+.12);reachHand(ro.rig,'Left',targetL,{followForearm:true});reachHand(ro.rig,'Right',targetR,{followForearm:true});
+  pose(ro,.68,[0,-zc-.73,0],{UpperTorso:v(-.80,0,0),LeftUpperLeg:v(1.30,0,0),RightUpperLeg:v(1.30,0,0),LeftLowerLeg:v(-1.70,0,0),RightLowerLeg:v(-1.70,0,0),LeftUpperArm:v(1.35,0,-.1),RightUpperArm:v(1.35,0,.1)},[0,PI,0],'determined');
+  const targetL=V(.48,top+.19,zc),targetR=V(-.48,top+.19,zc);reachHand(ro.rig,'Left',targetL,{followForearm:true});reachHand(ro.rig,'Right',targetR,{followForearm:true});
   const hands=[{side:'Left',point:getGrip(ro,'Left')},{side:'Right',point:getGrip(ro,'Right')}].sort((a,b)=>a.point.x-b.point.x);const L=rb.min.x,R=rb.max.x;
   if(hands.every(h=>h.point.x>L+.1&&h.point.x<R-.1&&h.point.y>top-.03&&h.point.y<top+1.20&&Math.abs(h.point.z-zc)<.8)&&hands[1].point.x-hands[0].point.x>.12){
-   const anchors=[V(L,top,zc),hands[0].point,hands[1].point,V(R,top,zc)],xs=Array.from(new Set([...Array.from({length:25},(_,i)=>L+(R-L)*i/24),...hands.map(h=>h.point.x)])).sort((a,b)=>a-b);
-   const verts:number[]=[],idx:number[]=[],uv:number[]=[],rows=[0,.18,.42,.68,1];
-   for(const x of xs){const j=Math.min(2,anchors.findIndex((p,i)=>i<3&&p.x<=x&&x<=anchors[i+1].x));const A=anchors[Math.max(0,j)],B=anchors[Math.max(0,j)+1],t=(x-A.x)/Math.max(.001,B.x-A.x),edge=A.clone().lerp(B,t*t*(3-2*t));for(const v of rows){const w=v*v*(3-2*v);verts.push(x,top+.008+(edge.y-top-.008)*w,zc-.65*(1-v)+(edge.z-zc)*w);uv.push((x-L)/(R-L),v);}}
-   for(let i=0;i<xs.length-1;i++)for(let j=0;j<rows.length-1;j++){const n=i*rows.length+j;idx.push(n,n+1,n+rows.length,n+1,n+rows.length+1,n+rows.length);}
-   foldEdge.geometry.dispose();foldEdge.geometry=new THREE.BufferGeometry();foldEdge.geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));foldEdge.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));foldEdge.geometry.setIndex(idx);foldEdge.geometry.computeVertexNormals();foldEdge.visible=true;foldEdge.updateMatrixWorld(true);
+   // Deform the entire original rug footprint into one contiguous textile; both leading corners gather toward the two real gloves. Main body remains level under elder.
+   const verts:number[]=[],idx:number[]=[],uv:number[]=[],rows=[0,.15,.32,.48,.62,.72,.80,.90,1],NX=28;
+   for(let i=0;i<=NX;i++){const u=i/NX,edge=hands[0].point.clone().lerp(hands[1].point,u);edge.y-=.055*Math.sin(PI*u);for(const v of rows){const h=Math.max(0,(v-.66)/.34),w=h*h*(3-2*h);const x=L+(R-L)*u,z=rb.min.z+(zc-rb.min.z)*v;verts.push(x+(edge.x-x)*w,top+(edge.y-top)*w,z+(edge.z-z)*w);uv.push(u,v);}}
+   for(let i=0;i<NX;i++)for(let j=0;j<rows.length-1;j++){const n=i*rows.length+j;idx.push(n,n+1,n+rows.length,n+1,n+rows.length+1,n+rows.length);}
+   foldEdge.geometry.dispose();foldEdge.geometry=new THREE.BufferGeometry();foldEdge.geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));foldEdge.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));foldEdge.geometry.setIndex(idx);foldEdge.geometry.computeVertexNormals();foldEdge.visible=true;drag.visible=false;foldEdge.updateMatrixWorld(true);
    for(const h of hands){const pos=foldEdge.geometry.attributes.position;let dist=Infinity;for(let i=0;i<pos.count;i++)dist=Math.min(dist,V(pos.getX(i),pos.getY(i),pos.getZ(i)).distanceTo(h.point));contacts.push({what:'native rug lifted edge '+h.side,error:dist});}
   }else{contacts.push({what:'rug grips not physically reachable',L:getGrip(ro,'Left').distanceTo(targetL),R:getGrip(ro,'Right').distanceTo(targetR)});}
 
@@ -213,15 +213,17 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const shown=(o:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(!q.visible)return false;return true;};
   const allMesh:THREE.Object3D[]=[];g.traverse((o:any)=>{if(o.isMesh&&shown(o))allMesh.push(o);});
   const belongs=(o:THREE.Object3D,root:THREE.Object3D)=>{for(let q:any=o;q;q=q.parent)if(q===root)return true;return false;};
-  const handMeshes=[ro.rig.parts.LeftHand,ro.rig.parts.RightHand].filter(Boolean),handBlock=allMesh.filter(o=>!handMeshes.some(h=>belongs(o,h))),elderBlock=allMesh.filter(o=>!belongs(o,ong.rig.object));
+  const handMeshes=[ro.rig.parts.LeftHand,ro.rig.parts.RightHand].filter(Boolean),elderBlock=allMesh.filter(o=>!belongs(o,ong.rig.object));
   const ray=new THREE.Raycaster(),blocked=(eye:THREE.Vector3,q:THREE.Vector3,obs:THREE.Object3D[],margin=.14)=>{const d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=Math.max(0,d.length()-margin);return ray.intersectObjects(obs,false).length>0;};
-  const center=gripL.clone().lerp(gripR,.5),mid=center.clone().lerp(elder,.40).add(V(0,.50,0));let best:any=null;
-  for(const x of [-7.2,-5.7,-4.4,4.4,5.7,7.2])for(const dz of [-1.8,-.6,.7,1.9])for(const y of [2.25,3.15,4.1]){
-   const eye=V(x,y,center.z+dz),nHands=Number(blocked(eye,gripL,handBlock,.19))+Number(blocked(eye,gripR,handBlock,.19)),nElder=Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18));
-   const dist=eye.distanceTo(mid),score=nHands*70+nElder*25+Math.abs(dist-6.7)*1.8+Math.abs(y-3.15)*.3;
-   if(!best||score<best.score)best={eye,score,nHands,nElder,dist};
+  const actualHandVisible=(eye:THREE.Vector3,h:THREE.Object3D)=>{const q=new THREE.Box3().setFromObject(h).getCenter(V(0,0,0)),d=q.clone().sub(eye);ray.set(eye,d.clone().normalize());ray.far=d.length()+.5;const face=ray.intersectObject(h,true)[0];if(!face)return false;ray.far=Math.max(0,face.distance-.025);return !ray.intersectObjects(allMesh.filter(o=>!belongs(o,h)),false).length;};
+  const center=gripL.clone().lerp(gripR,.5),mid=center.clone().lerp(elder,.40).add(V(0,.42,0));let best:any=null;
+  for(const x of [-6.8,-5.2,-3.3,0,3.3,5.2,6.8])for(const dz of [-6.0,-4.8,-3.3,-1.8,-.4,1.5])for(const y of [2.65,3.65,4.6]){
+   const eye=V(x,y,center.z+dz),handVisible=handMeshes.filter(h=>actualHandVisible(eye,h)).length,nElder=Number(blocked(eye,elder,elderBlock,.18))+Number(blocked(eye,elderHead,elderBlock,.18));
+   const dist=eye.distanceTo(mid);if(dist<3.8)continue;const score=(2-handVisible)*100+nElder*22+Math.abs(dist-6.5)*2+Math.abs(y-3.65)*.25;
+   if(!best||score<best.score)best={eye,score,handVisible,nElder,dist};
   }
-  if(best){cp=best.eye;target=mid;const width=6.6;const vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));contacts.push({what:'actual actor/world ray visibility rug',blockedHands:best.nHands,blockedElder:best.nElder,eye:best.eye.toArray()});}
+  if(best){cp=best.eye;target=mid;const width=6.6;const vf=2*Math.atan(width/(2*best.dist*.5625));lens=24/(2*Math.tan(vf/2));contacts.push({what:'actual visible glove surfaces and corners',visibleHands:best.handVisible,blockedElder:best.nElder,eye:best.eye.toArray(),cameraRelativeToGrip:best.eye.clone().sub(center).toArray(),targetRelativeToGrip:mid.clone().sub(center).toArray(),lens});}
+
  }
  if(a==='wake'||a==='punchline'){
   const head=(q:Person)=>q.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.34,0));
