@@ -1,4 +1,4 @@
-name: EP03 native BlockRig temporal native front-table placement canonical proof (stills only)
+name: EP03 native BlockRig temporal actual rendered camera junction proof (stills only)
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -49,7 +49,7 @@ jobs:
           sha256sum *.png > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-blockrig-temporal-9-${{ matrix.part }}
+          name: ep03-blockrig-temporal-10-${{ matrix.part }}
           path: ep03-geometry/
           if-no-files-found: error
           retention-days: 7
