@@ -1,4 +1,4 @@
-name: EP03 Soov V12 actual upper lateral sock and verified same-wrist visibility
+name: EP03 Soov temporal preflight critical endpoints and internal cuts (stills only)
 on:
   push:
     branches: [ab-ep03-underbed-20261229]
@@ -16,8 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - part: 1
+            frames: '1,70,115,138,923,953,1003,1052,1084'
+          - part: 2
+            frames: '1095,1138,1165,1246,1510,1512,1561,1637,1714'
           - part: 3
-            frames: '2160'
+            frames: '2009,2051,2094,2095,2160,2173,2218,2226'
+          - part: 4
+            frames: '2361,2410,2440,2459,2558,2665,2739,2814'
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     steps:
@@ -55,7 +61,7 @@ jobs:
           sha256sum *.jpg > sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: ep03-soov-v12-${{ matrix.part }}
+          name: ep03-soov-temporal-1-${{ matrix.part }}
           path: ep03-visual-b/
           if-no-files-found: error
           retention-days: 7

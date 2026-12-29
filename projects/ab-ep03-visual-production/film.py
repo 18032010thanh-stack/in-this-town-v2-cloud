@@ -120,6 +120,7 @@ S.frame_set(1);bpy.context.view_layer.update()
 import json,time
 from mathutils import Quaternion
 CLOCK=json.loads(Path(os.environ.get('EP03_CLOCK',str(Path(__file__).with_name('public-clock.json')))).read_text())
+PULL_PLAN={'side': 'L', 'glove': 'L • X', 'glove_group': ['L • 27', 'L • X'], 'goal': [0.9416324496269226, -0.4160231947898865, 0.7061481475830078], 'position': [0.862147331237793, -2.3077433109283447, 1.3112012147903442], 'rotation': [1.6907963752746582, -0.20000000298023224, 2.5132741928100586], 'scale': [0.6000000238418579, 0.6000000238418579, 0.6000000238418579], 'bones': {'Hips': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 2.0380003452301025], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Chest': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Neck': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Head': [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Hair': [[0.9998471736907959, -6.700993253616616e-05, -0.017477067187428474, 0.0], [-2.3693424999748913e-10, 0.9999926686286926, -0.0038341484032571316, 0.0], [0.01747719570994377, 0.0038335630670189857, 0.9998398423194885, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Hood': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9997459650039673, 0.022539610043168068, 0.0], [0.0, -0.022539610043168068, 0.9997459650039673, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape0': [[0.9994096755981445, 0.000877411337569356, 0.03434499725699425, 0.0], [-2.6227509053455833e-09, 0.9996738433837891, -0.02553858421742916, 0.0], [-0.03435620293021202, 0.025523507967591286, 0.9990836977958679, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape1': [[0.9986639022827148, 0.014517010189592838, 0.04959489405155182, 0.0], [-0.011639470234513283, 0.9982588887214661, -0.057824838906526566, 0.0], [-0.050347987562417984, 0.057170320302248, 0.9970940947532654, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape2': [[0.9975541830062866, -0.030585231259465218, 0.06284919381141663, 0.0], [0.03298921510577202, 0.9987491369247437, -0.03757505491375923, 0.0], [-0.06162133067846298, 0.03955649957060814, 0.9973154664039612, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape3': [[0.9920566082000732, -0.11069931834936142, 0.05974426493048668, 0.0], [0.10699902474880219, 0.9923275709152222, 0.061945635825395584, 0.0], [-0.0661432147026062, -0.05506100133061409, 0.9962897896766663, 0.0], [0.0, 0.0, 0.0, 1.0]], 'Cape4': [[0.9878196716308594, -0.147908017039299, 0.04832715168595314, 0.0], [0.14228953421115875, 0.9843292236328125, 0.10416098684072495, 0.0], [-0.06297607719898224, -0.0960158184170723, 0.9933856129646301, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Shoulder': [[0.9925460815429688, 0.09603431820869446, 0.07503025978803635, 0.0], [-0.12186931073665619, 0.7821369767189026, 0.6110725402832031, 0.0], [-6.019563958403751e-09, -0.61566162109375, 0.7880106568336487, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Elbow': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.8987940549850464, 0.43837109208106995, 0.0], [0.0, -0.43837109208106995, 0.8987940549850464, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Wrist': [[0.9961947202682495, -0.08650609105825424, -0.010621616616845131, 0.0], [0.08715573698282242, 0.9887692332267761, 0.12140563130378723, 0.0], [6.440381561390041e-10, -0.12186937779188156, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Shoulder': [[0.9925461411476135, -0.11133326590061188, -0.04956876114010811, 0.0], [0.12186942994594574, 0.9067360162734985, 0.40370500087738037, 0.0], [-4.512397122624634e-09, -0.4067367613315582, 0.9135454297065735, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Elbow': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9396926164627075, 0.3420202434062958, 0.0], [0.0, -0.3420202434062958, 0.9396926164627075, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Wrist': [[0.9961947202682495, 0.08650609105825424, 0.010621616616845131, 0.0], [-0.08715573698282242, 0.9887692332267761, 0.12140563130378723, 0.0], [-6.440381561390041e-10, -0.12186937779188156, 0.9925461411476135, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Hip': [[0.993768036365509, 0.09088236093521118, -0.06454086303710938, 0.0], [-0.08715575188398361, 0.994482159614563, 0.058386288583278656, 0.0], [0.06949102878570557, -0.052397314459085464, 0.9962055683135986, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Knee': [[1.0, 1.3557788289462439e-15, -1.305465839502947e-16, 0.0], [-1.3557788289462439e-15, 0.9816272258758545, -0.19080890715122223, 0.0], [-1.305465839502947e-16, 0.19080890715122223, 0.9816272258758545, 0.0], [0.0, 0.0, 0.0, 1.0]], 'L_Ankle': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9988399744033813, 0.04815249890089035, 0.0], [0.0, -0.04815249890089035, 0.9988399744033813, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Hip': [[0.993768036365509, -0.09088236093521118, 0.06454085558652878, 0.0], [0.08715575188398361, 0.994482159614563, 0.05838628113269806, 0.0], [-0.06949102133512497, -0.05239730700850487, 0.9962055683135986, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Knee': [[1.0, 1.3557788289462439e-15, -1.305465839502947e-16, 0.0], [-1.3557788289462439e-15, 0.9816272258758545, -0.19080890715122223, 0.0], [-1.305465839502947e-16, 0.19080890715122223, 0.9816272258758545, 0.0], [0.0, 0.0, 0.0, 1.0]], 'R_Ankle': [[1.0, 0.0, 0.0, 0.0], [0.0, 0.9988399744033813, 0.04815249890089035, 0.0], [0.0, -0.04815249890089035, 0.9988399744033813, 0.0], [0.0, 0.0, 0.0, 1.0]]}, 'camera': [-1.25, -3.200000047683716, 0.800000011920929], 'target': [0.5299835801124573, 0.008308842778205872, 0.6499999761581421], 'lens': 17, 'k': 0.4796585439499116}  # actual approved F2160 native canonical rig, 7ca79c69 SHA
 FR=[int(x) for x in args[4].split(',')]
 S.frame_end=CLOCK[-1]['end24']
 assert all(1<=x<=S.frame_end for x in FR)
@@ -394,10 +395,11 @@ def restored(r):
 def stage(f):
  shot=next(s for s in CLOCK if s['start24']<=f<=s['end24'])
  action=shot['action'];kind=shot['stage'];T=(f-1)/24;u=(f-shot['start24'])/max(1,shot['end24']-shot['start24']);br=1.1*sin(tau*.42*T);k=envelope(.18,.83,u);ramp=envelope(.05,.8,u)
+ if action=='exit' and u<.40:action='hold' # intentional internal cut at heard slipper cue, first show both hands
  S.frame_set(f);endfill.hide_render=True;pillow.rotation_mode='XYZ';pillow.rotation_euler=(0,0,0);pillow.scale=(1,1,1);fold_rug.hide_render=True
  for dup in lifts.values():dup.hide_render=True
  for o in fingers:o.hide_render=True
- visitor_wardrobe(action in ('bed-danger','tall','knees','under','reach','pull','exit'));CONTACT=[]
+ visitor_wardrobe(action in ('bed-danger','tall','knees','under','reach','pull','hold','exit'));CONTACT=[]
  for o in room|bed|dog|living|bank|dining|hall|stairs|{pillow,drag_rug}|under_objects:o.hide_render=True
  for r in native_rigs:show(r,False)
  for o in shoe_parts:o.location=shoe_home[o]
@@ -415,129 +417,69 @@ def stage(f):
    point_hand(PR,'R',goal,14)
    palm=bone(PR,'R_Wrist',(0,0,0));reach=V(goal)-palm
    for i,fo in enumerate(fingers):
-    tip=V(goal)+V(((i-1)*.19,0,.10));start=palm+V(((i-1)*.14,0,0));d=tip-start
+    start=palm+V(((i-1)*.14,0,0));final=V(goal)+V(((i-1)*.19,0,.10));tip=start.lerp(final,.12+.88*envelope(.03,.43,u));d=tip-start
     fo.hide_render=False;fo.location=(start+tip)/2;fo.scale.z=d.length;fo.rotation_mode='QUATERNION';fo.rotation_quaternion=d.to_track_quat('Z','Y')
    bpy.context.view_layer.update()
-   CONTACT.append(('center finger tip gap',round(((fingers[1].matrix_world@V((0,0,.5)))-V(goal)).length,3)))
-  if action=='pull':
-   DR.location.y-=1.9*k
-   bpy.context.view_layer.update();ankle=bone(DR,'R_Ankle',(0,0,0));goal=mesh_point(sock,ankle+V((-.15,-.22,-.08)))
-   if k<.82:
-    from mathutils.bvhtree import BVHTree
-    # Match visibility to the actual rendered shoe state before any ray evaluation.
+   CONTACT.append(('center finger tip gap' if u>=.43 else 'intentional reach progress',round(((fingers[1].matrix_world@V((0,0,.5)))-V(goal)).length,3) if u>=.43 else round(envelope(.03,.43,u),3)))
+  if action in ('pull','hold'):
+   actual_k=1 if action=='hold' else k
+   DR.location.y-=1.9*actual_k;bpy.context.view_layer.update()
+   if actual_k<.82 or action=='hold':
+    delta=V((0,-1.9*(actual_k-PULL_PLAN['k']),0));goal=V(PULL_PLAN['goal'])+delta
+    # Same canonical actual bone matrices. Only translate with native sock geometry; camera follows a fixed proportion.
+    show(SR,True);SR.rotation_mode='XYZ';SR.location=V(PULL_PLAN['position'])+delta;SR.rotation_euler=PULL_PLAN['rotation'];SR.scale=PULL_PLAN['scale']
+    for pb in SR.pose.bones:pb.matrix_basis=Matrix(PULL_PLAN['bones'][pb.name])
+    bpy.context.view_layer.update();side=PULL_PLAN['side'];mn,mx=actor_bounds(SR)
+    surface=mesh_point(sock,goal);CONTACT.append(('frozen sock exterior position drift',round((surface-goal).length,5)))
+    if action=='hold':
+     ankle=bone(DR,'R_Ankle',(0,0,0));other='R' if side=='L' else 'L';opp=mesh_point(sock,ankle+V((-.34,-.10,.20)))
+     precise(SR,other,opp,0,.10);CONTACT.append(('second actual glove to ankle',round(hand_surface(SR,other,opp),3)))
+    CONTACT.append(('frozen canonical glove to actual sock exterior',round(hand_surface(SR,side,goal),3)))
+    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)))
+    pull_view=(V(PULL_PLAN['camera'])+delta*.35,V(PULL_PLAN['target'])+delta*.35,PULL_PLAN['lens'])
+    # Evaluate real rendered mesh visibility at the fixed camera (no per-frame search).
     for o in shoe_parts:
-     if o.name.startswith('Sock behind'):o.hide_render=k>.4
-    target=V((.15,.40,.43)).lerp(goal,.48);target.z=.65
-    views=[(V((x,y,z)),lens) for x in (-2.3,-1.25,.30,1.65,2.45) for y,z,lens in ((-3.2,.80,17),(-2.15,1.02,17),(1.55,.85,16),(2.70,1.05,17))]
-    candidates={}
-    def view_score(eye,lens,body):
-     direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;score=0
-     def ndc(q):
-      d=q-eye;t=d.dot(direction)
-      return (d.dot(right)/max(.03,t*tan*.5625),d.dot(up)/max(.03,t*tan),t)
-     for clue in (goal,V((.15,.40,.43)),V((-.25,.40,.43))):
-      x,y,z=ndc(clue)
-      if z<.82:return 10000
-      score+=max(0,abs(x)-.80)*100+max(0,abs(y)-.85)*100
-      v=clue-eye;dist=v.length;v.normalize()
-      for q,r in body:
-       along=(q-eye).dot(v);gap=((q-eye)-v*along).length
-       if .12<along<dist-.12:score+=max(0,r+.09-gap)*90
-     for q,r in body:
-      x,y,z=ndc(q)
-      if z>0 and abs(x)<.9 and abs(y)<.9:score+=3+max(0,.60-abs(x))*5
-     return score
-    goal_candidates=[mesh_point(sock,ankle+V((-.34,-.10,.20))),mesh_point(sock,ankle+V((.34,-.10,.20))),mesh_point(sock,ankle+V((-.15,-.22,-.08)))]
-    for gi,goal in enumerate(goal_candidates):
-     target=V((.15,.40,.43)).lerp(goal,.48);target.z=.65
-     for side in ('L','R'):
-      for tilt0 in (-pi/2,pi/2):
-       for dt in (-.24,.12):
-        for yaw_i in range(10):
-         yaw=yaw_i*pi/5
-         for arm in (-38,-92,-145):
-          for roll in (-.20,.20):
-           angles=cape(biped(l=(arm if side=='L' else -24,7,0),r=(arm if side=='R' else -24,7,0),le=-26 if side=='L' else -20,re=-26 if side=='R' else -20,lk=6,rk=6),T,.10)
-           place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,roll,yaw),anchor=side+'_Wrist',support=None)
-           e,pt,name=hand_surface_detail(SR,side,goal);SR.location+=goal-pt;bpy.context.view_layer.update()
-           mn,mx=actor_bounds(SR);floor=abs(mn-.055);base_score=floor*200+max(0,floor-.065)*300+max(0,mx-2.4)*9
-           body=[]
-           for bn,radius in (('Hips',.46),('Chest',.50),('Head',.52),('L_Hip',.25),('R_Hip',.25)):
-            if bn in SR.pose.bones:body.append((bone(SR,bn,(0,0,0)),radius))
-           cam=min(views,key=lambda v:view_score(v[0],v[1],body))
-           score=base_score+view_score(cam[0],cam[1],body)
-           key=(gi,side,tilt0>0,yaw_i//2)
-           if key not in candidates or score<candidates[key][0]:
-            candidates[key]=(score,SR.location.copy(),SR.rotation_euler.copy(),SR.scale.copy(),{b.name:b.matrix_basis.copy() for b in SR.pose.bones},mn,mx,cam[0].copy(),cam[1],side,goal.copy(),target.copy(),gi)
-    shortlist=[]
-    for gi,_ in enumerate(goal_candidates):
-     for side in ('L','R'):
-      group=sorted((c for c in candidates.values() if c[9]==side and c[12]==gi),key=lambda c:c[0]);plausible=[c for c in group if abs(c[5]-.055)<.10]
-      shortlist.extend((plausible or group)[:4])
-    assert shortlist
-    # Static evaluated world meshes can be reused across actual hero placements; native rendered actor geometry is rebuilt per candidate.
-    hero_set=set(native_mesh[SR]);dg=bpy.context.evaluated_depsgraph_get()
-    def tree_entry(ob):
+     if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
+    from mathutils.bvhtree import BVHTree
+    dg=bpy.context.evaluated_depsgraph_get();trees=[]
+    for ob in S.objects:
+     if ob.type!='MESH' or ob.hide_render:continue
      ev=ob.evaluated_get(dg)
-     if len(ev.data.vertices)==0:return None
+     if len(ev.data.vertices)==0:continue
      tree=BVHTree.FromObject(ob,dg)
-     return (ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()) if tree else None
-    world_trees=[v for o in S.objects if o.type=='MESH' and not o.hide_render and o not in hero_set for v in [tree_entry(o)] if v]
-    assert any(ob==sock for ob,_,_,_ in world_trees)
-    def center_mesh(ob):
-     ev=ob.evaluated_get(dg);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
-    def blocked(eye,q,excepts,trees):
+     if tree:trees.append((ob,tree,ev.matrix_world.copy(),ev.matrix_world.inverted()))
+    def blocked(eye,q,excepts):
      total=(q-eye).length
      for ob,tree,m,inv in trees:
       if ob in excepts:continue
-      a=inv@eye;b=inv@q;delta=b-a
+      a=inv@eye;delta=inv@q-a
       if delta.length<1e-6:continue
-      hit,normal,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
+      hit,n,index,dist=tree.ray_cast(a,delta.normalized(),delta.length)
       if hit is not None and (m@hit-eye).length<total-.045:return True
      return False
-    def verified_hand_group(side,glove):
-     wrist=bone(SR,side+'_Wrist',(0,0,0));result={glove}
-     for ob in native_mesh[SR]:
-      if ob.type!='MESH' or ob.hide_render:continue
-      # A layered decal/cuff on the exact wrist may obscure the palm mesh but is part of the same native glove.
-      # Do not remove arm/head/torso or opposite wrist from visibility probes.
-      center=center_mesh(ob);nm=ob.name.casefold();suffix=('left' if side=='L' else 'right')
-      attached=(ob.parent_type=='BONE' and ob.parent_bone==side+'_Wrist')
-      explicit=(nm.startswith(side.casefold()+' ') or suffix in nm) and any(w in nm for w in ('hand','glove','wrist','27','• x'))
-      if (attached or explicit) and (center-wrist).length<.72:result.add(ob)
-     return result
-    sc=center_mesh(sock);shoeSet=set(shoe_parts);selected=None
-    extra=[(V((x,y,z)),lens) for x in (-2.5,-1.6,-.60,.50,1.60,2.5) for y in (-3.3,-2.20,1.55,2.60) for z,lens in ((.78,16),(1.10,18))]
-    for cand in shortlist:
-     SR.location,SR.rotation_euler,SR.scale=cand[1:4]
-     for b in SR.pose.bones:b.matrix_basis=cand[4][b.name]
-     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
-     side=cand[9];goal,target=cand[10:12];_,_,glove_name=hand_surface_detail(SR,side,goal);glove=bpy.data.objects[glove_name];gc=center_mesh(glove);gloveSet=verified_hand_group(side,glove)
-     trees=world_trees+[v for o in native_mesh[SR] if o.type=='MESH' and not o.hide_render for v in [tree_entry(o)] if v]
-     assert any(ob==glove for ob,_,_,_ in trees)
-     for eye,lens in [(cand[7],cand[8]),*extra]:
-      orient=(eye-sc).normalized();sockpts=[mesh_point(sock,sc+orient*2),mesh_point(sock,sc+V((-.50,0,.14))),mesh_point(sock,sc+V((.50,0,.14))),mesh_point(sock,sc+V((0,-.50,.12)))]
-      glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.50,0)))]
-      for layer in gloveSet-{glove}:
-       lc=center_mesh(layer);glovepts.append(mesh_point(layer,lc+(eye-lc).normalized()*2))
-      shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
-      sv=sum(not blocked(eye,q,{sock},trees) for q in sockpts);gv=min(2,sum(not blocked(eye,q,gloveSet,trees) for q in glovepts));pv=sum(not blocked(eye,q,shoeSet,trees) for q in shoepts)
-      direction=(target-eye).normalized();right=direction.cross(V((0,0,1))).normalized();up=right.cross(direction).normalized();tan=12/lens;crop=0
-      for q in (sc,gc,*shoepts):
-       d=q-eye;t=d.dot(direction);crop+=max(0,.82-t)*500+max(0,abs(d.dot(right)/max(.03,t*tan*.5625))-.86)*100+max(0,abs(d.dot(up)/max(.03,t*tan))-.90)*80
-      score=(4-sv)*90+(2-gv)*80+(3-pv)*75+crop+abs(cand[5]-.055)*250+max(0,abs(cand[5]-.055)-.065)*600+abs(eye.z-.85)*.35
-      if selected is None or score<selected[0]:selected=(score,eye.copy(),lens,sv,gv,pv,cand,glove_name,[o.name for o in gloveSet])
-    chosen=selected[6];SR.location,SR.rotation_euler,SR.scale=chosen[1:4]
-    for b in SR.pose.bones:b.matrix_basis=chosen[4][b.name]
-    bpy.context.view_layer.update();mn,mx=actor_bounds(SR);side=chosen[9];goal,target=chosen[10:12]
-    pull_view=(selected[1],target,selected[2]);CONTACT.append(('actual sock visible samples /4',selected[3]));CONTACT.append(('actual glove visible samples /2',selected[4]));CONTACT.append(('actual slipper visible samples /3',selected[5]));CONTACT.append(('hero hand to elder actual sock exterior',round(hand_surface(SR,side,goal),3)))
-    CONTACT.append(('hero support floor gap',round(abs(mn-.055),3)));CONTACT.append(('native selected hand',side));CONTACT.append(('verified same-wrist mesh group',selected[8]))
-    CONTACT.append(('canonical native pose record',{'side':side,'glove':selected[7],'glove_group':selected[8],'goal':list(goal),'position':list(SR.location),'rotation':list(SR.rotation_euler),'scale':list(SR.scale),'bones':{b.name:[list(row) for row in b.matrix_basis] for b in SR.pose.bones},'camera':list(pull_view[0]),'target':list(target),'lens':pull_view[2],'k':k}))
-    print('PULL_SELECTED',side,selected[7],selected[8],list(pull_view[0]),list(target),selected[2],round(mn,3),'meshVisibility',selected[3:6],flush=True)
-   # Leave shoe on the floor; remove the little sock visible inside after slip.
+    def center(ob):
+     ev=ob.evaluated_get(dg);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
+    eye=pull_view[0];sc=center(sock);glove=bpy.data.objects[PULL_PLAN['glove']];gc=center(glove);gloves={bpy.data.objects[n] for n in PULL_PLAN['glove_group']}
+    sockpts=[mesh_point(sock,sc+(eye-sc).normalized()*2),mesh_point(sock,sc+V((-.5,0,.14))),mesh_point(sock,sc+V((.5,0,.14))),mesh_point(sock,sc+V((0,-.5,.12)))]
+    glovepts=[mesh_point(glove,gc+(eye-gc).normalized()*2),mesh_point(glove,gc+V((0,-.5,0)))]
+    for layer in gloves-{glove}:
+     c=center(layer);glovepts.append(mesh_point(layer,c+(eye-c).normalized()*2))
+    shoepts=[V((.15,.40,.43)),V((-.15,.40,.62)),V((.28,.40,.23))]
+    CONTACT.append(('frozen actual sock visible /4',sum(not blocked(eye,q,{sock}) for q in sockpts)))
+    CONTACT.append(('frozen actual glove visible /2',min(2,sum(not blocked(eye,q,gloves) for q in glovepts))))
+    CONTACT.append(('frozen actual slipper visible /3',sum(not blocked(eye,q,set(shoe_parts)) for q in shoepts)))
+   # Brief closing fingers after tug begins, before the deliberate empty-shoe camera cut; not active at canonical midpoint.
+   if action=='pull' and .57<k<.80:
+    q=min(1,(k-.57)/.10)*min(1,(.80-k)/.08)
+    place(PR,(.80,.88,1.48),biped(lean=78+12*q,r=(-102,3,0),re=-5,lk=-5,rk=-5,spread=5),(-.32,2.28,3.00),rot=(0,0,.14),support=None);ground(PR,'Foot')
+    PR.pose.bones['R_Elbow'].scale=(1,1.42,1);bpy.context.view_layer.update();point_hand(PR,'R',(.30,.48,.58),14)
+    palm=bone(PR,'R_Wrist',(0,0,0))
+    for i,fo in enumerate(fingers):
+     start=palm+V(((i-1)*.14,0,0));dest=V((.30+(i-1)*.14,.48,.63));tip=start.lerp(dest,.35+.65*q);d=tip-start;fo.hide_render=False;fo.location=(start+tip)/2;fo.scale.z=d.length;fo.rotation_mode='QUATERNION';fo.rotation_quaternion=d.to_track_quat('Z','Y')
+    CONTACT.append(('intentional fingers closing phase',round(q,3)))
    for o in shoe_parts:
-    if o.name.startswith('Sock behind'):o.hide_render=k>.4
-   show(SR,k<.82)
+    if o.name.startswith('Sock behind'):o.hide_render=actual_k>.4
+   show(SR,actual_k<.82 or action=='hold')
   if action=='exit':
    DR.location.y-=1.9
    place(PR,(.80,.88,1.48),biped(lean=3,pitch=0,lk=-5,rk=-5,step=6*sin(tau*T*.7),r=(-14,3,0),re=-10),(-.32,2.28+3.7*k,3),support=.02)
@@ -545,12 +487,17 @@ def stage(f):
    for o in shoe_parts:
     o.location=shoe_home[o]+shift
     if o.name.startswith('Sock behind'):o.hide_render=True
+   bpy.context.view_layer.update();cuff=next(o for o in shoe_parts if o.name.startswith('Raised cuff piping'));nominal=cuff.location.copy();_,glove_pt,_=hand_surface_detail(PR,'R',nominal);surface=mesh_point(cuff,glove_pt);correction=glove_pt-surface
+   if correction.length<.75:
+    for o in shoe_parts:o.location+=correction
+    bpy.context.view_layer.update()
+   surface=mesh_point(cuff,glove_pt);CONTACT.append(('actual carried cuff to native glove',round(hand_surface(PR,'R',surface),3)))
   CAM.location=under_cam[0]+V((.035*wob(T,3,.6),-.055*k,.025*wob(T,6,.7)))
   CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3];CAM.data.dof.aperture_fstop=1.6
   # 06a remains the same exact camera at the shot midpoint; no geometry change.
   if action=='under':CAM.location=under_cam[0]
-  if action=='pull':
-   if k<.82:
+  if action in ('pull','hold'):
+   if k<.82 or action=='hold':
     CAM.location,tg,CAM.data.lens=pull_view;CAM.rotation_quaternion=(tg-CAM.location).to_track_quat('-Z','Y');CAM.data.dof.focus_distance=(tg-CAM.location).length
    else:
     CAM.location=under_cam[0];CAM.rotation_quaternion=under_cam[1];CAM.data.lens=under_cam[2];CAM.data.dof.focus_distance=under_cam[3]
@@ -575,8 +522,9 @@ def stage(f):
  sleepy=lambda: biped(lean=9+br, pitch=20+br,l=(-15,12,0),r=(-18,12,0),le=-30,re=-32,lk=65,rk=65,step=0,spread=5)
  regular=lambda **kwargs: biped(lean=br,**kwargs)
  if action=='bed-danger':
-  place(DR,.70,regular(pitch=9), (0,-.35,4.4),(-pi/2,0,-pi/2),support=3.85-3.65*envelope(.73,1,u))
-  place(SR,.70,cape(regular(r=(-70,12,0),re=-42,turn=15),T,.18),(-3.25,-1.18,2.4),support=0);face_at(SR,14);face_at(DR,23)
+  sl=envelope(.68,.86,u);fl=envelope(.86,1,u);place(DR,.70,regular(pitch=9), (-4.95*sl,-.35,4.4),(-pi/2,0,-pi/2),support=3.85-3.65*fl)
+  CONTACT.append(('off-bed slide phase',round(sl,3)));CONTACT.append(('deliberate fall phase',round(fl,3)))
+  place(SR,.70,cape(regular(r=(-70,12,0),re=-42,turn=15),T,.18),(-3.25-3.0*sl,-1.18,2.4),support=0);face_at(SR,14);face_at(DR,23)
   place(PR,(.8,.88,1.48),regular(lk=-5,rk=-5),(.3,3.55,3),support=0)
  if action in ('tall','knees'):
   place(PR,(.80,.88,1.48),biped(lean=(8+42*sin(u*pi)) if action=='knees' else br,lk=-5,rk=-5,spread=5,l=(-4,10,0),r=(-4,11,0),step=0),(0,1.8,3),support=0);face_at(PR,17)
@@ -602,7 +550,7 @@ def stage(f):
   place(PR,.95,regular(l=(-73,5,0),r=(-84,6,0),le=-24,re=-26),(1.72,-.25,2.4),rot=(0,0,-pi/2),support=0);face_at(PR,0)
   place(GR,.90,regular(turn=-8),(3.55,2,2.5),support=0);face_at(GR,0)
   pillow.hide_render=False;pillow.location=(.0,-.32,1.95);pillow.rotation_euler=(0,0,0)
-  ta=pillow.location+V((-.62,-.12,.20));tb=pillow.location+V((.62,-.12,.20))
+  enter=envelope(0,.30,u);release=envelope(.70,1,u);ta=pillow.location+V((-.62-.42*(1-enter),-.12,.20-.16*(1-enter)));tb=pillow.location+V((.62+.42*release,-.12,.20-.16*release))
   precise(SR,'R',ta,.20,.15);precise(PR,'L',tb,.20,.15)
   # Find the real closest glove surfaces; adjust actor spacing at most .40stud without changing feet height.
   _,pa,_=hand_surface_detail(SR,'R',pillow.location);_,pb,_=hand_surface_detail(PR,'L',pillow.location)
@@ -614,13 +562,14 @@ def stage(f):
   diff=pb-pa;span=diff.length
   if .95<span<2.10:
    pillow.location=(pa+pb)/2;pillow.rotation_euler=diff.to_track_quat('X','Z').to_euler();pillow.scale.x=max(.85,min(1.15,span/1.7))
+  direction=diff.normalized() if diff.length>.1 else V((1,0,0));pillow.location=pillow.location.lerp(pb-direction*(.85*pillow.scale.x),1-enter).lerp(pa+direction*(.85*pillow.scale.x),release)
   bpy.context.view_layer.update()
   ta=mesh_point(pillow,pa);tb=mesh_point(pillow,pb)
-  CONTACT.append(('hero glove to actual pillow surface',round(hand_surface(SR,'R',ta),3)))
-  CONTACT.append(('father glove to actual pillow surface',round(hand_surface(PR,'L',tb),3)))
+  CONTACT.append(('hero glove to actual pillow surface' if enter>.97 else 'hero approach phase',round(hand_surface(SR,'R',ta),3) if enter>.97 else round(enter,3)))
+  CONTACT.append(('father glove to actual pillow surface' if release<.03 else 'father release phase',round(hand_surface(PR,'L',tb),3) if release<.03 else round(release,3)))
  if action in ('sofa','shake','clock'):
   if action=='sofa':
-   pose_watch=seated(br);pose_watch['Head']=(7 if u<.32 else 25+br,0,-42 if u<.32 else -12);place(DR,.80,pose_watch,(0,.70,1.99),rot=(0,0,-.78));face_at(DR,0 if u<.32 else 23)
+   sleepMix=envelope(.22,.44,u);pose_watch=seated(br);pose_watch['Head']=(7+(18+br)*sleepMix,0,-42+30*sleepMix);place(DR,.80,pose_watch,(0,.70,1.99),rot=(0,0,-.78));face_at(DR,0 if u<.32 else 23)
   else:place(DR,.80,seated(br),(0,.70,1.99));face_at(DR,23)
   place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.75,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
   if action=='shake':
@@ -668,11 +617,11 @@ def stage(f):
  if action in ('wake','punchline'):
   endfill.hide_render=False
   # camera looks into low opposite side of the table, no high mesh blocks the face.
-  endpose=seated(0);endpose['Head']=(-6,0,15 if action=='punchline' else -6);endpose['Chest']=(5,0,0);place(DR,.51,endpose,(.86,-1.40,.92),rot=(0,0,.10 if action=='wake' else .4),support=.10);face_at(DR,16 if action=='punchline' else 23 if u<.18 else 0)
+  pay=envelope(0,.45,u) if action=='punchline' else 0;endpose=seated(0);endpose['Head']=(-6,0,-6+21*pay);endpose['Chest']=(5,0,0);place(DR,.51,endpose,(.86,-1.40,.92),rot=(0,0,.10+.30*pay),support=.10);face_at(DR,16 if action=='punchline' else 23 if u<.18 else 0)
   heroend=seated(0);heroend['Head']=(-5,0,-5);heroend['Chest']=(0,0,0);place(SR,.48,cape(heroend,T,.10),(-.90,-1.35,.93),rot=(0,0,-.08),support=.10);face_at(SR,14)
  # Motion/camera direction sampled from measured clock. Native 24mm-height vertical lens.
  cp=V(shot['camera']);tg=V(shot['target']);lens=shot['lens']
- if action=='bed-danger':cp=V((-5.1,-11.5,6.35));tg=V((-.65,.15,4.60));lens=21
+ if action=='bed-danger':cp=V((-5.1-2.35*envelope(.68,.86,u),-11.5,6.35-1.25*envelope(.86,1,u)));tg=V((-.65-3.6*envelope(.68,.86,u),.15,4.60-1.8*envelope(.86,1,u)));lens=21
  if action in ('sofa','shake','clock'):cp=V((-3.5,-11.2,4.10));tg=V((.6,.8,2.65));lens=25
  if action=='dog':cp=V((-4.1,-8.3,6.7));tg=V((0,0,3.5));lens=29
  if action=='heels':cp=V((-.4,-8.8,1.42));tg=V((.65,-3.25,1.1));lens=22
@@ -684,7 +633,7 @@ def stage(f):
  if action=='sofa':cp=V((-4.8,-11.5,4.4));tg=V((-1.2,.65,2.65));lens=20
  if action=='shake':cp=V((-.9,-9.0,4.05));tg=V((.75,.18,2.65));lens=23
  if action=='clock':
-  cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.32,.72,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.32,.72,u));lens=25
+  cp=V((.45,-7.5,5.6)) if u<.45 else V((-3.9,-8.4,2.35));tg=V((3,4.3,5.65)) if u<.45 else V((0,-2.0,.55));lens=25
  if action=='drag':cp=V((-3.8,-11.8,4.5));tg=V((-1.1,-1.7,1.15));lens=24
  if action=='curtain':cp=V((.35,1.6,2.30));tg=V((3.05,.28,1.60));lens=18
  if action=='knees':cp=V((4.2,-7.2,1.4));tg=V((0,1.55,2.05));lens=28
