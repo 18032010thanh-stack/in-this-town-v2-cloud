@@ -189,7 +189,7 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   for(let i=0;i<51;i++){const q=hem.localToWorld(V(pos.getX(i),pos.getY(i),pos.getZ(i)));if(q.distanceTo(desired)<best){best=q.distanceTo(desired);nearest=i;}}
   const src=V(pos.getX(nearest),pos.getY(nearest),pos.getZ(nearest)),goal=hem.localToWorld(src.clone());reachHand(ro.rig,'Right',goal,{followForearm:true});
   const grip=getGrip(ro,'Right'),delta=hem.worldToLocal(grip.clone()).sub(src);
-  if(delta.length()<.72&&grip.y>1.0&&grip.y<2.4){for(let i=0;i<pos.count;i++){const q=V(pos.getX(i),pos.getY(i),pos.getZ(i)),f=Math.exp(-((q.x-src.x)/.44)**2)*Math.max(0,1-(q.y-src.y)/1.6)**1.4;q.addScaledVector(delta,Math.min(1,f));pos.setXYZ(i,q.x,q.y,q.z);}pos.needsUpdate=true;hem.geometry.computeVertexNormals();hem.geometry.computeBoundingBox();const vtx=hem.localToWorld(V(pos.getX(nearest),pos.getY(nearest),pos.getZ(nearest)));contacts.push({what:'actual raised cloth vertex to native glove',error:vtx.distanceTo(grip),shift:delta.length()});}
+  if(delta.length()<.72&&grip.y>1.0&&grip.y<2.4){for(let i=0;i<pos.count;i++){const q=V(pos.getX(i),pos.getY(i),pos.getZ(i)),f=Math.exp(-Math.pow((q.x-src.x)/.44,2))*Math.max(0,1-(q.y-src.y)/1.6)**1.4;q.addScaledVector(delta,Math.min(1,f));pos.setXYZ(i,q.x,q.y,q.z);}pos.needsUpdate=true;hem.geometry.computeVertexNormals();hem.geometry.computeBoundingBox();const vtx=hem.localToWorld(V(pos.getX(nearest),pos.getY(nearest),pos.getZ(nearest)));contacts.push({what:'actual raised cloth vertex to native glove',error:vtx.distanceTo(grip),shift:delta.length()});}
   else contacts.push({what:'native curtain unreachable',error:delta.length()});
  }
 
