@@ -421,7 +421,7 @@ def stage(f):
    CONTACT.append(('center finger tip gap',round(((fingers[1].matrix_world@V((0,0,.5)))-V(goal)).length,3)))
   if action=='pull':
    DR.location.y-=1.9*k
-   bpy.context.view_layer.update();goal=bone(DR,'R_Ankle',(0,0,0))
+   bpy.context.view_layer.update();ankle=bone(DR,'R_Ankle',(0,0,0));goal=mesh_point(sock,ankle+V((-.15,-.22,.10)))
    if k<.82:
     from bpy_extras.object_utils import world_to_camera_view
     # Choose physically supported native horizontal rig before selecting the camera.
@@ -429,8 +429,8 @@ def stage(f):
     bpy.context.view_layer.update();best=None
     for tilt0 in (-pi/2,pi/2):
      for dt in (-.22,0,.22):
-      for yaw_i in range(8):
-       yaw=yaw_i*pi/4
+      for yaw_i in range(12):
+       yaw=yaw_i*pi/6
        for arm in (-38,-95,-150):
         angles=cape(biped(l=(-24,10,0),r=(arm,5,0),le=-20,re=-26,lk=6,rk=6),T,.10)
         place(SR,.60,angles,goal+V((0,0,.12)),rot=(tilt0+dt,0,yaw),anchor='R_Wrist',support=None)
@@ -538,8 +538,18 @@ def stage(f):
   place(SR,.70,cape(regular(r=(-90-15*sin(tau*T),10,0),re=-35,turn=15),T,.12),(1.85,-.75,2.3),rot=(0,0,-.55),support=0);face_at(SR,14)
   if action=='shake':
    ls=bone(DR,'L_Shoulder',(0,0,0));rs=bone(DR,'R_Shoulder',(0,0,0));base=bone(SR,'Hips',(0,0,0))
-   tgt=min((ls,rs),key=lambda q:(q-base).length);tgt+=V((.14,-.12,.03));side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-tgt).length)
-   precise(SR,side,tgt,.28,.05);CONTACT.append(('hero elder shoulder surface',round(hand_surface(SR,side,tgt),3)))
+   shoulder,which=min(((ls,'LeftUpperArm'),(rs,'RightUpperArm')),key=lambda q:(q[0]-base).length)
+   upper=[o for o in native_mesh[DR] if o.type=='MESH' and ('UpperArm' in o.name or which in o.name)]
+   if not upper:raise RuntimeError('Native elder upper arm surface unresolved')
+   # Use actual outer arm geometry toward camera, not an interior skeleton joint marker.
+   d=bpy.context.evaluated_depsgraph_get()
+   def center(o):
+    ev=o.evaluated_get(d);return sum((ev.matrix_world@V(q) for q in ev.bound_box),V())/8
+   ob=min(upper,key=lambda o:(center(o)-shoulder).length)
+   tgt=mesh_point(ob,shoulder+V((.12,-.50,.08)))
+   side=min(('L','R'),key=lambda q:(bone(SR,q+'_Wrist',(0,0,0))-tgt).length)
+   precise(SR,side,tgt,.28,.05);CONTACT.append(('hero glove to actual elder shoulder mesh',round(hand_surface(SR,side,tgt),3)))
+
  if action=='stairs':
   place(SR,.74,cape(regular(pitch=-20,turn=8),T,.2),(-1.95,-1.15,2.2),rot=(0,0,.3),support=0);face_at(SR,14)
  if action=='drag':
@@ -583,11 +593,11 @@ def stage(f):
  if action=='catch':cp=V((-.8,-11.2,4.4));tg=V((-.9,0,2.58));lens=24
  if action=='handoff':cp=V((-.8,-12,4.25));tg=V((.45,-.2,2.40));lens=23
  if action=='sofa':cp=V((-4.8,-11.5,4.4));tg=V((-1.2,.65,2.65));lens=20
- if action=='shake':cp=V((-.5,-9.2,4.15));tg=V((.85,.2,2.65));lens=23
+ if action=='shake':cp=V((3.0,-9.1,4.2));tg=V((.85,.2,2.65));lens=23
  if action=='clock':
   cp=V((.45,-7.5,5.6)).lerp(V((-3.9,-8.4,2.35)),envelope(.32,.72,u));tg=V((3,4.3,5.65)).lerp(V((0,-2.0,.55)),envelope(.32,.72,u));lens=25
  if action=='drag':cp=V((-3.8,-11.8,4.5));tg=V((-1.1,-1.7,1.15));lens=24
- if action=='curtain':cp=V((6.25,3.85,2.50));tg=V((3.05,.28,1.60));lens=18
+ if action=='curtain':cp=V((.35,1.6,2.30));tg=V((3.05,.28,1.60));lens=18
  if action=='knees':cp=V((4.2,-7.2,1.4));tg=V((0,1.55,2.05));lens=28
  if action in ('wake','punchline'):cp=V((.0,-6.2,1.52));tg=V((-.05,-1.3,1.38));lens=17.5
 

@@ -76,12 +76,14 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const folds:number[]=[],ix:number[]=[];const nx=50,ny=6;
   for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=-3.5+7*i/nx,f=j/ny,h=1.45+.08*Math.cos(8*x);folds.push(x,h+(2.93-h)*f,-1.18+.1*Math.cos(8*x));}
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let n=j*(nx+1)+i;ix.push(n,n+1,n+nx+1,n+1,n+nx+2,n+nx+1);}
-  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(folds,3));geom.setIndex(ix);geom.computeVertexNormals();cloth.side=THREE.DoubleSide;const hem=new THREE.Mesh(geom,cloth);hem.castShadow=true;hem.receiveShadow=true;drape.add(hem);
+  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(folds,3));geom.setIndex(ix);geom.computeVertexNormals();cloth.side=THREE.DoubleSide;const hem=new THREE.Mesh(geom,cloth);hem.castShadow=true;hem.receiveShadow=true;drape.add(hem);const hemBase=new Float32Array(geom.attributes.position.array);
   const hall=new THREE.Group();world.add(hall);
   bx(hall,3.35,7.0,.22,0,3.5,-4.56,dark,.10);for(const x of [-1.77,1.77])bx(hall,.17,7.1,.30,x,3.55,-4.39,brass,.04);ell(hall,1.25,2.8,-4.33,.10,.10,.08,brass);
   const stair=new THREE.Group();world.add(stair);
   for(let i=0;i<8;i++){bx(stair,.64,.52+i*.62,2.4,i*.63-2.1,.26+i*.31,-2,wood,.025);bx(stair,.64,.12,.17,i*.63-2.1,.54+i*.62,-.77,brass,.025);}
   const travel=mdl(world,'pillowLong',.5,0,0,0);travel.traverse((o:any)=>{if(o.isMesh)o.material=cream;});travel.scale.x*=1.6/travel.userData.size.x;const drag=mdl(world,'rugRectangle',.07,0,.005,0) as any;drag.scale.x*=5.1/drag.userData.size.x;drag.scale.z*=3.3/drag.userData.size.z;
+  let foldMat:THREE.Material=cream;drag.traverse((o:any)=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&foldMat===cream)foldMat=o.material.clone();});foldMat.side=THREE.DoubleSide;
+  const foldEdge=new THREE.Mesh(new THREE.BufferGeometry(),foldMat);foldEdge.visible=false;foldEdge.castShadow=true;foldEdge.receiveShadow=true;world.add(foldEdge);
   const ro=c.hero,ong=c.pros[1],father=c.pros[0],mother=c.pros[2],visitor=c.pros[3];
   const actors=[ro,ong,father,mother,visitor];for(const a of actors){g.add(a.rig.object);fabricFinish(a.rig,lib.pbr('fabric',{repeat:[2,2]}),{strength:.64});}
   const gray=finish('#54616d',.03,.63);for(const [key,part] of Object.entries(visitor.rig.parts as Record<string,THREE.Mesh>))if(!key.includes('Head'))part.material=gray;
@@ -90,11 +92,11 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
   const key=new THREE.DirectionalLight('#ffd8a0',2.0);key.position.set(-4.2,8,2.9);key.castShadow=true;key.shadow.mapSize.set(1536,1536);Object.assign(key.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.2,far:45});key.shadow.camera.updateProjectionMatrix();key.shadow.normalBias=.03;g.add(key);
   p.point(2.5,5.4,-3.4,'#83caff',85,16);p.point(-3.6,4.5,1.8,'#ffd8ae',48,13);
   room.root.traverse((o:any)=>{if(o.isDirectionalLight)o.intensity=.8;if(o.isHemisphereLight)o.intensity=.85;});
-  return {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows};
+  return {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows};
  },[lib,faces]);
- const {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,actors,ro,ong,father,mother,visitor,shadows}=set;
+ const {g,world,bedroomGroup,dog,living,bank,bankSeats,dining,chairs,diningSeats,drape,hall,stair,travel,drag,foldEdge,hem,hemBase,actors,ro,ong,father,mother,visitor,shadows}=set;
  const u=Math.max(0,Math.min(1,(frame-shot.start60)/Math.max(1,shot.end60-shot.start60-1))),k=ease(u),T=frame/60,b=.025*Math.sin(T*2.64),a=shot.action;
- for(const o of [bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag])o.visible=false;
+ for(const o of [bedroomGroup,dog,living,bank,dining,drape,hall,stair,travel,drag,foldEdge])o.visible=false;hem.geometry.attributes.position.array.set(hemBase);hem.geometry.attributes.position.needsUpdate=true;hem.geometry.computeVertexNormals();
  for(const p of actors){p.rig.object.visible=false;p.rig.object.rotation.set(0,0,0,'XYZ');p.rig.object.scale.setScalar(1);p.rig.resetPose();}
  const contacts:any[]=[];const getGrip=(p:Person,side:'Left'|'Right')=>p.rig.object.userData.gripMarks[side].getWorldPosition(V(0,0,0));
  const touch=(p:Person,side:'Left'|'Right',target:THREE.Vector3,what:string,allowShift=0)=>{
@@ -145,10 +147,13 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='heels'){lay(ro,.76,[0,-4.45,0],{LeftUpperLeg:v(0,0,-.14),RightUpperLeg:v(0,0,.14),LeftLowerLeg:v(-.05,0,0),RightLowerLeg:v(-.05,0,0)},[-PI/2,0,0],.06,'sleepy','root');pose(mother,.75,[2.7,-3.8,0],{UpperTorso:v(-.37,0,0),RightUpperArm:v(1.1,0,.10),RightLowerArm:v(.5,0,0)},[0,-PI/2,0],'scared');}
  if(a==='pillow'){
   pose(mother,.70,[5.12,-1.55,0],{UpperTorso:v(-.39,0,0),LeftUpperLeg:v(1.1,0,0),RightUpperLeg:v(1.1,0,0),LeftLowerLeg:v(-1.52,0,0),RightLowerLeg:v(-1.52,0,0),RightUpperArm:v(1.45,0,.12)},[0,-PI/2,0],'happy');
-  travel.visible=true;travel.position.copy(W([3.68,-1.55,.35+.45*(1-k)]));touch(mother,'Right',travel.position.clone().add(V(.63,.20,0)),'mother pillow',.30);
+  travel.visible=true;travel.position.copy(W([3.68,-1.55,.35+.45*(1-k)]));const guess=travel.position.clone().add(V(.63,.20,0));reachHand(mother.rig,'Right',guess,{followForearm:true});travel.updateMatrixWorld(true);
+  const grip=getGrip(mother,'Right'),center=new THREE.Box3().setFromObject(travel).getCenter(V(0,0,0)),dir=center.clone().sub(grip).normalize(),r=new THREE.Raycaster(grip.clone().addScaledVector(dir,-2),dir);const hit=r.intersectObject(travel,true)[0];
+  if(!hit)contacts.push({what:'native glove pillow surface',surfaceMissing:true});
+  else {const shift=grip.clone().sub(hit.point);if(shift.length()<.90){travel.position.add(shift);travel.updateMatrixWorld(true);contacts.push({what:'native glove pillow surface',error:hit.point.clone().add(shift).distanceTo(grip),mesh:hit.object.name,shift:shift.length()});}else contacts.push({what:'native glove pillow surface',error:shift.length(),surfaceMissing:false});}
  }
  if(a==='bank'){modelSeat(ong,.80,bankSeats[1],sleep);pose(mother,.8,[3.75,.35,0],{},[0,PI-.3,0],'neutral');}
- if(a==='eat'){modelSeat(ong,.80,diningSeats[0],sleep);modelSeat(ro,.70,diningSeats[1],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},'scared');}
+ if(a==='eat'){modelSeat(ong,.80,diningSeats[0],sleep);modelSeat(ro,.70,diningSeats[1],{...sleep,UpperTorso:v(0,0,0),Neck:v(.12,-.35,0)},'scared');touch(ong,'Right',V(-1.75,2.98,-1.03),'elder hand at table rim');touch(ro,'Left',V(1.75,2.98,-1.03),'hero hand at table rim');}
  if(a==='catch'){pose(ong,.85,[0,0,0],{Waist:v(.25+.5*k,0,-.16),Neck:v(.45,0,.12)},[0,PI,-.18*k],'sleepy');pose(father,.95,[-2.05,-.3,0],{RightUpperArm:v(1.50,0,.18),RightLowerArm:v(.6,0,0)},[0,PI/2,0],'scared');touch(father,'Right',ong.rig.jointPosition('LeftUpperArm',V(0,0,0)),'father supports elder');}
  if(a==='handoff'){
   pose(ro,.72,[-1.25,-.9,0],{LeftUpperArm:v(1.35,0,-.10),RightUpperArm:v(1.35,0,.10),LeftLowerArm:v(.35,0,0),RightLowerArm:v(.35,0,0)},[0,PI/2,0],'happy');
@@ -164,9 +169,30 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  if(a==='drag'){
   drag.visible=true;drag.position.copy(W([0,-.25-2*k,.03]));
   lay(ong,.85,[0,-.25-2*k,0],{Neck:v(.12,0,-.1)},[-PI/2,PI/2,0],.12,'sleepy');
-  pose(ro,.68,[-2.95,-.65-2*k,0],{UpperTorso:v(-1.04,0,0),LeftUpperLeg:v(1.55,0,0),RightUpperLeg:v(1.55,0,0),LeftLowerLeg:v(-1.95,0,0),RightLowerLeg:v(-1.95,0,0),LeftUpperArm:v(1.45,0,-.1),RightUpperArm:v(1.45,0,.1)},[0,PI/2,0],'determined');touch(ro,'Left',W([-2.45,-.25-2*k+.52,.16]),'rug grip L',.45);touch(ro,'Right',W([-2.45,-.25-2*k-.52,.16]),'rug grip R',.45);
+  drag.updateMatrixWorld(true);const rb=new THREE.Box3().setFromObject(drag),zc=rb.max.z,top=rb.max.y;
+  pose(ro,.68,[0,-zc-.73,0],{UpperTorso:v(-.80,0,0),LeftUpperLeg:v(1.30,0,0),RightUpperLeg:v(1.30,0,0),LeftLowerLeg:v(-1.70,0,0),RightLowerLeg:v(-1.70,0,0),LeftUpperArm:v(1.35,0,-.1),RightUpperArm:v(1.35,0,.1)},[0,PI,0],'determined');
+  const targetL=V(.48,top+.19,zc),targetR=V(-.48,top+.19,zc);reachHand(ro.rig,'Left',targetL,{followForearm:true});reachHand(ro.rig,'Right',targetR,{followForearm:true});
+  const hands=[{side:'Left',point:getGrip(ro,'Left')},{side:'Right',point:getGrip(ro,'Right')}].sort((a,b)=>a.point.x-b.point.x);const L=rb.min.x,R=rb.max.x;
+  if(hands.every(h=>h.point.x>L+.1&&h.point.x<R-.1&&h.point.y>top-.03&&h.point.y<top+1.05&&Math.abs(h.point.z-zc)<.8)&&hands[1].point.x-hands[0].point.x>.12){
+   const anchors=[V(L,top,zc),hands[0].point,hands[1].point,V(R,top,zc)],xs=Array.from(new Set([...Array.from({length:25},(_,i)=>L+(R-L)*i/24),...hands.map(h=>h.point.x)])).sort((a,b)=>a-b);
+   const verts:number[]=[],idx:number[]=[],rows=[0,.18,.42,.68,1];
+   for(const x of xs){const j=Math.min(2,anchors.findIndex((p,i)=>i<3&&p.x<=x&&x<=anchors[i+1].x));const A=anchors[Math.max(0,j)],B=anchors[Math.max(0,j)+1],t=(x-A.x)/Math.max(.001,B.x-A.x),edge=A.clone().lerp(B,t*t*(3-2*t));for(const v of rows){const w=v*v*(3-2*v);verts.push(x,top+.008+(edge.y-top-.008)*w,zc-.65*(1-v)+(edge.z-zc)*w);}}
+   for(let i=0;i<xs.length-1;i++)for(let j=0;j<rows.length-1;j++){const n=i*rows.length+j;idx.push(n,n+1,n+rows.length,n+1,n+rows.length+1,n+rows.length);}
+   foldEdge.geometry.dispose();foldEdge.geometry=new THREE.BufferGeometry();foldEdge.geometry.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));foldEdge.geometry.setIndex(idx);foldEdge.geometry.computeVertexNormals();foldEdge.visible=true;foldEdge.updateMatrixWorld(true);
+   for(const h of hands){const pos=foldEdge.geometry.attributes.position;let dist=Infinity;for(let i=0;i<pos.count;i++)dist=Math.min(dist,V(pos.getX(i),pos.getY(i),pos.getZ(i)).distanceTo(h.point));contacts.push({what:'native rug lifted edge '+h.side,error:dist});}
+  }else{contacts.push({what:'rug grips not physically reachable',L:getGrip(ro,'Left').distanceTo(targetL),R:getGrip(ro,'Right').distanceTo(targetR)});}
+
  }
- if(a==='curtain'){drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.95,1.55,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);touch(ro,'Right',V(2.80,1.62,-1.18),'curtain hem',.35);}
+ if(a==='curtain'){
+  drag.visible=true;drag.position.copy(W([0,-2,.035]));pose(ro,.72,[3.95,1.55,0],{RightUpperArm:v(1.45-.55*k,0,.12),RightLowerArm:v(.4,0,0)},[0,-PI/2,0],'scared');hemRotation(drape,k);drape.updateMatrixWorld(true);
+  const pos=hem.geometry.attributes.position,desired=V(2.80,1.62,-1.18);let nearest=0,best=Infinity;
+  for(let i=0;i<51;i++){const q=hem.localToWorld(V(pos.getX(i),pos.getY(i),pos.getZ(i)));if(q.distanceTo(desired)<best){best=q.distanceTo(desired);nearest=i;}}
+  const src=V(pos.getX(nearest),pos.getY(nearest),pos.getZ(nearest)),goal=hem.localToWorld(src.clone());reachHand(ro.rig,'Right',goal,{followForearm:true});
+  const grip=getGrip(ro,'Right'),delta=hem.worldToLocal(grip.clone()).sub(src);
+  if(delta.length()<.72&&grip.y>1.0&&grip.y<2.4){for(let i=0;i<pos.count;i++){const q=V(pos.getX(i),pos.getY(i),pos.getZ(i)),f=Math.exp(-((q.x-src.x)/.44)**2)*Math.max(0,1-(q.y-src.y)/1.6)**1.4;q.addScaledVector(delta,Math.min(1,f));pos.setXYZ(i,q.x,q.y,q.z);}pos.needsUpdate=true;hem.geometry.computeVertexNormals();hem.geometry.computeBoundingBox();const vtx=hem.localToWorld(V(pos.getX(nearest),pos.getY(nearest),pos.getZ(nearest)));contacts.push({what:'actual raised cloth vertex to native glove',error:vtx.distanceTo(grip),shift:delta.length()});}
+  else contacts.push({what:'native curtain unreachable',error:delta.length()});
+ }
+
  if(a==='wake'||a==='punchline'){
   drape.visible=false;
   const payoff=a==='punchline';
@@ -175,9 +201,9 @@ function Scene({lib,shot,faces,frame,R}:{lib:AssetLibrary,shot:Shot,faces?:FaceI
  }
  let cp=W(shot.camera),target=W(shot.target),lens=shot.lens;
  const cams:Record<string,[number[],number[],number]>={
-  'bed-danger':[[-4.9,-11.5,8.2],[-.7,-.55,4.35],17.5],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[.15,-10.0,1.55],[.35,-4.25,.95],21],pillow:[[7.7,-7.0,2.75],[4.25,-1.55,1.35],20],
-  bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[-4.3,-10.0,6.0],[0,1.2,2.6],20],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
-  sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.7,-9.2,4.2],[.85,.2,2.65],23],clock:u<.45?[[4.25,-5.8,6.4],[6.28,4.57,7.12],35]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[-3.8,-11.8,4.5],[-1.1,-1.7,1.15],21.5],curtain:[[6.4,3.9,2.70],[3.1,1.20,1.65],20],
+  'bed-danger':[[-4.9,-11.5,8.2],[-.7,-.55,4.35],17.5],dog:[[-4.1,-8.3,6.7],[0,0,4.3],27],heels:[[.15,-10.0,1.55],[.35,-4.25,.95],21],pillow:[[2.9,-6.3,2.45],[4.35,-1.55,1.45],19],
+  bank:[[-2.9,-11.3,3.4],[-1.55,.8,2.45],23],eat:[[-6.1,-3.7,4.6],[0,1.15,2.65],17.5],catch:[[-.8,-11.2,4.4],[-.9,0,2.58],24],handoff:[[-.8,-12,4.6],[.45,.1,2.6],24],
+  sofa:[[3.9,-11.5,4.5],[-1.4,-.1,2.70],20],shake:[[-.7,-9.2,4.2],[.85,.2,2.65],23],clock:u<.45?[[4.25,-5.8,6.4],[6.28,4.57,7.12],35]:[[-3.9,-8.4,2.35],[0,-2,.55],25],drag:[[5.8,-10.5,4.5],[.1,-2.6,1.20],20],curtain:[[.45,3.65,2.35],[3.1,1.20,1.65],17],
   knees:[[4.2,-7.2,1.4],[0,1.55,2.05],28],wake:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14],punchline:[[-2.5,-2.9,1.40],[.1,-1.3,1.45],14]};
  if(cams[a]){cp=W(cams[a][0]);target=W(cams[a][1]);lens=cams[a][2];}
  if(a==='wake'||a==='punchline'){

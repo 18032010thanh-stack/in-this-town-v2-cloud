@@ -65,7 +65,7 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
  if(action==='pull'||action==='exit'){ong.rig.object.position.z+=1.9*(action==='exit'?1:k);shoe.children[4].visible=k<.4&&action==='pull';}
  if(action==='pull'){
   if(k<.82){
-   ro.rig.object.visible=true;ro.rig.object.scale.setScalar(.72);const goal=ong.rig.jointPosition('RightFoot',V(0,0,0));
+   ro.rig.object.visible=true;ro.rig.object.scale.setScalar(.72);const joint=ong.rig.jointPosition('RightFoot',V(0,0,0));ong.rig.object.updateMatrixWorld(true);const foot=ong.rig.parts.RightFoot,from=joint.clone().add(V(-.20,.16,2.2)),ray=new THREE.Raycaster(from,joint.clone().sub(from).normalize());const actualFoot=foot?ray.intersectObject(foot,true)[0]:null;const goal=actualFoot?actualFoot.point:joint;
    const rig=ro.rig,base={LeftUpperArm:[.32,0,-.20],LeftLowerArm:[.3,0,0],Neck:[-.12,.1,0]};
    const eye=V(-.65,.83,Z+2.85),look=V(.45,.69,Z-.43);
    applyCamera(camera,{pos:eye,target:look,fov:62,near:.11,shake:0},1);camera.updateMatrixWorld(true);
@@ -82,11 +82,11 @@ export function UnderScene({lib,action='under',u=0,R,frame=0,shotId='s16'}:{lib:
    }
    rig.object.position.copy(best.pos);rig.object.rotation.set(best.tilt,best.yaw,0,'YXZ');rig.setPose(best.pose);rig.object.updateMatrixWorld(true);
    const error=roGrip.getWorldPosition(V(0,0,0)).distanceTo(goal),b=bounds();rig.object.userData.contact={ground:.055,x:rig.object.position.x,z:rig.object.position.z,seated:true};
-   contacts.push({what:'native hero grip to elder ankle',error,poseCandidate:{tilt:best.tilt,yaw:best.yaw,score:best.score,minY:b.min.y,maxY:b.max.y,floorGap:Math.abs(b.min.y-.055),torsoApart:best.apart}});
+   contacts.push({what:'native hero grip to elder ankle exterior',error,surfaceMissing:!actualFoot,poseCandidate:{tilt:best.tilt,yaw:best.yaw,score:best.score,minY:b.min.y,maxY:b.max.y,floorGap:Math.abs(b.min.y-.055),torsoApart:best.apart}});
   }else{ro.rig.object.visible=false;shoe.children[4].visible=false;}
  } if(action==='exit'){guest.rig.object.position.z-=3.7*k;guest.rig.setPose({LeftLowerLeg:[0,0,0],RightLowerLeg:[0,0,0],RightUpperArm:[.28,0,.35],RightLowerArm:[.76,0,.12]});groundRig(guest.rig,0,FEET);const grip=guestGrip.getWorldPosition(V(0,0,0));shoe.position.copy(grip).sub(V(.04,.485,.45));shoe.children[4].visible=false;contacts.push({what:'slipper cuff side to native visitor grip',error:shoe.position.clone().add(V(.04,.485,.45)).distanceTo(grip)});}
- const held=guestGrip.getWorldPosition(V(0,0,0));const pos=action==='exit'?held.clone().add(V(3.7,.65,3.1)):action==='reach'?V(-.66,.74,Z+2.65):action==='pull'&&k<.82?V(-.65,.83,Z+2.85):V(-.52,.73,Z+2.45);const target=action==='exit'?held.clone().add(V(.05,-.1,0)):action==='reach'?V(.05,.99,Z-.71):action==='pull'&&k<.82?V(.45,.69,Z-.43):V(.04,.80,Z-.7);
- applyCamera(camera,{pos,target,fov:action==='under'?62:60,near:.11,shake:0},1);
+ const held=guestGrip.getWorldPosition(V(0,0,0));const pos=action==='exit'?held.clone().add(V(-3.15,.8,3.4)):action==='reach'?V(-.66,.74,Z+2.65):action==='pull'&&k<.82?V(-.65,.83,Z+2.85):V(-.52,.73,Z+2.45);const target=action==='exit'?held.clone().lerp(shoe.position.clone().add(V(0,.43,0)),.5):action==='reach'?V(.05,.99,Z-.71):action==='pull'&&k<.82?V(.45,.69,Z-.43):V(.04,.80,Z-.7);
+ applyCamera(camera,{pos,target,fov:action==='under'?62:action==='pull'&&k<.82?73:action==='exit'?56:60,near:.11,shake:0},1);
  camera.updateMatrixWorld(true);fx?.set({dof:.24,splitTone:.31,grade:.32,bloom:action==='exit'?0:POST_DEFAULTS.bloom});const focus=action==='exit'?held.clone():V(.1,.45,Z-.4);fx?.focus(focus,camera,action==='exit'?[focus]:[V(.15,.42,Z-.40),V(-.43,.75,Z-2.18)]);
  all.updateMatrixWorld(true);if(R){const probe=createProbe(R,all);const actors=[ro,ong,guest].filter(a=>a.rig.object.visible);const issues=probe.check(camera,actors.map(a=>({name:a.name,rig:a.rig})),{captions:[.70,.80]});console.log('EP03_NATIVE_QA '+JSON.stringify({shot:shotId,frame,colliders:probe.colliders,issues,faces:action==='under'?[]:reviewFaces(camera,actors.map(a=>({name:a.name,head:a.rig.jointPosition('Neck',V(0,0,0)).add(V(0,.62,0))}))),contacts}));probe.free();}
  return <primitive object={all}/>;
