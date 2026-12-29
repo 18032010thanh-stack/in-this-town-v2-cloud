@@ -225,6 +225,16 @@ def page(id,key,p,w,h):
  verts=[(-w/2,0,-h/2),(w/2,0,-h/2),(w/2,0,h/2),(-w/2,0,h/2)];me=bpy.data.meshes.new('Newsprint mesh');me.from_pydata(verts,[],[(0,1,2,3)]);me.update();uv=me.uv_layers.new(name='Print')
  for lp in me.loops:uv.data[lp.index].uv=[(0,0),(1,0),(1,1),(0,1)][lp.vertex_index]
  ob=bpy.data.objects.new('Newspaper: '+key,me);S.collection.objects.link(ob);ob.location=p;ma=mat('Ink '+key,'fff0c5');bs=ma.node_tree.nodes['Principled BSDF'];tex=ma.node_tree.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(E/('gazette.png' if key=='cake' else 'town-pages/'+key+'.png')),check_existing=True);ma.node_tree.links.new(tex.outputs['Color'],bs.inputs['Base Color']);bs.inputs['Roughness'].default_value=.85;me.materials.append(ma);return add(id,ob)
+def mounted_notice(id,key):
+ # Real timber sign frame: backing front face carries print, posts bear onto
+ # physical feet at quay height; staged BEHIND speakers rather than in a face.
+ y=.365;z=6.03;w=3.08;h=2.75
+ cube(id,'Notice board backing',(0,y,z),(w+.10,.14,h+.10),wood,.025)
+ page(id,key,(0,y-.071,z),w,h)
+ for x in [-1.22,1.22]:
+  cube(id,'Notice support pedestal',(x,y+.13,.075),(.52,.55,.15),steel,.025)
+  cube(id,'Notice timber post',(x,y+.13,2.62),(.18,.24,5.24),trim,.025)
+ cube(id,'Notice cross brace',(0,y+.12,5.15),(w+.08,.20,.18),trim,.025)
 def desk(id,x=0,y=-3.7):
  cube(id,'Counter', (x,y,.95),(5.9,1.18,1.9),wood,.075);cube(id,'Counter trim',(x,y,1.9),(6.05,1.3,.16),cream,.06)
  for j in [-1,0,1]:cube(id,'Counter slat',(x+j*1.5,y-.59,.98),(.12,.11,1.65),trim)
@@ -280,10 +290,10 @@ for r in range(2):
   bpy.ops.mesh.primitive_uv_sphere_add(segments=20,ring_count=12,location=(-2.9+j*1.74+r*.3,-3.7,.32+r*.59));o=bpy.context.object;o.name='Tied cloth sandbag';o.scale=(.90,.50,.34);o.data.materials.append(sand);add('s03b',o)
 
 desk('s03c');cylinder('s03c','Glass bottle',(0,-3.6,2.36),.23,.85,blue);cylinder('s03c','Bottle stopper',(0,-3.6,2.86),.175,.14,steel)
-desk('s04');page('s04','editor',(0,-2.0,5.6),2.6,2.75)
+desk('s04');mounted_notice('s04','editor')
 desk('s04b');cube('s04b','Printing machine',(0,-3.1,3.3),(3.3,.5,2.5),steel,.1)
 rollers=[cylinder('s04b','Ink roller',(0,-3.5,2.77+i*.79),.35,2.9,trim,(0,pi/2,0)) for i in range(2)];news=page('s04b','rain',(0,-3.9,2.9),1.72,1.7);page('s04b','clock',(0,-3.1,5.5),1.85,1.85)
-desk('s04c');page('s04c','archive',(0,-2.0,5.6),2.6,2.5)
+desk('s04c');mounted_notice('s04c','archive')
 for j in range(5):cube('s04c','Saved editions',(0,-3.7,2.02+j*.06),(2.9,1.0,.05),cream)
 desk('s05',-1.8);page('s05','ticket',(-1.8,-4.15,3.3),1.75,2.25);hand_ticket=page('s05','ticket',(0,0,0),.68,.82)
 coach=bus('s05b',.5);page('s05b','exit',(-3.5,-1.7,5.45),2.55,2.9);coachpush=bus('s05c',.6)
