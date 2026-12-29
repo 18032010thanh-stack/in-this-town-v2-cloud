@@ -306,6 +306,20 @@ def mystery_project(points,pos,rot,fr):
  return ((min(x for x,y in a)-fr[0])/(fr[1]-fr[0]),(max(x for x,y in a)-fr[0])/(fr[1]-fr[0]),(min(y for x,y in a)-fr[2])/(fr[3]-fr[2]),(max(y for x,y in a)-fr[2])/(fr[3]-fr[2]))
 def mystery_intersects(box,margin=.02):
  return box is None or (box[1]>=-margin and box[0]<=1+margin and box[3]>=-margin and box[2]<=1+margin)
+def mystery_camera_clear(pos,target,roll):
+ # Match the author-near 0.8 native near-clip geometry gate against actual visible meshes.
+ dg=bpy.context.evaluated_depsgraph_get();rot=(target-pos).to_track_quat('-Z','Y')@Euler((0,0,math.radians(roll))).to_quaternion();inv=rot.inverted()
+ for o in S.objects:
+  if o.type not in ('MESH','CURVE') or o.hide_render or o.name.startswith(('Mist','Smoke','Wave','Sea','Core','Ring')) or o in (F.SEA,F.WAVE,F.CL,F.CR,F.BW,F.MIST,F.SMOKE,F.CORE,F.EYE,F.BED):continue
+  ev=o.evaluated_get(dg);bb=[inv@(ev.matrix_world@V(v)-pos) for v in ev.bound_box];z=[-v.z for v in bb]
+  if max(z)<=0 or min(z)>.8:continue
+  me=ev.to_mesh()
+  try:
+   for v in me.vertices:
+    q=inv@(ev.matrix_world@v.co-pos);d=-q.z
+    if 0<d<=.8 and abs(q.x)<d*.6 and abs(q.y)<d:return False,o.name
+  finally:ev.to_mesh_clear()
+ return True,None
 def mystery_camera():
  global MYSTERY_CAMERA
  if MYSTERY_CAMERA is not None:return MYSTERY_CAMERA
@@ -325,8 +339,9 @@ def mystery_camera():
   for da in (0,-15,15,-30,30,-45,45,-60,60,-75,75,-90,90,-105,105,-120,120,-150,150,180):
    az=az0+math.radians(da);direction=V((cos(az),sin(az),0));right=V((-sin(az),cos(az),0))
    for dist in (4.7,5.8,7.0,8.4):
-    for el in (-2.2,-1.2,-.2,.9,1.8):
+    for el in (-1.1,-.9,-.7,-.5,-.2,.3,.9,1.8):
      pos=focus+direction*dist+V((0,0,el))
+     if pos.z<.98:continue
      for dx in (-1.0,-.65,-.3,0,.3,.65,1.0):
       for dz in (-1.05,-.65,-.3,0,.35,.7):
        target=focus+right*dx+V((0,0,dz));rot=(target-pos).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1))).to_quaternion()
@@ -345,9 +360,14 @@ def mystery_camera():
        choices.append((score,pos.copy(),target.copy(),lens,5.0,-1))
  print('MYSTERY_CANDIDATE_COUNTS',counts,flush=True)
  assert choices,'No compliant native hand-only camera, keep still gate closed'
- _,pos,target,lens,fs,roll=min(choices,key=lambda a:a[0]);MYSTERY_CAMERA=(pos,target,lens,fs,roll)
- print('MYSTERY_NATIVE_CAMERA',list(pos),list(target),lens,'headParts',sorted(head),flush=True)
- return MYSTERY_CAMERA
+ blocked=[]
+ for _,pos,target,lens,fs,roll in sorted(choices,key=lambda a:a[0]):
+  ok,why=mystery_camera_clear(pos,target,roll)
+  if not ok:blocked.append(why);continue
+  MYSTERY_CAMERA=(pos,target,lens,fs,roll)
+  print('MYSTERY_NATIVE_CAMERA',list(pos),list(target),lens,'headParts',sorted(head),'excludedNear',len(blocked),flush=True)
+  return MYSTERY_CAMERA
+ raise RuntimeError(f'No camera passed actual near-clip: {sorted(set(blocked))}')
 
 def stage(f):
  global EP02_FRAMEKEY
