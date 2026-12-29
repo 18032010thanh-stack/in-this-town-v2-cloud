@@ -1,0 +1,32 @@
+name: EP01 · S04b isolated repaired native FULL cut
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-native-press-repair-full.yml','projects/ep01-print-repair-full/press-full-*.mjs','projects/ep01-print-repair-full/press-full-*.json','projects/ep01-print-repair-full/full.sh']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-native-press-repair-full
+  cancel-in-progress: false
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-print-repair-full
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash projects/ep01-print-repair-full/full.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-native-press-repair-full
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
