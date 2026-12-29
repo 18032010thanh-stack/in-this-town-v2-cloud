@@ -20,8 +20,9 @@ real_browser="$(cat .browser-bin)";wrapper="$PWD/ep01-software-gl"
 printf '#!/bin/bash\nexec "%s" "$@" --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --disable-dev-shm-usage --disable-breakpad\n' "$real_browser" >"$wrapper"
 chmod +x "$wrapper";printf '%s\n' "$wrapper" >.browser-path
 npm run docs
+./node_modules/.bin/tsc --noEmit
 # Public dummy timing uses identical measured lengths; no raw script/captions/face files/audio.
-PICKS=$(node -e 'const p=require(process.argv[1]),n=Number(process.argv[2]); console.log(p.slice(n*7,(n+1)*7).join(" "))' "$P/picks.json" "$1")
+PICKS=$(node -e 'const p=require(process.argv[1]),n=Number(process.argv[2]); const hold=new Set(["s01","s01c","s02","s02d","s04b","s04c","s06c"]);console.log(p.slice(n*7,(n+1)*7).filter(x=>!hold.has(x.split("@")[0])).map(x=>x.startsWith("s07@")?"s07@0.39":x.startsWith("s07c@")?"s07c@0.86":x).join(" "))' "$P/picks.json" "$1")
 mkdir -p "$GITHUB_WORKSPACE/output"
 ROBLOX=0 SCALE=.5 LOGS=1 PROPS='{"quality":"cinematic","pictureOnly":true,"cinematic":{"film":true,"review":true}}' npm run stills -- $PICKS | tee "$GITHUB_WORKSPACE/output/render.log"
 cp out/stills/*.jpg "$GITHUB_WORKSPACE/output/"

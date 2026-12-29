@@ -124,11 +124,11 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
   const insert = insertAt(shot)/shot.dur;
   const view = guardShot("ctf:" + shot.id + ":" + shot.location + ":" + shot.dur + ":" + !!rb, p, q => {
     const at = q * shot.dur;
-    pose = perform(shot, at, q, shotClock(shot, at), cast, !!rapier);
+    pose = perform(shot, at, q, shotClock(shot, at), cast, !!rapier || !!cinema?.review);
     const people = cast.all.map(c => c.rig.object).filter(o => o.visible);
     const base = cameraFor(shot, q, at, cast, world.screen);
     const cam = shot.id==="s02"
-      ? shotAccent(shot,T.CAPTIONS,at).frame(base,shot.id==="s04"?1.65:1) : base;
+      ? shotAccent(shot,T.CAPTIONS,at).frame(base,1) : base;
     return { cam:finish.lens(cam), opts: { protectLens: chase || shot.id === "s01", solids: moon || flying ? [] : [world.root], people, faces: subjects() } };
   }, { samples: chase ? 32 : 12, cuts: walk ? angles.map(t=>t/shot.dur).filter(q=>q<1) : insert>0 && insert<1 ? [insert] : [] });
   applyCamera(camera, { ...view, fps: T.FPS }, Math.round(clock * T.FPS));
@@ -196,7 +196,7 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
     const receipt=world.receipt as THREE.Mesh<THREE.PlaneGeometry>;receipt.updateWorldMatrix(true,false);camera.updateMatrixWorld(true);solveNewspaper(camera,receipt,cast,pose.state,frame,!!cinema?.review);
     if(cinema?.review){
     const meshes:THREE.Mesh[]=[];for(const person of cast.all)if(person.rig.object.visible){person.rig.object.updateMatrixWorld(true);person.rig.object.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});}
-    const rw=receipt.geometry.parameters.width,rh=receipt.geometry.parameters.height,from=camera.getWorldPosition(V()),ray=new THREE.Raycaster();let hits=0;const hitCells:[number,number][]=[];const total=63;const pts:THREE.Vector3[]=[];
+    const rw=receipt.geometry.parameters.width,rh=receipt.geometry.parameters.height,from=camera.getWorldPosition(V(0,0,0)),ray=new THREE.Raycaster();let hits=0;const hitCells:[number,number][]=[];const total=63;const pts:THREE.Vector3[]=[];
     for(let yi=0;yi<9;yi++)for(let xi=0;xi<7;xi++){const point=receipt.localToWorld(V(rw*(-.42+.84*xi/6),rh*(-.42+.84*yi/8),0));const d=point.clone().sub(from);ray.set(from,d.clone().normalize());ray.far=d.length()-.025;if(ray.intersectObjects(meshes,false).length){hits++;hitCells.push([xi,yi]);}pts.push(point.clone().project(camera));}
     const x=pts.map(v=>(v.x+1)/2),y=pts.map(v=>(1-v.y)/2);console.log("[framing] "+JSON.stringify({frame,receiptSamples:total,occluded:hits,hitCells,ikMissStuds:(pose.state as any).paperGripGap,contactHand:(pose.state as any).paperGripSide,receiptBounds:{x:[Math.min(...x),Math.max(...x)],y:[Math.min(...y),Math.max(...y)]}}));}
   }
@@ -205,11 +205,11 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
   useEffect(() => () => glass.dispose(), [glass]);
   const reflected = useMemo(() => [world.barriers,...cast.all.flatMap(q => q.laptop
     ? [q.rig.object,q.laptop] : [q.rig.object])], [cast,world]);
-  const wet = weatherAt(shot,p).wet;
+  const wet = ["s08b","s08c"].includes(shot.id) ? .95 : weatherAt(shot,p).wet;
   contacts.root.visible = !(moon || flying);
   contacts.update({ground: x => x > PX - 65 ? .02 : Math.abs(x) > STREET.roadHalf ? .245 : .025});
   useFrame(() => {
-    const floor = ["s05","s06","s07","s08","s09","s12"].includes(shot.id);
+    const floor = ["s05","s06","s07","s08","s08b","s08c","s09","s12"].includes(shot.id);
     wetFloor.update(gl,camera,reflected, {
       strength: floor ? (film ? .76 : .53) * wet * finish.gloss : 0, ripple: wet, puddles: wet * .86, seconds: clock,
     });

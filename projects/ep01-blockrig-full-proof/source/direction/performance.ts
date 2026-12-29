@@ -51,7 +51,7 @@ export function emptyState(): WorldState {
 export { approachProgress };
 
 export function perform(shot: Shot, local: number, p: number, time: number, cast: Cast, audit=false): { state: WorldState; focus: THREE.Vector3; grips: HandCheck[]; confettiZ:number } {
-  if(shot.id!=="s02"){const {focus,grips}=townPerform(shot,local,p,cast,audit);const state=emptyState();state.heroRank="hidden";state.shatter=1;return {state,focus,grips,confettiZ:0};}
+  if(String(shot.id)!=="s02"){const {focus,grips}=townPerform(shot,local,p,cast,audit);const state=emptyState();state.heroRank="hidden";state.shatter=1;return {state,focus,grips,confettiZ:0};}
   const grips:HandCheck[]=[];
   let confettiZ=0;
   const s = emptyState(), { hero, baker, kids, pros, crowd, all } = cast;

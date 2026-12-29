@@ -23,7 +23,7 @@ export function insertAt(shot: Shot) {
 }
 
 export function cameraFor(shot: Shot, p: number, local: number, cast: Cast, screen: THREE.Mesh): Cam {
-  if(shot.id!=="s02")return townCamera(shot,p,local,cast);
+  if(String(shot.id)!=="s02")return townCamera(shot,p,local,cast);
   const e = easeInOut(p), o = easeOut(p), { hero } = cast;
   switch (shot.id) {
     case "s01": return cameraPath([
