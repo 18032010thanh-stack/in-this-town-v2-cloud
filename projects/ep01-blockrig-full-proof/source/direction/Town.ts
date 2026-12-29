@@ -204,15 +204,15 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
    // Side-on operating position; each grip follows a material point during
    // contact, with staggered regrips returning the hand to the left sector.
    const targets=sides.map(side=>{
-    const windows=side==='Left'?[[.50,.78,.78],[1.22,1.50,.72],[1.94,2.22,.72]]:[[.86,1.12,.95],[1.64,1.90,.80]];
+    const windows=side==='Left'?[[.50,.78,.78],[1.22,1.50,.72],[1.94,2.22,.72]]:[[.78,1.12,.95],[1.50,1.90,1.00]];
     let phase=-q,acc=0,lift=0,attached=true;
     for(const [start,end,offset] of windows){
      if(q>=end){acc+=offset;continue}
-     if(q>start){const u=S((q-start)/(end-start));phase=-start+acc+((-q+acc+offset)-(-start+acc))*u;attached=false;lift=.25*Math.sin(Math.PI*u)}
+     if(q>=start){const u=S((q-start)/(end-start));phase=-start+acc+((-q+acc+offset)-(-start+acc))*u;attached=false;lift=.25*Math.sin(Math.PI*u)}
      else phase=-q+acc;break;
     }
     if(attached)phase=-q+acc;
-    const theta=Math.PI+(side==='Left'?-.38:.86)+phase;
+    const theta=Math.PI+(side==='Left'?-.38:.55)+phase;
     return {target:center.clone().add(V(1.15*Math.cos(theta),1.15*Math.sin(theta),.115+lift)),attached,theta};
    });
    type Mark={x:number,z:number,yaw:number,gaps:number[],visible:number,score:number};
@@ -225,10 +225,9 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
     let visible=0;for(let i=0;i<32;i++){const a=i*Math.PI/16,point=center.clone().add(V(1.15*Math.cos(a),1.15*Math.sin(a),.12)),d=point.sub(cam);ray.set(cam,d.clone().normalize());ray.far=d.length()-.025;if(!ray.intersectObjects(meshes,false).length)visible++;}
     return {gaps,visible};
    };
-   outer:for(const x of [-3.35,-3.20,-3.10,-3.00,-3.50,-3.7])for(const z of [1.10,1.23,1.35,1.0])for(const yaw of [2.1,2.25,2.4,2.55,1.90]){
-    const {gaps,visible}=solve(x,z,yaw),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1])+.035*Math.max(0,24-visible)+.01*Math.abs(x+3.55);
-    if(!best||score<best.score)best={x,z,yaw,gaps,visible,score};if(Math.max(...gaps)<.025&&visible>=24)break outer;
-   }
+   // Keep a single real stance at the proven visible side mark across the
+   // entire turn. No switching between independently fit actor root marks.
+   {const x=-3.20,z=1.0,yaw=2.25,{gaps,visible}=solve(x,z,yaw);best={x,z,yaw,gaps,visible,score:Math.max(...gaps)};}
    if(best){const {gaps,visible}=solve(best.x,best.z,best.yaw);for(let k=0;k<2;k++){if(targets[k].attached)grips.push({who:hero.name,side:sides[k],target:targets[k].target,contact,tolerance:.20});if(audit)console.log('[town-grip]',id,sides[k],gaps[k],'mark',best.x,best.z,best.yaw,'rim-visible',visible,'attached',targets[k].attached,'theta',targets[k].theta,'spin',q,'target',JSON.stringify(targets[k].target.toArray()));}}
  }break;
  case 's08b':for(let i=0;i<3;i++)put(c[i],-3+i*3,1.9+(i%2),.12,p>.65?'surprised':'scared',C.gasp,.65,.10);break;

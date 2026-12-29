@@ -47,7 +47,12 @@ for(let i=0;i<rows.length;i++){const r=rows[i],c=r.cue??{},prev=rows[i-1];
  if(r.shot==="s06b"&&c.climb?.feet?.some(f=>f.planted&&Math.abs(f.gap)>.10))mark(r,"climb-planted-surface",c.climb.feet);
  if(r.shot==="s06b" && prev?.shot===r.shot && prev.frame+1===r.frame && Math.abs(c.climb.rootY-prev.cue.climb.rootY)>.25) mark(r,"climb-single-frame-snap",{delta:c.climb.rootY-prev.cue.climb.rootY});
  if(r.shot==="s07c" && c.reveal?.lakeVisible!==c.reveal?.expected)mark(r,"reservoir-cue",c.reveal);
- if(r.shot==="s08"){const attached=c.valve?.contacts?.filter(x=>x.attached)??[];if(!attached.length||attached.some(h=>h.gap>.20))mark(r,"valve-grip",attached);}
+ if(r.shot==="s08"){
+  const attached=c.valve?.contacts?.filter(x=>x.attached)??[];
+  if(!attached.length||attached.some(h=>h.gap>.20))mark(r,"valve-grip",attached);
+  if(attached.length===2){const distance=Math.hypot(...attached[0].actual.map((v,j)=>v-attached[1].actual[j]));if(distance<.65)mark(r,"valve-hand-spacing",{distance,contacts:attached});}
+  if(prev?.shot===r.shot&&prev.frame+1===r.frame){const a=c.valve.actorRoot,b=prev.cue.valve.actorRoot,delta=Math.hypot(a[0]-b[0],a[2]-b[2]);if(delta>.05)mark(r,"valve-stance-slide",{delta});}
+ }
  if(r.shot==="s02d"&&c.cake?.phase===0&&c.cake.handBoxDistance>.35)mark(r,"cake-pre-release-contact",c.cake.handBoxDistance);
  if(r.shot==="s07"&&c.torch?.phase===0&&c.torch.handBoxDistance>.35)mark(r,"torch-pre-release-contact",c.torch.handBoxDistance);
 }
