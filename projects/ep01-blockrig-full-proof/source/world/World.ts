@@ -502,7 +502,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, li
   const weather = createWeather({ cover, area: 72, drops: 22500, splashes: 9200, ground: tiles.position.y });
   weather.root.userData.noCollide = true; root.add(weather.root);
 
-  function update(s: WorldState, time: number, focus: THREE.Vector3, env: { gloss?:number; audit?: import("blockrig/video").WeatherReview[]; weather: Weather; daylight: Daylight; storm: boolean; local: number; traffic?: number; gust?: number; rigs: readonly import("blockrig").Rig[]; camera: THREE.Camera; people: THREE.Object3D[] }) {
+  function update(s: WorldState, time: number, focus: THREE.Vector3, env: { gloss?:number; audit?: import("blockrig/video").WeatherReview[]; weather: Weather; daylight: Daylight; storm: boolean; local: number; traffic?: number; gust?: number; rigs: readonly import("blockrig").Rig[]; camera: THREE.Camera; people: THREE.Object3D[]; stagedRoots?: THREE.Object3D[] }) {
     drive(env.traffic ?? -1);
     tick(root, time);
     windows.forEach((blind, i) => blind.set(.45 + .32 * Math.sin(1.55 * time + i * 1.73)));
@@ -532,7 +532,7 @@ export function buildWorld(renderer: THREE.WebGLRenderer, scene: THREE.Scene, li
     lighting.update({ time: light, flash, focus, bounce: storm
       ? {color:"#88b9ed",strength:.44} : {color:"#ead8bd",strength:.31} });
     cascades ??= createCascades(CSM, scene, env.camera as THREE.PerspectiveCamera, { ...shadows, transmission: { ...shadows.transmission, foliage: trees }, maxFar: 205 });
-    cascades.update(lighting.sun, [root, ...env.people]);
+    cascades.update(lighting.sun, [root, ...env.people, ...(env.stagedRoots ?? [])]);
     scene.environment = lib.sky(storm ? "storm" : "day");
     scene.background = skies.get(scene.environment);
     scene.backgroundIntensity = (storm ? 0.18 : 1.13) * (1 + 2 * flash);

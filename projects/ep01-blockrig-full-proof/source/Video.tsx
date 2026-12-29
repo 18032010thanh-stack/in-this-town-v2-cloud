@@ -189,7 +189,7 @@ function Scene({ lib, captionBoxes, rapier, rb, post = true, quality }: { captio
   } : undefined);
   fx?.set({ splitTone: storm ? .68 : walk ? .44 : .31, grade: storm ? .39 : .32 });
   const weatherReview: WeatherReview[] | undefined = rapier ? [] : undefined;
-  world.update(pose.state, clock, pose.focus, { gloss:finish.gloss, audit: weatherReview, gust: walk ? gust(local) : 0, rigs: cast.all.map(c => c.rig), traffic: shot.id === "s01" ? local : -1, weather: weatherAt(shot, p), daylight: daylightAt(shot, p), storm: storm || moon || flying, local, camera, people: cast.all.map(q => q.rig.object) });
+  world.update(pose.state, clock, pose.focus, { gloss:finish.gloss, audit: weatherReview, gust: walk ? gust(local) : 0, rigs: cast.all.map(c => c.rig), traffic: shot.id === "s01" ? local : -1, weather: weatherAt(shot, p), daylight: daylightAt(shot, p), storm: storm || moon || flying, local, camera, people: cast.all.map(q => q.rig.object), stagedRoots: [town.root] });
   world.hideCompetition(); town.update(shot.id,p,local,cast); if(cinema?.review)town.audit(shot.id,camera,cast);
   // Private still proof: measure whether visible cast geometry occludes the original author receipt.
   if(shot.id === "s02" && world.receipt.visible){
