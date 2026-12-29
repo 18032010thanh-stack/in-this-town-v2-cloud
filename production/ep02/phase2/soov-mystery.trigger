@@ -1,1 +1,1 @@
-native owner head geometry fully outside camera, hand/football tangency still only
+broader native viewpoints; identical strict head exclusion and true tangent, still gate remains closed until pass

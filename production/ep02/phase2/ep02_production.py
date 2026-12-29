@@ -260,7 +260,7 @@ def mystery_head_boxes():
  return out
 def mystery_ball_points():
  c=V(ball.location)
- return [c+V((x*.72,y*.72,z*.72)) for x in (-1,1) for y in (-1,1) for z in (-1,1)]
+ return [c+V((x,y,z)).normalized()*.72 for x in (-1,0,1) for y in (-1,0,1) for z in (-1,0,1) if (x,y,z)!=(0,0,0)]
 def mystery_project(points,pos,rot,fr):
  inv=rot.inverted();q=[inv@(v-pos) for v in points]
  if any(v.z>=-0.8 for v in q):return None
@@ -278,29 +278,34 @@ def mystery_camera():
    ev=o.evaluated_get(dg);hand.extend(ev.matrix_world@V(c) for c in ev.bound_box)
  assert hand,'No native right hand geometry'
  hc=V([(min(q[i] for q in hand)+max(q[i] for q in hand))*.5 for i in range(3)])
- bc=V(ball.location);focus=bc.lerp(hc,.42);bpoints=mystery_ball_points();choices=[]
+ bc=V(ball.location);focus=bc.lerp(hc,.32);bpoints=mystery_ball_points();choices=[];counts=[0,0,0,0]
+ print('MYSTERY_NATIVE_BOUNDS',list(bc),list(hc),{k:[[round(min(v[i] for v in vs),3),round(max(v[i] for v in vs),3)] for i in range(3)] for k,vs in head.items()},flush=True)
  az0=math.atan2(2.8,4.55)
- for lens in (42,48,54,60,70,80):
+ for lens in (32,40,48,56,64,76,88):
   CAM.data.lens=lens;vf=CAM.data.view_frame(scene=S);vs=[(p.x/-p.z,p.y/-p.z) for p in vf]
   fr=(min(x for x,y in vs),max(x for x,y in vs),min(y for x,y in vs),max(y for x,y in vs))
-  for da in (0,-18,18,-36,36,-54,54):
+  for da in (0,-15,15,-30,30,-45,45,-60,60,-75,75,-90,90,-105,105,-120,120,-150,150,180):
    az=az0+math.radians(da);direction=V((cos(az),sin(az),0));right=V((-sin(az),cos(az),0))
-   for dist in (5.6,6.6,7.6):
-    for el in (-.6,0,.5):
+   for dist in (4.7,5.8,7.0,8.4):
+    for el in (-2.2,-1.2,-.2,.9,1.8):
      pos=focus+direction*dist+V((0,0,el))
-     for dx in (-.5,-.25,0,.25,.5):
-      for dz in (-.55,-.3,0,.25):
+     for dx in (-1.0,-.65,-.3,0,.3,.65,1.0):
+      for dz in (-1.05,-.65,-.3,0,.35,.7):
        target=focus+right*dx+V((0,0,dz));rot=(target-pos).to_track_quat('-Z','Y')@Euler((0,0,math.radians(-1))).to_quaternion()
-       bb=mystery_project(bpoints,pos,rot,fr);hb=mystery_project(hand,pos,rot,fr)
+       counts[0]+=1;bb=mystery_project(bpoints,pos,rot,fr);hb=mystery_project(hand,pos,rot,fr)
        if bb is None or hb is None or min(bb[0],bb[2])<.05 or max(bb[1],bb[3])>.95:continue
-       if not .25<=bb[1]-bb[0]<=.68:continue
+       if not .23<=bb[1]-bb[0]<=.83:continue
+       counts[1]+=1
        hx=(hb[0]+hb[1])*.5;hy=(hb[2]+hb[3])*.5
-       if not (.12<hx<.88 and .12<hy<.88):continue
+       if not (.055<hx<.945 and .055<hy<.945):continue
+       counts[2]+=1
        if any(mystery_intersects(mystery_project(v,pos,rot,fr)) for v in head.values()):continue
+       counts[3]+=1
        bx=(bb[0]+bb[1])*.5;by=(bb[2]+bb[3])*.5
        # Keep enough environment and favor existing reverse camera side and a medium close-up.
        score=abs(da)*.005+abs(lens-48)*.003+abs(bx-.42)+abs(by-.57)*.5+abs(hx-.6)*.35+abs(hy-.4)*.4+abs((bb[1]-bb[0])-.45)*.5
        choices.append((score,pos.copy(),target.copy(),lens,5.0,-1))
+ print('MYSTERY_CANDIDATE_COUNTS',counts,flush=True)
  assert choices,'No compliant native hand-only camera, keep still gate closed'
  _,pos,target,lens,fs,roll=min(choices,key=lambda a:a[0]);MYSTERY_CAMERA=(pos,target,lens,fs,roll)
  print('MYSTERY_NATIVE_CAMERA',list(pos),list(target),lens,'headParts',sorted(head),flush=True)
