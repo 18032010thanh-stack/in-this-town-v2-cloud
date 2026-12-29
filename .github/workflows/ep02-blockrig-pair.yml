@@ -4,7 +4,7 @@ on:
     branches: [ab-ep02-balls-20261229]
     paths: [production/ep02/phase3/pair-a.trigger]
 permissions: {contents: read}
-concurrency: {group: ep02-blockrig-paired-preview,cancel-in-progress: false}
+concurrency: {group: ep02-blockrig-paired-preview,cancel-in-progress: true}
 jobs:
   pair:
     strategy:
