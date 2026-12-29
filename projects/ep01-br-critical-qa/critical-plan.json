@@ -1,0 +1,760 @@
+{
+  "scope": "Numeric critical windows from actual locked cut/cue timestamps and authored action thresholds; no transcript, voice listening pending",
+  "fps": 60,
+  "totalFrames": 7800,
+  "events": [
+    {
+      "cut": "s02d",
+      "id": "tripping-onset",
+      "local_seconds": 0.36,
+      "frame": 1782,
+      "from": 1780,
+      "to": 1784,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s02d",
+      "id": "tripping-end",
+      "local_seconds": 0.54,
+      "frame": 1792,
+      "from": 1790,
+      "to": 1794,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s02d",
+      "id": "stairs-onset",
+      "local_seconds": 1.26,
+      "frame": 1836,
+      "from": 1834,
+      "to": 1838,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s02d",
+      "id": "stairs-end",
+      "local_seconds": 1.44,
+      "frame": 1846,
+      "from": 1844,
+      "to": 1848,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s02d",
+      "id": "cake-release",
+      "local_seconds": 0.36,
+      "frame": 1782,
+      "from": 1780,
+      "to": 1784,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s02d",
+      "id": "cake-landing",
+      "local_seconds": 0.99,
+      "frame": 1819,
+      "from": 1817,
+      "to": 1821,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s05c",
+      "id": "coach-mentioned-onset",
+      "local_seconds": 0.3,
+      "frame": 4468,
+      "from": 4466,
+      "to": 4470,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s05c",
+      "id": "coach-mentioned-end",
+      "local_seconds": 0.57,
+      "frame": 4484,
+      "from": 4482,
+      "to": 4486,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s05c",
+      "id": "push-onset",
+      "local_seconds": 0.57,
+      "frame": 4484,
+      "from": 4482,
+      "to": 4486,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s05c",
+      "id": "push-end",
+      "local_seconds": 0.84,
+      "frame": 4500,
+      "from": 4498,
+      "to": 4502,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s05c",
+      "id": "continuous-push-start",
+      "local_seconds": 0,
+      "frame": 4450,
+      "from": 4450,
+      "to": 4451,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s05c",
+      "id": "continuous-push-middle",
+      "local_seconds": 2.7083333,
+      "frame": 4612,
+      "from": 4611,
+      "to": 4613,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s05c",
+      "id": "continuous-push-end",
+      "local_seconds": 5.38,
+      "frame": 4773,
+      "from": 4772,
+      "to": 4774,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s06b",
+      "id": "wall-onset",
+      "local_seconds": 1.14,
+      "frame": 5133,
+      "from": 5131,
+      "to": 5135,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s06b",
+      "id": "wall-end",
+      "local_seconds": 1.44,
+      "frame": 5151,
+      "from": 5149,
+      "to": 5153,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s06b",
+      "id": "step-1",
+      "local_seconds": 1.8185579195210397,
+      "frame": 5174,
+      "from": 5172,
+      "to": 5176,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s06b",
+      "id": "step-2",
+      "local_seconds": 2.7418968078414534,
+      "frame": 5230,
+      "from": 5228,
+      "to": 5232,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s06b",
+      "id": "step-3",
+      "local_seconds": 3.591436492158546,
+      "frame": 5280,
+      "from": 5278,
+      "to": 5282,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s06b",
+      "id": "step-4",
+      "local_seconds": 4.51477538047896,
+      "frame": 5336,
+      "from": 5334,
+      "to": 5338,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-fall-onset",
+      "local_seconds": 1.56,
+      "frame": 5759,
+      "from": 5757,
+      "to": 5761,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-fall-end",
+      "local_seconds": 1.8,
+      "frame": 5773,
+      "from": 5771,
+      "to": 5775,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-release",
+      "local_seconds": 1.56,
+      "frame": 5759,
+      "from": 5757,
+      "to": 5761,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07",
+      "id": "torch-floor",
+      "local_seconds": 2.25,
+      "frame": 5800,
+      "from": 5798,
+      "to": 5802,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07c",
+      "id": "dam-referenced-onset",
+      "local_seconds": 4.86,
+      "frame": 6542,
+      "from": 6540,
+      "to": 6544,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07c",
+      "id": "dam-referenced-end",
+      "local_seconds": 5.13,
+      "frame": 6558,
+      "from": 6556,
+      "to": 6560,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s07c",
+      "id": "dam-reveal",
+      "local_seconds": 4.78,
+      "frame": 6537,
+      "from": 6534,
+      "to": 6540,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07c",
+      "id": "reveal-camera-start",
+      "local_seconds": 4.75,
+      "frame": 6535,
+      "from": 6534,
+      "to": 6536,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s07c",
+      "id": "reveal-camera-end",
+      "local_seconds": 5.75,
+      "frame": 6595,
+      "from": 6594,
+      "to": 6596,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "valve-turn-onset",
+      "local_seconds": 1.2,
+      "frame": 6737,
+      "from": 6735,
+      "to": 6739,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s08",
+      "id": "valve-turn-end",
+      "local_seconds": 1.41,
+      "frame": 6750,
+      "from": 6748,
+      "to": 6752,
+      "scope": "locked-cue:not-claimed"
+    },
+    {
+      "cut": "s08",
+      "id": "rotation-start",
+      "local_seconds": 1.2,
+      "frame": 6737,
+      "from": 6735,
+      "to": 6739,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "rotation-end",
+      "local_seconds": 2.3,
+      "frame": 6803,
+      "from": 6801,
+      "to": 6805,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L1-open",
+      "local_seconds": 1.5089191877748818,
+      "frame": 6756,
+      "from": 6755,
+      "to": 6757,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L1-close",
+      "local_seconds": 1.5995832406450063,
+      "frame": 6761,
+      "from": 6760,
+      "to": 6762,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R1-open",
+      "local_seconds": 1.6236761235166342,
+      "frame": 6762,
+      "from": 6761,
+      "to": 6763,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R1-close",
+      "local_seconds": 1.6990853298921138,
+      "frame": 6767,
+      "from": 6766,
+      "to": 6768,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L2-open",
+      "local_seconds": 1.727423216542229,
+      "frame": 6769,
+      "from": 6768,
+      "to": 6770,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L2-close",
+      "local_seconds": 1.8066101677250117,
+      "frame": 6773,
+      "from": 6772,
+      "to": 6774,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R2-open",
+      "local_seconds": 1.8469000298064202,
+      "frame": 6776,
+      "from": 6775,
+      "to": 6777,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-R2-close",
+      "local_seconds": 1.9251517981756479,
+      "frame": 6781,
+      "from": 6780,
+      "to": 6782,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L3-open",
+      "local_seconds": 1.9378129391465335,
+      "frame": 6781,
+      "from": 6780,
+      "to": 6782,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08",
+      "id": "regrip-L3-close",
+      "local_seconds": 2.0349943359848113,
+      "frame": 6787,
+      "from": 6786,
+      "to": 6788,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08b",
+      "id": "water-arrival-onset",
+      "local_seconds": 0.39,
+      "frame": 6918,
+      "from": 6916,
+      "to": 6920,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "water-arrival-end",
+      "local_seconds": 0.629,
+      "frame": 6933,
+      "from": 6931,
+      "to": 6935,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "extinguish-onset",
+      "local_seconds": 2.16,
+      "frame": 7025,
+      "from": 7023,
+      "to": 7027,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "extinguish-end",
+      "local_seconds": 2.43,
+      "frame": 7041,
+      "from": 7039,
+      "to": 7043,
+      "scope": "locked-cue:owner-listening-pending"
+    },
+    {
+      "cut": "s08b",
+      "id": "water-start",
+      "local_seconds": 0.39,
+      "frame": 6918,
+      "from": 6916,
+      "to": 6920,
+      "scope": "authored-action"
+    },
+    {
+      "cut": "s08b",
+      "id": "last-flame-end",
+      "local_seconds": 2.4,
+      "frame": 7039,
+      "from": 7037,
+      "to": 7041,
+      "scope": "authored-action"
+    }
+  ],
+  "ranges": [
+    [
+      1780,
+      1784
+    ],
+    [
+      1790,
+      1794
+    ],
+    [
+      1817,
+      1821
+    ],
+    [
+      1834,
+      1838
+    ],
+    [
+      1844,
+      1848
+    ],
+    [
+      4450,
+      4451
+    ],
+    [
+      4466,
+      4470
+    ],
+    [
+      4482,
+      4486
+    ],
+    [
+      4498,
+      4502
+    ],
+    [
+      4611,
+      4613
+    ],
+    [
+      4772,
+      4774
+    ],
+    [
+      5131,
+      5135
+    ],
+    [
+      5149,
+      5153
+    ],
+    [
+      5172,
+      5176
+    ],
+    [
+      5228,
+      5232
+    ],
+    [
+      5278,
+      5282
+    ],
+    [
+      5334,
+      5338
+    ],
+    [
+      5757,
+      5761
+    ],
+    [
+      5771,
+      5775
+    ],
+    [
+      5798,
+      5802
+    ],
+    [
+      6534,
+      6544
+    ],
+    [
+      6556,
+      6560
+    ],
+    [
+      6594,
+      6596
+    ],
+    [
+      6735,
+      6739
+    ],
+    [
+      6748,
+      6752
+    ],
+    [
+      6755,
+      6757
+    ],
+    [
+      6760,
+      6763
+    ],
+    [
+      6766,
+      6770
+    ],
+    [
+      6772,
+      6777
+    ],
+    [
+      6780,
+      6782
+    ],
+    [
+      6786,
+      6788
+    ],
+    [
+      6801,
+      6805
+    ],
+    [
+      6916,
+      6920
+    ],
+    [
+      6931,
+      6935
+    ],
+    [
+      7023,
+      7027
+    ],
+    [
+      7037,
+      7043
+    ]
+  ],
+  "frames": [
+    1780,
+    1781,
+    1782,
+    1783,
+    1784,
+    1790,
+    1791,
+    1792,
+    1793,
+    1794,
+    1817,
+    1818,
+    1819,
+    1820,
+    1821,
+    1834,
+    1835,
+    1836,
+    1837,
+    1838,
+    1844,
+    1845,
+    1846,
+    1847,
+    1848,
+    4450,
+    4451,
+    4466,
+    4467,
+    4468,
+    4469,
+    4470,
+    4482,
+    4483,
+    4484,
+    4485,
+    4486,
+    4498,
+    4499,
+    4500,
+    4501,
+    4502,
+    4611,
+    4612,
+    4613,
+    4772,
+    4773,
+    4774,
+    5131,
+    5132,
+    5133,
+    5134,
+    5135,
+    5149,
+    5150,
+    5151,
+    5152,
+    5153,
+    5172,
+    5173,
+    5174,
+    5175,
+    5176,
+    5228,
+    5229,
+    5230,
+    5231,
+    5232,
+    5278,
+    5279,
+    5280,
+    5281,
+    5282,
+    5334,
+    5335,
+    5336,
+    5337,
+    5338,
+    5757,
+    5758,
+    5759,
+    5760,
+    5761,
+    5771,
+    5772,
+    5773,
+    5774,
+    5775,
+    5798,
+    5799,
+    5800,
+    5801,
+    5802,
+    6534,
+    6535,
+    6536,
+    6537,
+    6538,
+    6539,
+    6540,
+    6541,
+    6542,
+    6543,
+    6544,
+    6556,
+    6557,
+    6558,
+    6559,
+    6560,
+    6594,
+    6595,
+    6596,
+    6735,
+    6736,
+    6737,
+    6738,
+    6739,
+    6748,
+    6749,
+    6750,
+    6751,
+    6752,
+    6755,
+    6756,
+    6757,
+    6760,
+    6761,
+    6762,
+    6763,
+    6766,
+    6767,
+    6768,
+    6769,
+    6770,
+    6772,
+    6773,
+    6774,
+    6775,
+    6776,
+    6777,
+    6780,
+    6781,
+    6782,
+    6786,
+    6787,
+    6788,
+    6801,
+    6802,
+    6803,
+    6804,
+    6805,
+    6916,
+    6917,
+    6918,
+    6919,
+    6920,
+    6931,
+    6932,
+    6933,
+    6934,
+    6935,
+    7023,
+    7024,
+    7025,
+    7026,
+    7027,
+    7037,
+    7038,
+    7039,
+    7040,
+    7041,
+    7042,
+    7043
+  ]
+}

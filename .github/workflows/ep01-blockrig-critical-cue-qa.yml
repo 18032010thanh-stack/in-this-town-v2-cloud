@@ -1,0 +1,32 @@
+name: EP01 · BlockRig native critical cue window QA
+on:
+  push:
+    branches: [ab-ep01-newspaper-20261229]
+    paths: ['.github/workflows/ep01-blockrig-critical-cue-qa.yml','projects/ep01-br-critical-qa/**']
+permissions:
+  contents: read
+concurrency:
+  group: ep01-blockrig-native-critical-cues
+  cancel-in-progress: false
+jobs:
+  critical-cues:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            projects/ep01-blockrig-full-proof
+            projects/ep01-br-critical-qa
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - run: bash projects/ep01-br-critical-qa/runner.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep01-blockrig-native-critical-cue-qa
+          path: output/
+          retention-days: 3
+          if-no-files-found: error
