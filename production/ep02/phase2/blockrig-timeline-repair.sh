@@ -37,6 +37,7 @@ npm run docs
 case "$1" in
  01c) FIRST=360; LAST=899;;
  03) FIRST=1740; LAST=2519;;
+ 05c) FIRST=3660; LAST=4259;;
  06b) FIRST=4620; LAST=5099;;
  *) exit 3;;
 esac
