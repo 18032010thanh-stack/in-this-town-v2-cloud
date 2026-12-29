@@ -60,6 +60,20 @@ export function buildTown(lib:AssetLibrary){
  const ticket=group('s05');desk(ticket,-2.25,-.6);add(ticket,sign('VÉ XE',['SA MẠC'],'plain',2.3,2.6),-2.25,3.65,-.2);const handTicket=sign('VÉ',['SA MẠC'],'plain',.65,.82);add(ticket,handTicket);motion.s05=(p,t,c)=>{handTicket.position.copy(c.hero.rig.jointPosition('RightHand')).add(V(0,.33,.38));};
  const stall=group('s05b');const coach=bus(stall);add(stall,sign('RỜI THỊ TRẤN',['TẠM BIỆT'],'plain',3.3,2.5),-3.3,5.4,-2);for(const x of [-4.4,-2.2]){b(stall,.18,4.3,.18,'#617181',x,2.15,-2.08);b(stall,.6,.14,.6,'#617181',x,.07,-2.08);}motion.s05b=(p,t)=>{coach.position.z=-7+4*S(t/2.04);};
  const push=group('s05c');const coach2=bus(push);coach2.position.set(0,0,-.6);
+ // Story-specific push rail on the ORIGINAL Kenney delivery model, supported
+ // by two brackets raycast into actual cab body. No substitute vehicle.
+ coach2.updateWorldMatrix(true,true);
+ const stock=new THREE.Box3().setFromObject(coach2),stockMeshes:THREE.Object3D[]=[];
+ coach2.traverseVisible((o:any)=>{if(o.isMesh)stockMeshes.push(o)});
+ const pushY=2.75,railZ=stock.max.z-coach2.position.z+.16;
+ const gripRail=b(coach2,2.36,.24,.24,'#8d9ca7',0,pushY,railZ);gripRail.name='Coach native-mounted push rail';
+ const mountRay=new THREE.Raycaster();
+ for(const x of [-.82,.82]){
+  mountRay.set(V(x,pushY,stock.max.z+1),V(0,0,-1));
+  const hit=mountRay.intersectObjects(stockMeshes,false)[0];
+  if(hit){const inset=hit.point.z-coach2.position.z-.055,L=railZ-inset;const bracket=b(coach2,.18,.19,L,'#65717a',x,pushY,(railZ+inset)/2);bracket.name='Coach rail bracket';console.log('[town-rail-mount]',x,hit.object.name,'length',L,'body-hit',JSON.stringify(hit.point.toArray()));}
+  else console.log('[town-rail-mount]',x,'NO_MOUNT');
+ }
  motion.s05c=(p,t,c)=>{
   coach2.position.z=-.6-.9*S(p);coach2.updateWorldMatrix(true,true);const bounds=new THREE.Box3().setFromObject(coach2),mid=bounds.getCenter(V(0,0,0));const meshes:THREE.Object3D[]=[];coach2.traverseVisible((o:any)=>{if(o.isMesh)meshes.push(o)});
   for(let j=0;j<2;j++){
@@ -82,7 +96,7 @@ export function buildTown(lib:AssetLibrary){
     const hits:THREE.Intersection[]=[];for(const side of [1,-1]){const from=seed.clone().addScaledVector(tangent,spacing*side);from.y=y;ray.set(from,axis.clone().negate());const hit=ray.intersectObjects(meshes,false)[0];if(hit)hits.push(hit);}
     if(hits.length!==2)continue;const center=hits[0].point.clone().add(hits[1].point).multiplyScalar(.5);
     // At yaw PI the right hand lies on +X; at +PI/2 the right lies +Z.
-    for(const distance of [1.65,1.85,2.05,2.25,2.45,2.65])for(const shift of [-.18,0,.18]){
+    for(const distance of (rear?[1.12,1.27,1.42,1.58,1.78,1.98]:[1.12,1.27,1.42,1.58,1.78]))for(const shift of [-.18,0,.18]){
      const mark=center.clone().addScaledVector(axis,distance).addScaledVector(tangent,shift),{gaps,clearance}=solve(hits,mark),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1])+15*Math.max(0,.08-clearance);
      if(!best||score<best.score)best={targets:hits,mark,gaps,clearance,score};
      if(Math.max(...gaps)<.02&&clearance>=.08)break;
@@ -174,7 +188,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
     }
     if(attached)phase=-q+acc;
     const theta=Math.PI+(side==='Left'?-.38:.86)+phase;
-    return {target:center.clone().add(V(1.15*Math.cos(theta),1.15*Math.sin(theta),.09+lift)),attached,theta};
+    return {target:center.clone().add(V(1.15*Math.cos(theta),1.15*Math.sin(theta),.115+lift)),attached,theta};
    });
    type Mark={x:number,z:number,yaw:number,gaps:number[],visible:number,score:number};
    let best:Mark|undefined;
@@ -186,7 +200,7 @@ export function townPerform(shot:Shot,local:number,p:number,cast:Cast,audit:bool
     let visible=0;for(let i=0;i<32;i++){const a=i*Math.PI/16,point=center.clone().add(V(1.15*Math.cos(a),1.15*Math.sin(a),.12)),d=point.sub(cam);ray.set(cam,d.clone().normalize());ray.far=d.length()-.025;if(!ray.intersectObjects(meshes,false).length)visible++;}
     return {gaps,visible};
    };
-   outer:for(const x of [-3.55,-3.75,-3.30,-3.95])for(const z of [1.3,1.55,1.8])for(const yaw of [2.10,2.35,1.9,2.55]){
+   outer:for(const x of [-3.35,-3.20,-3.10,-3.00,-3.50,-3.7])for(const z of [1.10,1.23,1.35,1.0])for(const yaw of [2.1,2.25,2.4,2.55,1.90]){
     const {gaps,visible}=solve(x,z,yaw),score=Math.max(...gaps)+.18*(gaps[0]+gaps[1])+.035*Math.max(0,24-visible)+.01*Math.abs(x+3.55);
     if(!best||score<best.score)best={x,z,yaw,gaps,visible,score};if(Math.max(...gaps)<.025&&visible>=24)break outer;
    }
@@ -208,7 +222,7 @@ export function townCamera(shot:Shot,p:number,local:number,cast:Cast):Cam{
  case 's02d':set(V(2.85,5.15,13.5),V(.2,2.7,.25),48);break;
  case 's02b':set(V(-.6,5.25,19.2),V(0,3.5,-.5),45);break;
  case 's02c':case 's05b':set(V(9.5,6.9,20.5),V(-.5,3.3,-1),43);break;
- case 's05c':set(V(-23,15.2,18.5),V(-.4,2.9,-.7),50);break;
+ case 's05c':set(V(-21.0,9.9,8.4),V(-.75,2.85,-.65),55);break;
  case 's04c':set(V(1.2,5.0,14.9),V(0,3.2,0),46);break;
  case 's03c':set(V(.5,5,17.7),V(0,3.2,0),46);break;
  case 's04':set(V(.8,5.6,18.9),V(0,3.7,0),46);break;
