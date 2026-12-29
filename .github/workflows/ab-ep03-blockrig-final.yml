@@ -1,0 +1,205 @@
+name: EP03 BlockRig native final HQ RGB visual-only 7035 frames
+on:
+  push:
+    branches: [ab-ep03-underbed-20261229]
+    paths:
+      - '.github/workflows/ab-ep03-blockrig-final.yml'
+      - 'projects/ab-ep03-blockrig-final/**'
+permissions:
+  contents: read
+concurrency:
+  group: ep03-blockrig-final-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  final-native-picture:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - part: 0
+            profile: final
+            first: 0
+            last: 195
+          - part: 1
+            profile: final
+            first: 196
+            last: 391
+          - part: 2
+            profile: final
+            first: 392
+            last: 587
+          - part: 3
+            profile: final
+            first: 588
+            last: 783
+          - part: 4
+            profile: final
+            first: 784
+            last: 979
+          - part: 5
+            profile: final
+            first: 980
+            last: 1175
+          - part: 6
+            profile: final
+            first: 1176
+            last: 1371
+          - part: 7
+            profile: final
+            first: 1372
+            last: 1567
+          - part: 8
+            profile: final
+            first: 1568
+            last: 1763
+          - part: 9
+            profile: final
+            first: 1764
+            last: 1959
+          - part: 10
+            profile: final
+            first: 1960
+            last: 2155
+          - part: 11
+            profile: final
+            first: 2156
+            last: 2351
+          - part: 12
+            profile: final
+            first: 2352
+            last: 2547
+          - part: 13
+            profile: final
+            first: 2548
+            last: 2743
+          - part: 14
+            profile: final
+            first: 2744
+            last: 2939
+          - part: 15
+            profile: final
+            first: 2940
+            last: 3135
+          - part: 16
+            profile: final
+            first: 3136
+            last: 3331
+          - part: 17
+            profile: final
+            first: 3332
+            last: 3527
+          - part: 18
+            profile: final
+            first: 3528
+            last: 3723
+          - part: 19
+            profile: final
+            first: 3724
+            last: 3919
+          - part: 20
+            profile: final
+            first: 3920
+            last: 4115
+          - part: 21
+            profile: final
+            first: 4116
+            last: 4311
+          - part: 22
+            profile: final
+            first: 4312
+            last: 4507
+          - part: 23
+            profile: final
+            first: 4508
+            last: 4703
+          - part: 24
+            profile: final
+            first: 4704
+            last: 4899
+          - part: 25
+            profile: final
+            first: 4900
+            last: 5095
+          - part: 26
+            profile: final
+            first: 5096
+            last: 5291
+          - part: 27
+            profile: final
+            first: 5292
+            last: 5487
+          - part: 28
+            profile: final
+            first: 5488
+            last: 5683
+          - part: 29
+            profile: final
+            first: 5684
+            last: 5879
+          - part: 30
+            profile: final
+            first: 5880
+            last: 6075
+          - part: 31
+            profile: final
+            first: 6076
+            last: 6271
+          - part: 32
+            profile: final
+            first: 6272
+            last: 6467
+          - part: 33
+            profile: final
+            first: 6468
+            last: 6663
+          - part: 34
+            profile: final
+            first: 6664
+            last: 6859
+          - part: 35
+            profile: final
+            first: 6860
+            last: 7034
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: dimasma0305/blockrig
+          ref: fc34e95149f1aa0188ba1cab161a682e400047ba
+          path: author-blockrig
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Native CTF Remotion CPU visual export
+        run: |
+          set -euo pipefail
+          p="$GITHUB_WORKSPACE/projects/ab-ep03-blockrig-final"
+          cd author-blockrig
+          npm ci --no-audit --no-fund
+          cp -a examples/ctf examples/ep03-motion
+          cd examples/ep03-motion
+          npm ci --no-audit --no-fund
+          cp "$p/EP03Film.tsx" "$p/UnderScene.tsx" "$p/full-entry.tsx" "$p/ep03-clock.json" src/
+          cp "$p/render-native-lossless.mjs" .
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm run assets
+          mkdir -p "$GITHUB_WORKSPACE/ep03-motion-a"
+          trap 'cd "$GITHUB_WORKSPACE/ep03-motion-a" && find . -type f ! -name partial-sha256.txt -print0 | sort -z | xargs -0 -r sha256sum > partial-sha256.txt' EXIT
+          node render-native-lossless.mjs "$GITHUB_WORKSPACE/ep03-motion-a" "${{ matrix.first }}" "${{ matrix.last }}"
+          probe="$PWD/node_modules/@remotion/compositor-linux-x64-gnu/ffprobe"
+          test -x "$probe"
+          cd "$GITHUB_WORKSPACE/ep03-motion-a"
+          "$probe" -v error -show_streams -show_format -of json picture.mp4 > ffprobe.json
+          sha256sum picture.mp4 qa.ndjson motion-receipt.json pixel-receipt.json > sha256.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ep03-a-final-rgb-${{ matrix.part }}
+          path: ep03-motion-a/
+          if-no-files-found: error
+          retention-days: 1
